@@ -19,6 +19,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Types of the Node.js run by the image (node:24 in .docker/Dockerfile):
+      # its major version moves with the image, by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -48,12 +53,15 @@ updates:
 
   # Images of compose*.yaml (Mailpit). MariaDB is moved by hand, from one LTS
   # series to the next, after a backup: its data files only go forward.
+  # suite-manager is the project's own image, built on the machine: it is on
+  # no registry, so there is nothing to look up.
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
     ignore:
       - dependency-name: mariadb
+      - dependency-name: suite-manager
     groups:
       minor-and-patch:
         update-types: [minor, patch]
