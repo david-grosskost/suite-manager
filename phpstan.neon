@@ -1,0 +1,19 @@
+# Larastan: static analysis of the PHP code, at the strictest level, without
+# baseline (make quality@stan). A new error is fixed, never ignored here
+# without a comment saying why.
+#
+# Not analysed:
+# - config/: files shipped by Laravel and the packages, read through env();
+# - tests/: Pest tests are closures bound to the test case at run time,
+#   which PHPStan cannot type ($this->get() is unknown); they run anyway.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - app
+        - bootstrap/app.php
+        - database
+        - routes
+    tmpDir: storage/framework/cache/phpstan
