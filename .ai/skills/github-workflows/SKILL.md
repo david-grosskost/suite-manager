@@ -1,6 +1,6 @@
 ---
 name: github-workflows
-description: Use when the suite-manager launches or follows a GitHub Actions workflow of the SuiteCRM platform (Créer une démo, Supprimer une démo, later Passer en prod): Saloon connector, dispatch, finding the run, following it, reading its summary.
+description: "Use when the suite-manager launches or follows a GitHub Actions workflow of the SuiteCRM platform (Créer une démo, Supprimer une démo, later Passer en prod): Saloon connector, dispatch, finding the run, following it, reading its summary."
 ---
 
 # GitHub workflows through Saloon

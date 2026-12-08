@@ -1,0 +1,97 @@
+# Checks of every pull request: the same make commands as on a developer
+# machine, with Docker. Pull requests only: main only receives merged pull
+# requests whose checks passed, so running them again on each push would be
+# redundant.
+name: CI
+
+on:
+  pull_request:
+    # edited: a corrected pull request title is checked again.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+# One run at a time per pull request: a new push cancels the run still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs the commit-msg hook on every commit of the pull request, so that
+  # commits made without the local hook (web UI, other clone…) are checked too.
+  commit-msg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          # Dependabot: format checked, length not (see .githooks/commit-msg).
+          COMMIT_MSG_MAX_LENGTH: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && '0' || '72' }}
+        run: |
+          msg="$(mktemp)"
+          failed=0
+          for sha in $(git rev-list --reverse "$PR_BASE..$PR_HEAD"); do
+            git log -1 --format=%B "$sha" > "$msg"
+            if ! .githooks/commit-msg "$msg"; then
+              echo "::error::commit ${sha:0:7} : message non conforme"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Check the pull request title
+        # Squash merge: the title becomes the commit message on main.
+        # Checked like a commit message.
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          COMMIT_MSG_MAX_LENGTH: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && '0' || '72' }}
+        run: |
+          msg="$(mktemp)"
+          printf '%s\n' "$PR_TITLE" > "$msg"
+          if ! .githooks/commit-msg "$msg"; then
+            echo "::error::titre de la pull request non conforme : il devient le message du commit sur main"
+            exit 1
+          fi
+
+  # Pre-commit checks on every tracked file (scripts, secrets in the whole
+  # history, sensitive files, shellcheck), then the quality checks, the tests
+  # and the known vulnerabilities, in the app image.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # gitleaks scans the whole history.
+          fetch-depth: 0
+
+      - name: Pre-commit checks on every file (gitleaks, shellcheck)
+        run: |
+          make git@gitleaks git@shellcheck
+          .githooks/pre-commit --all
+
+      - name: Prepare the app (image, .env, dependencies)
+        run: |
+          # Joined by the containers, created by the reverse proxy elsewhere.
+          docker network create proxy
+          cp .env.example .env
+          docker compose -f compose.yaml -f compose.local.yaml build app
+          make composer@install npm@install
+          make app@artisan ARGS="key:generate"
+
+      - name: Lint (hadolint, Pint, ESLint, Prettier, shellcheck)
+        run: make quality@lint
+
+      - name: Static analysis (Larastan, vue-tsc)
+        run: make quality@stan
+
+      - name: Tests (Pest)
+        run: make test@unit
+
+      - name: Known vulnerabilities of the dependencies (composer and npm audit)
+        run: make security@deps

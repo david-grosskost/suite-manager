@@ -1,0 +1,67 @@
+# Local overlay: the image is built here (dev stage) and the code is
+# bind-mounted, so changes apply without rebuilding. Adds Vite (assets with
+# hot reload) and Mailpit (catches every email, nothing leaves the machine).
+# One level only under dev.localhost: the local certificate covers
+# *.dev.localhost, so vite-<APP_HOST> and mail-<APP_HOST>.
+
+x-laravel-local: &laravel-local
+  build:
+    context: .
+    dockerfile: .docker/Dockerfile
+    target: dev
+  volumes:
+    - .:/app
+    # Dependencies in Docker volumes, not in the Windows folder: PHP reads
+    # thousands of files from vendor/ on each request, and reading them across
+    # the Windows mount took 6 to 13 s per page (0.5 s like this). Installed
+    # by make composer@install and make npm@install, shared by app, queue
+    # and vite.
+    - vendor:/app/vendor
+    - node_modules:/app/node_modules
+
+services:
+  app:
+    <<: *laravel-local
+
+  queue:
+    <<: *laravel-local
+    # listen instead of work: reloads the code for each job.
+    command: ["php", "artisan", "queue:listen", "--tries=1"]
+
+  # Vite dev server: the pages load their JS and CSS from https://vite-<APP_HOST>,
+  # and the browser keeps a websocket open to reload a page as soon as a file
+  # changes. Same image as app: the Wayfinder plugin runs php artisan.
+  vite:
+    <<: *laravel-local
+    image: suite-manager:dev
+    container_name: suite-manager-vite
+    restart: unless-stopped
+    command: ["npm", "run", "dev"]
+    # The image's healthcheck asks the web server, which does not run here.
+    healthcheck:
+      disable: true
+    networks:
+      - proxy
+      - default
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.suite-manager-vite.rule: Host(`vite-${APP_HOST}`)
+      traefik.http.routers.suite-manager-vite.entrypoints: websecure
+      traefik.http.services.suite-manager-vite.loadbalancer.server.port: "5173"
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: suite-manager-mailpit
+    restart: unless-stopped
+    networks:
+      - proxy
+      - default
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.suite-manager-mail.rule: Host(`mail-${APP_HOST}`)
+      traefik.http.routers.suite-manager-mail.entrypoints: websecure
+      traefik.http.services.suite-manager-mail.loadbalancer.server.port: "8025"
+
+volumes:
+  vendor:
+  node_modules:

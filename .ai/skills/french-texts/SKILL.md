@@ -1,6 +1,6 @@
 ---
 name: french-texts
-description: Use whenever a visible text is added or changed in the suite-manager (pages, flash messages, validation, e-mails): French only, all in lang/fr, shared with Vue.
+description: "Use whenever a visible text is added or changed in the suite-manager (pages, flash messages, validation, e-mails): French only, all in lang/fr, shared with Vue."
 ---
 
 # French texts

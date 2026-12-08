@@ -1,0 +1,22 @@
+{
+    "agents": [
+        "claude_code"
+    ],
+    "cloud": false,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "wayfinder-development",
+        "inertia-vue-development",
+        "adminlte-pages",
+        "business-actions",
+        "french-texts",
+        "github-workflows",
+        "roles-and-users"
+    ]
+}

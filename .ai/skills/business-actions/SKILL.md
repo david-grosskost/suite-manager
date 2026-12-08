@@ -1,6 +1,6 @@
 ---
 name: business-actions
-description: Use when adding a business operation (create a demo, delete it, register a server, invite a user): an action class called by a thin controller, with its Form Request, resource and tests.
+description: "Use when adding a business operation (create a demo, delete it, register a server, invite a user): an action class called by a thin controller, with its Form Request, resource and tests."
 ---
 
 # Business actions
