@@ -1,0 +1,75 @@
+# Base shared by every environment, merged with compose.$APP_ENV.yaml (lib.sh).
+# The app is served by the reverse proxy (Traefik, network proxy) on
+# https://${APP_HOST}: no port is published on the machine.
+# Variables come from .env (make app@install).
+name: suite-manager
+
+# Shared by app and queue: same image, same code.
+x-laravel: &laravel
+  image: ${APP_IMAGE:-suite-manager:dev}
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *laravel
+    container_name: suite-manager-app
+    healthcheck:
+      # Laravel's health route: the framework boots and answers.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/up"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks:
+      - proxy
+      - default
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.suite-manager.rule: Host(`${APP_HOST}`)
+      traefik.http.routers.suite-manager.entrypoints: websecure
+      traefik.http.services.suite-manager.loadbalancer.server.port: "80"
+
+  # Runs the queued jobs (following a GitHub workflow…). Not exposed.
+  queue:
+    <<: *laravel
+    container_name: suite-manager-queue
+    command: ["php", "artisan", "queue:work", "--tries=1", "--max-time=3600"]
+    # The image's healthcheck asks the web server, which does not run here.
+    healthcheck:
+      disable: true
+    networks:
+      - default
+
+  db:
+    # An LTS series (11.8: supported until June 2028), like the SuiteCRM
+    # instances. Its data files only go forward: changing series is done by
+    # hand, after a backup. The official image's variables (MARIADB_*) are the
+    # ones the server's nightly backup reads to dump the database.
+    image: mariadb:11.8
+    container_name: suite-manager-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - default
+
+volumes:
+  db:
+
+networks:
+  # Belongs to the reverse-proxy project: joined, never created here.
+  proxy:
+    name: proxy
+    external: true
