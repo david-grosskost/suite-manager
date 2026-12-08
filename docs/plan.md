@@ -63,19 +63,25 @@ Si le temps le permet avant la présentation aux collègues (morceau du chantier
 « Passer en prod » depuis le suite-manager (4 à 6 h), puis « Mes clients » en lecture
 seule (4 à 6 h).
 
-## À trancher au démarrage
+## Tranché au démarrage (8 décembre 2026)
 
-- Base de données : SQLite (le plus simple pour une petite application, une seule
-  personne écrit à la fois) ou MariaDB (comme SuiteCRM, déjà sauvegardée par le dépôt
-  server).
-- Tests : PHPUnit (comme le devkit) ou Pest (skill Boost disponible).
-- Style du code : Pint (standard Laravel) ou PHP-CS-Fixer (comme le devkit).
-- Analyse statique : Larastan, à quel niveau (le devkit est au niveau max).
-- Suivi en direct : rafraîchissement périodique Inertia (le plus simple) ou Laravel Reverb
-  (temps réel, un service de plus).
-- Où vit le suite-manager sur le VPS (`/srv/suite-manager` ?) et comment le dépôt server
-  le sauvegarde et le copie sur Hostinger (aujourd'hui seules les instances SuiteCRM de
-  prod le sont).
-- CI : ses propres workflows (le devkit est taillé pour SuiteCRM), en gardant les mêmes
-  règles (Conventional Commits, gitleaks, release-please, Trivy, règles de protection de
-  `main`).
+- **Base de données** : MariaDB 11.8 (image officielle, conteneur `suite-manager-db`). La
+  sauvegarde de nuit du dépôt server la prend déjà en compte : elle dumpe tout conteneur
+  `mariadb` avec les variables `MARIADB_*`.
+- **Tests** : Pest 5 (impose PHP 8.4), sur SQLite en mémoire ; une règle d'architecture
+  vérifie que les actions sont `final` avec une seule méthode `handle()`.
+- **Style du code** : Pint (réglage Laravel), plus ESLint et Prettier pour Vue et TypeScript.
+- **Analyse statique** : Larastan au niveau max sans baseline, sur `app`, `database`,
+  `routes` et `bootstrap` (pas `config/`, fourni par Laravel, ni les tests Pest), plus
+  `vue-tsc`.
+- **Suivi en direct** : rafraîchissement périodique d'Inertia (`usePoll`), pas de Reverb.
+- **Place sur le VPS** : `/srv/suite-manager`, déjà dans les sauvegardes restic de `/srv`.
+  La copie sur Hostinger se décide à l'étape 8.
+- **CI** : ses propres workflows, sans dépendre du devkit ; on en recopie ce qui sert
+  (hooks Git, gitleaks, shellcheck, contrôle des messages de commit, Dependabot).
+  release-please et Trivy à l'étape 8.
+- **Serveur web** : FrankenPHP (sans Octane), derrière le reverse-proxy (Traefik), sans
+  port publié. En local : https://suite-manager.dev.localhost, Vite (rechargement à chaud)
+  sur https://vite-suite-manager.dev.localhost, Mailpit sur
+  https://mail-suite-manager.dev.localhost.
+- **Textes dans Vue** : laravel-vue-i18n, qui lit `lang/fr/*.php`.
