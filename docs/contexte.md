@@ -1,0 +1,73 @@
+# La plateforme SuiteCRM autour du suite-manager
+
+État au 8 décembre 2026 (fin du chantier 6). Détail complet : Notion, « VPS pour les nuls ».
+
+## Les dépôts (GitHub, david-grosskost/…)
+
+| Dépôt | Rôle |
+|---|---|
+| `suitecrm-core` | image SuiteCRM de base (français, scripts) ; ses workflows créent et suppriment les démos ; démo permanente `demo-core` |
+| `suitecrm-devkit` | workflows réutilisables (deploy, promote, staging…), commandes make, fichiers d'instance |
+| `suitecrm-ext-*` | les extensions (paquets Composer installés par le Chargeur de module) |
+| `suitecrm-client-template` | modèle des dépôts clients (`make client@init`) |
+| `suitecrm-client-<client>` | la prod d'un client (Cyclo Simon, LudoGeek) : image, extensions, workflows Deploy, Passer en prod, Staging, Copie pour le support |
+| `server` | administration des serveurs : sauvegardes, copies de secours, bascule |
+| `reverse-proxy` | Traefik et CrowdSec, commun au local et aux serveurs |
+
+## Les serveurs
+
+| Serveur | Adresse | Accueille aujourd'hui |
+|---|---|---|
+| vps-ovh | `vps-ovh.david-grosskost.fr` | démos (`demo-core`…), prod LudoGeek, stagings ; secours de Hostinger ; l'adresse générique `*` du domaine pointe ici |
+| vps-hostinger | `vps-hostinger.david-grosskost.fr` | prod Cyclo Simon ; secours d'OVH |
+
+Une démo sur un autre serveur qu'OVH a besoin de son entrée DNS : le déploiement la crée
+par l'API OVH si les secrets `OVH_*` sont présents (à ajouter au core, étape 6).
+
+## Créer une démo aujourd'hui
+
+`suitecrm-core`, workflow `.github/workflows/create-demo.yml` (« Créer une démo »),
+lancé à la main (`workflow_dispatch`, sur `main` = dernière version, ou sur un tag) :
+
+| Entrée | Contenu |
+|---|---|
+| `client` | nom du client, ex. « Cyclo Simon » → `demo-cyclo-simon.david-grosskost.fr` |
+| `extensions` | noms séparés par des espaces (`custom-theme pwa`), vide : aucune de plus |
+| `prospect_first_name`, `prospect_last_name`, `prospect_email` | le prospect |
+| `logo_url` | adresse https du logo (PNG, JPEG ou GIF, 2 Mo au plus), vide : aucun |
+| `demo_data` | charger les données de démo (booléen) |
+| `count` | comptes générés en plus, de 0 à 1500 |
+
+Il déploie la démo (environnement GitHub `demo`), installe les extensions, crée le compte
+du commercial (secret `SALES_PASSWORD_HASH`, variables `SALES_*`) et celui du prospect
+avec un mot de passe à usage unique, pose le logo, charge les données. Relancé pour le
+même client, il ne casse rien. Aujourd'hui, le mot de passe du prospect se lit sur le
+serveur : l'étape 6 le remplace par une empreinte envoyée par le suite-manager (nouvelle
+entrée, préparée côté core et devkit), ainsi que le serveur choisi.
+
+`delete-demo.yml` (« Supprimer une démo ») : entrées `client` et `confirm` (le nom de la
+démo, `demo-…`, pour confirmer). Refuse `demo-core` et toute prod.
+
+## Les extensions proposées au commercial
+
+Toujours installées (pas de case) : `upstream-fixes` (correctifs de SuiteCRM),
+`french-locale` (traduction et réglages français).
+
+| Paquet | Libellé proposé |
+|---|---|
+| `custom-theme` | Thème du client (menu vertical, couleurs, logo) |
+| `french-company-fields` | Entreprise française (SIRET, NAF, forme juridique) |
+| `french-company-validation` | Contrôle SIRET et NAF (dépend de la précédente) |
+| `opportunity-reminders` | Relance des affaires |
+| `french-currency-format` | Montants à la française |
+| `pwa` | Application mobile |
+| `login-background` | Fond de connexion |
+
+## Rôles et règles de la plateforme
+
+- Les commerciaux n'ont pas de compte GitHub : tout passe par le suite-manager.
+- Une prod de client n'est jamais déployée, restaurée ou supprimée sans l'accord explicite
+  de David ; les déploiements en prod gardent l'approbation d'une personne dans GitHub.
+- Plus tard (chantier 9) : GitHub App de l'entreprise, rôles par client, « Passer en
+  prod », « Mes clients », sauvegardes, supervision, catalogue d'extensions avec Satis,
+  tickets dans Wrike.
