@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\ServerProvider;
+use App\Models\HostingProvider;
 use App\Models\Server;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -23,7 +23,7 @@ class ServerFactory extends Factory
         return [
             'name' => $name,
             'host' => "{$name}.example.com",
-            'provider' => fake()->randomElement(ServerProvider::cases()),
+            'hosting_provider_id' => HostingProvider::factory(),
             'ssh_host_key' => 'ssh-ed25519 '.base64_encode(random_bytes(51)),
             'hosts_demos' => true,
             'hosts_staging' => false,

@@ -1,13 +1,14 @@
 <?php
 
 use App\Enums\RoleName;
-use App\Enums\ServerProvider;
+use App\Models\HostingProvider;
 use App\Models\Server;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $this->admin = User::factory()->administrator()->create();
+    $this->ovh = HostingProvider::factory()->create(['name' => 'OVH']);
 });
 
 /**
@@ -21,7 +22,7 @@ function serverForm(array $fields = []): array
     return [
         'name' => 'vps-ovh',
         'host' => 'vps-ovh.example.com',
-        'provider' => 'ovh',
+        'hosting_provider_id' => HostingProvider::query()->where('name', 'OVH')->value('id'),
         'ssh_host_key' => 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExampleEx',
         'hosts_demos' => true,
         'hosts_staging' => false,
@@ -99,8 +100,8 @@ describe('list', function (): void {
     });
 
     it('searches the name, the address and the provider', function (): void {
-        Server::factory()->create(['name' => 'vps-ovh', 'provider' => ServerProvider::Ovh]);
-        Server::factory()->create(['name' => 'vps-two', 'host' => 'two.example.org', 'provider' => ServerProvider::Hostinger]);
+        Server::factory()->for($this->ovh)->create(['name' => 'vps-ovh']);
+        Server::factory()->for(HostingProvider::factory()->state(['name' => 'Hostinger']))->create(['name' => 'vps-two', 'host' => 'two.example.org']);
 
         $search = fn (string $words) => $this->actingAs($this->admin)
             ->getJson(route('servers.data', serversPage(['search' => $words])));
@@ -108,6 +109,42 @@ describe('list', function (): void {
         $search('hostinger')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'vps-two');
         $search('example.org')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'vps-two');
         $search('ovh')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'vps-ovh');
+    });
+
+    it('sorts on the provider name', function (): void {
+        Server::factory()->for(HostingProvider::factory()->state(['name' => 'Zeta']))->create(['name' => 'vps-a']);
+        Server::factory()->for(HostingProvider::factory()->state(['name' => 'Alpha']))->create(['name' => 'vps-b']);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('servers.data', serversPage(['order' => [['column' => 'provider', 'dir' => 'asc']]])))
+            ->assertOk()
+            ->assertJsonPath('data.0.hosting_provider.name', 'Alpha')
+            ->assertJsonPath('data.1.hosting_provider.name', 'Zeta');
+    });
+});
+
+describe('providers offered', function (): void {
+    it('offers only active providers for a new server', function (): void {
+        $retired = HostingProvider::factory()->deactivated()->create();
+
+        $this->actingAs($this->admin)->get(route('servers.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('providers', 1)
+                ->where('providers.0', ['value' => $this->ovh->id, 'label' => 'OVH']));
+
+        $this->actingAs($this->admin)->post(route('servers.store'), serverForm(['hosting_provider_id' => $retired->id]))
+            ->assertSessionHasErrors('hosting_provider_id');
+    });
+
+    it('lets a server keep a provider deactivated since', function (): void {
+        $retired = HostingProvider::factory()->deactivated()->create();
+        $server = Server::factory()->for($retired)->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com']);
+
+        $this->actingAs($this->admin)->get(route('servers.edit', $server))
+            ->assertInertia(fn (Assert $page) => $page->has('providers', 2));
+
+        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['hosting_provider_id' => $retired->id]))
+            ->assertSessionHasNoErrors();
     });
 });
 
@@ -120,7 +157,7 @@ describe('create', function (): void {
         $server = Server::query()->sole();
 
         expect($server->name)->toBe('vps-ovh')
-            ->and($server->provider)->toBe(ServerProvider::Ovh)
+            ->and($server->hostingProvider->is($this->ovh))->toBeTrue()
             ->and($server->hosts_demos)->toBeTrue()
             ->and($server->hosts_staging)->toBeFalse()
             ->and($server->hosts_production)->toBeTrue()
@@ -151,7 +188,7 @@ describe('create', function (): void {
         'name starting with a dash' => [['name' => '-vps'], 'name'],
         'address with a path' => [['host' => 'https://vps.example.com/'], 'host'],
         'address without a domain' => [['host' => 'localhost'], 'host'],
-        'unknown provider' => [['provider' => 'aws'], 'provider'],
+        'unknown provider' => [['hosting_provider_id' => 999], 'hosting_provider_id'],
         'no key' => [['ssh_host_key' => ''], 'ssh_host_key'],
         'private key' => [['ssh_host_key' => '-----BEGIN OPENSSH PRIVATE KEY-----'], 'ssh_host_key'],
         'unknown key type' => [['ssh_host_key' => 'ssh-dss AAAAB3NzaC1kc3M='], 'ssh_host_key'],
@@ -179,7 +216,7 @@ describe('edit', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Servers/Edit')
                 ->where('server.name', $server->name)
-                ->has('providers', count(ServerProvider::cases())));
+                ->has('providers', 2));
     });
 
     it('saves the changes, keeping its own name and address', function (): void {

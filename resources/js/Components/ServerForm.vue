@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { LteCard, LteInput, LteInputSwitch, LteSelect, LteTextarea } from '@adminlte/vue';
+import { Link } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
 import FormTab from '@/Components/FormTab.vue';
-import { hostingFlags, type ServerFormFields } from '@/types/servers';
-import type { Option } from '@/types/users';
+import hostingProviderRoutes from '@/routes/hosting-providers';
+import { hostingFlags, type ProviderOption, type ServerFormFields } from '@/types/servers';
 
 // "Informations générales" tab shared by the creation and edit forms of a
 // server (inside FormLayout).
 defineProps<{
-    providers: Option[];
+    providers: ProviderOption[];
     errors: Partial<Record<keyof ServerFormFields, string>>;
 }>();
 
@@ -39,12 +40,20 @@ const fields = defineModel<ServerFormFields>({ required: true });
                     </div>
                     <div class="col-md-6">
                         <LteSelect
-                            id="provider"
-                            v-model="fields.provider"
+                            id="hosting_provider_id"
+                            v-model="fields.hosting_provider_id"
                             :label="trans('servers.fields.provider')"
                             :options="providers"
-                            :error="errors.provider"
+                            :error="errors.hosting_provider_id"
+                            aria-describedby="provider-help"
+                            fgroup-class="mb-1"
                         />
+                        <p id="provider-help" class="form-text mt-0">
+                            {{ trans('servers.form.provider_help') }}
+                            <Link :href="hostingProviderRoutes.index.url()">
+                                {{ trans('common.menu.hosting_providers') }}
+                            </Link>
+                        </p>
                     </div>
                 </div>
 

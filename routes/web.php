@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\UserController;
@@ -45,5 +46,16 @@ Route::middleware('auth')->group(function () {
         Route::put('/{server}', [ServerController::class, 'update'])->name('update');
         Route::post('/{server}/retire', [ServerController::class, 'retire'])->name('retire');
         Route::post('/{server}/reactivate', [ServerController::class, 'reactivate'])->name('reactivate');
+    });
+
+    Route::middleware('permission:servers.manage')->prefix('hosting-providers')->name('hosting-providers.')->group(function () {
+        Route::get('/', [HostingProviderController::class, 'index'])->name('index');
+        Route::get('/data', [HostingProviderController::class, 'data'])->name('data');
+        Route::get('/create', [HostingProviderController::class, 'create'])->name('create');
+        Route::post('/', [HostingProviderController::class, 'store'])->name('store');
+        Route::get('/{hosting_provider}/edit', [HostingProviderController::class, 'edit'])->name('edit');
+        Route::put('/{hosting_provider}', [HostingProviderController::class, 'update'])->name('update');
+        Route::post('/{hosting_provider}/deactivate', [HostingProviderController::class, 'deactivate'])->name('deactivate');
+        Route::post('/{hosting_provider}/reactivate', [HostingProviderController::class, 'reactivate'])->name('reactivate');
     });
 });

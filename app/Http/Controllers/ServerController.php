@@ -8,11 +8,11 @@ use App\Actions\Servers\ListServers;
 use App\Actions\Servers\ReactivateServer;
 use App\Actions\Servers\RetireServer;
 use App\Actions\Servers\UpdateServer;
-use App\Enums\ServerProvider;
 use App\Http\Requests\Servers\ServerListRequest;
 use App\Http\Requests\Servers\StoreServerRequest;
 use App\Http\Requests\Servers\UpdateServerRequest;
 use App\Http\Resources\ServerResource;
+use App\Models\HostingProvider;
 use App\Models\Server;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -63,7 +63,7 @@ final class ServerController extends Controller
         Gate::authorize('create', Server::class);
 
         return Inertia::render('Servers/Create', [
-            'providers' => $this->providerOptions(),
+            'providers' => $this->providerOptions(null),
         ]);
     }
 
@@ -87,8 +87,8 @@ final class ServerController extends Controller
         Gate::authorize('update', $server);
 
         return Inertia::render('Servers/Edit', [
-            'server' => new ServerResource($server),
-            'providers' => $this->providerOptions(),
+            'server' => new ServerResource($server->load('hostingProvider')),
+            'providers' => $this->providerOptions($server->hosting_provider_id),
         ]);
     }
 
@@ -133,15 +133,19 @@ final class ServerController extends Controller
     }
 
     /**
-     * The providers offered in the forms.
+     * The providers offered in the forms: the active ones, plus the one the
+     * edited server already has.
      *
-     * @return list<array{value: string, label: string}>
+     * @return list<array{value: int, label: string}>
      */
-    private function providerOptions(): array
+    private function providerOptions(?int $currentId): array
     {
-        return array_map(
-            fn (ServerProvider $provider): array => ['value' => $provider->value, 'label' => $provider->label()],
-            ServerProvider::cases(),
-        );
+        $options = [];
+
+        foreach (HostingProvider::options($currentId) as $id => $name) {
+            $options[] = ['value' => $id, 'label' => $name];
+        }
+
+        return $options;
     }
 }

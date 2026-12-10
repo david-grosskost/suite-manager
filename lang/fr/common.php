@@ -8,6 +8,7 @@ return [
         'home' => 'Accueil',
         'administration' => 'Administration',
         'servers' => 'Serveurs',
+        'hosting_providers' => 'Hébergeurs',
         'users' => 'Utilisateurs',
     ],
 

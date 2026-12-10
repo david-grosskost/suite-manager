@@ -2,12 +2,6 @@
 
 // The platform's servers (administrators).
 return [
-    'providers' => [
-        'ovh' => 'OVH',
-        'hostinger' => 'Hostinger',
-        'other' => 'Autre',
-    ],
-
     'fields' => [
         'name' => 'Nom',
         'host' => 'Adresse',
@@ -37,6 +31,7 @@ return [
         'ssh' => 'Connexion SSH',
         'hosts' => 'Usages',
         'name_help' => 'Le nom court du dépôt server : minuscules, chiffres et tirets (vps-ovh).',
+        'provider_help' => 'La liste se gère dans la page',
         'host_help' => 'Le nom de domaine (ou l’adresse IP) où les workflows se connectent.',
         'ssh_host_key_help' => 'La clé publique du serveur, saisie une seule fois ici au lieu d’être recopiée dans chaque dépôt (DEPLOY_KNOWN_HOSTS). Une ligne de ssh-keyscan est acceptée telle quelle.',
         'hosts_help' => 'Une case décochée retire le serveur de ce qui est proposé (au commercial pour les démos). Ce qui tourne déjà dessus n’est pas touché.',

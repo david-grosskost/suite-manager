@@ -1,12 +1,16 @@
 // What the server pages receive (App\Http\Resources\ServerResource).
 
-import type { Option } from '@/types/users';
+// A provider offered in the server form (id and name).
+export interface ProviderOption {
+    value: number;
+    label: string;
+}
 
 export interface Server {
     id: number;
     name: string;
     host: string;
-    provider: Option;
+    hosting_provider: { id: number; name: string };
     ssh_host_key: string;
     hosts_demos: boolean;
     hosts_staging: boolean;
@@ -23,7 +27,7 @@ export interface Server {
 export interface ServerFormFields {
     name: string;
     host: string;
-    provider: string;
+    hosting_provider_id: number | undefined;
     ssh_host_key: string;
     hosts_demos: boolean;
     hosts_staging: boolean;

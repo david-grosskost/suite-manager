@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Servers;
 
-use App\Enums\ServerProvider;
+use App\Models\HostingProvider;
 use App\Models\Server;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -37,7 +37,11 @@ abstract class ServerRequest extends FormRequest
             // Same short names as in the server repository: vps-ovh, vps-hostinger…
             'name' => ['required', 'string', 'max:63', 'regex:/^[a-z0-9][a-z0-9-]*$/', $this->uniqueRule()],
             'host' => ['required', 'string', 'max:253', $this->hostRule(), $this->uniqueRule()],
-            'provider' => ['required', Rule::enum(ServerProvider::class)],
+            // An active provider, or the one the edited server already has.
+            'hosting_provider_id' => [
+                'required', 'integer',
+                Rule::in(array_keys(HostingProvider::options($this->editedServer()?->hosting_provider_id))),
+            ],
             'ssh_host_key' => ['required', 'string', 'max:4096', 'regex:/^('.self::KEY_TYPES.') [A-Za-z0-9+\/]+={0,3}$/'],
             'hosts_demos' => ['boolean'],
             'hosts_staging' => ['boolean'],
@@ -68,7 +72,7 @@ abstract class ServerRequest extends FormRequest
         return [
             'name' => __('servers.fields.name'),
             'host' => __('servers.fields.host'),
-            'provider' => __('servers.fields.provider'),
+            'hosting_provider_id' => __('servers.fields.provider'),
             'ssh_host_key' => __('servers.fields.ssh_host_key'),
         ];
     }
@@ -96,14 +100,14 @@ abstract class ServerRequest extends FormRequest
     /**
      * The fields to save.
      *
-     * @return array{name: string, host: string, provider: string, ssh_host_key: string, hosts_demos: bool, hosts_staging: bool, hosts_production: bool}
+     * @return array{name: string, host: string, hosting_provider_id: int, ssh_host_key: string, hosts_demos: bool, hosts_staging: bool, hosts_production: bool}
      */
     public function details(): array
     {
         return [
             'name' => $this->string('name')->toString(),
             'host' => $this->string('host')->toString(),
-            'provider' => $this->string('provider')->toString(),
+            'hosting_provider_id' => $this->integer('hosting_provider_id'),
             'ssh_host_key' => $this->string('ssh_host_key')->toString(),
             'hosts_demos' => $this->boolean('hosts_demos'),
             'hosts_staging' => $this->boolean('hosts_staging'),

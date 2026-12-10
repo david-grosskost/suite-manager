@@ -6,17 +6,16 @@ import FormLayout from '@/Components/FormLayout.vue';
 import ServerForm from '@/Components/ServerForm.vue';
 import { home } from '@/routes';
 import serverRoutes from '@/routes/servers';
-import type { ServerFormFields } from '@/types/servers';
-import type { Option } from '@/types/users';
+import type { ProviderOption, ServerFormFields } from '@/types/servers';
 
 const props = defineProps<{
-    providers: Option[];
+    providers: ProviderOption[];
 }>();
 
 const form = useForm<ServerFormFields>({
     name: '',
     host: '',
-    provider: props.providers[0]?.value ?? '',
+    hosting_provider_id: props.providers[0]?.value,
     ssh_host_key: '',
     hosts_demos: true,
     hosts_staging: false,

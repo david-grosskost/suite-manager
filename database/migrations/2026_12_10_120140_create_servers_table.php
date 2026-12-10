@@ -16,7 +16,8 @@ return new class extends Migration
             $table->id();
             $table->string('name', 63)->unique();
             $table->string('host')->unique();
-            $table->string('provider', 32);
+            // A provider used by a server cannot be deleted, only deactivated.
+            $table->foreignId('hosting_provider_id')->constrained()->restrictOnDelete();
             // Public key of the server (known_hosts line), checked by the workflows.
             $table->text('ssh_host_key');
             $table->boolean('hosts_demos')->default(false);

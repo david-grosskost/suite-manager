@@ -2,12 +2,11 @@
 
 namespace App\Actions\Servers;
 
-use App\Enums\ServerProvider;
 use App\Enums\ServerStatus;
+use App\Models\HostingProvider;
 use App\Models\Server;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Str;
 
 /**
  * One page of the servers list: one tab, searched and sorted in the database.
@@ -16,7 +15,8 @@ final class ListServers
 {
     /**
      * Each search word must be found in the name, the address or the
-     * provider's name.
+     * provider's name. The provider's name is selected as
+     * hosting_provider_name, so the list can be sorted on it.
      *
      * @param  list<string>  $searchWords
      * @param  list<array{column: string, direction: 'asc'|'desc'}>  $orderings
@@ -38,11 +38,17 @@ final class ListServers
 
         $filtered = $searchWords === [] ? $total : $query->count();
 
+        $query->select('servers.*')->addSelect([
+            'hosting_provider_name' => HostingProvider::query()
+                ->select('name')
+                ->whereColumn('hosting_providers.id', 'servers.hosting_provider_id'),
+        ]);
+
         foreach ($orderings as $ordering) {
             $query->orderBy($ordering['column'], $ordering['direction']);
         }
 
-        $servers = $query->orderBy('id')->offset($offset)->limit($limit)->get();
+        $servers = $query->orderBy('id')->with('hostingProvider')->offset($offset)->limit($limit)->get();
 
         return ['total' => $total, 'filtered' => $filtered, 'servers' => $servers];
     }
@@ -55,20 +61,10 @@ final class ListServers
     private function whereMatches(Builder $query, string $word): void
     {
         $like = '%'.addcslashes($word, '%_\\').'%';
-        $providers = array_values(array_map(
-            fn (ServerProvider $provider): string => $provider->value,
-            array_filter(
-                ServerProvider::cases(),
-                fn (ServerProvider $provider): bool => Str::contains(Str::ascii($provider->label()), Str::ascii($word), ignoreCase: true),
-            ),
-        ));
 
-        $query->where(function (Builder $query) use ($like, $providers): void {
-            $query->where('name', 'like', $like)->orWhere('host', 'like', $like);
-
-            if ($providers !== []) {
-                $query->orWhereIn('provider', $providers);
-            }
-        });
+        $query->where(fn (Builder $query) => $query
+            ->where('name', 'like', $like)
+            ->orWhere('host', 'like', $like)
+            ->orWhereHas('hostingProvider', fn (Builder $providerQuery) => $providerQuery->where('name', 'like', $like)));
     }
 }

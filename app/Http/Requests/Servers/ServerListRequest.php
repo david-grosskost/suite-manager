@@ -21,7 +21,8 @@ final class ServerListRequest extends DataTableRequest
         return [
             'name' => ['name'],
             'host' => ['host'],
-            'provider' => ['provider'],
+            // The provider's name, selected by ListServers.
+            'provider' => ['hosting_provider_name'],
         ];
     }
 

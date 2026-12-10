@@ -38,7 +38,7 @@ const columns: ColumnOptions[] = [
     {
         title: trans('servers.fields.provider'),
         name: 'provider',
-        data: 'provider.label',
+        data: 'hosting_provider.name',
         render: DataTablesCore.render.text(),
     },
     {
