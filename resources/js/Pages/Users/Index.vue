@@ -7,6 +7,7 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import DataTable from '@/Components/DataTable.vue';
+import IconButton from '@/Components/IconButton.vue';
 import { home } from '@/routes';
 import userRoutes from '@/routes/users';
 import type { User } from '@/types/users';
@@ -127,38 +128,36 @@ function confirmDeactivation(): void {
                     </template>
 
                     <template #actions="{ rowData }: { rowData: User }">
-                        <a
-                            v-if="rowData.can.update"
-                            :href="userRoutes.edit.url(rowData.id)"
-                            class="btn btn-sm btn-outline-primary"
-                            @click.prevent="visit(userRoutes.edit.url(rowData.id))"
-                        >
-                            {{ trans('users.actions.edit') }}
-                        </a>
-                        <button
-                            v-if="rowData.can.resend_invitation"
-                            type="button"
-                            class="btn btn-sm btn-outline-secondary ms-1"
-                            @click="post(userRoutes.invitation.resend.url(rowData.id))"
-                        >
-                            {{ trans('users.actions.resend_invitation') }}
-                        </button>
-                        <button
-                            v-if="rowData.can.deactivate"
-                            type="button"
-                            class="btn btn-sm btn-outline-danger ms-1"
-                            @click="userToDeactivate = rowData"
-                        >
-                            {{ trans('users.actions.deactivate') }}
-                        </button>
-                        <button
-                            v-if="rowData.can.reactivate"
-                            type="button"
-                            class="btn btn-sm btn-outline-success ms-1"
-                            @click="post(userRoutes.reactivate.url(rowData.id))"
-                        >
-                            {{ trans('users.actions.reactivate') }}
-                        </button>
+                        <div class="d-inline-flex gap-1">
+                            <IconButton
+                                v-if="rowData.can.update"
+                                icon="bi-pencil"
+                                theme="primary"
+                                :label="trans('users.actions.edit')"
+                                :href="userRoutes.edit.url(rowData.id)"
+                                @click="visit(userRoutes.edit.url(rowData.id))"
+                            />
+                            <IconButton
+                                v-if="rowData.can.resend_invitation"
+                                icon="bi-envelope-arrow-up"
+                                :label="trans('users.actions.resend_invitation')"
+                                @click="post(userRoutes.invitation.resend.url(rowData.id))"
+                            />
+                            <IconButton
+                                v-if="rowData.can.deactivate"
+                                icon="bi-person-slash"
+                                theme="danger"
+                                :label="trans('users.actions.deactivate')"
+                                @click="userToDeactivate = rowData"
+                            />
+                            <IconButton
+                                v-if="rowData.can.reactivate"
+                                icon="bi-person-check"
+                                theme="success"
+                                :label="trans('users.actions.reactivate')"
+                                @click="post(userRoutes.reactivate.url(rowData.id))"
+                            />
+                        </div>
                     </template>
                 </DataTable>
             </LteCard>
