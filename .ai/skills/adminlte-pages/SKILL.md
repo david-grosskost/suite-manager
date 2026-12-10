@@ -23,7 +23,7 @@ description: Use when creating or changing an Inertia page or a shared Vue compo
   sets the Bootstrap 5 styling and the French texts (`lang/fr/common.php`). Every list is
   processed on the server, whatever its size: the page gets only its counts (tabs); the
   rows come from a `<domain>.data` route (GET) whose Form Request extends
-  `AppHttpRequestsDataTableRequest` (pages of 100 rows at most, sortable columns
+  `App\Http\Requests\DataTableRequest` (pages of 100 rows at most, sortable columns
   whitelisted by public name, the list's filters in `filterRules()`), an action
   `List<Things>` that searches (every word), sorts and pages in the database, and
   `$request->respond()` with a resource collection. Columns sent for sorting carry a
