@@ -33,6 +33,15 @@ const props = defineProps<{
 const table = shallowRef<{ dt: Api | undefined } | null>(null);
 const failed = ref(false);
 
+// While the server answers, the wrapper has already emptied the slot cells
+// (name, badges, buttons) but not the plain ones: the rows are hidden as a
+// whole until the new page is drawn, under DataTables' "Chargement…".
+const loading = ref(false);
+
+function onProcessing(...args: unknown[]): void {
+    loading.value = args[2] === true;
+}
+
 // Only what the server reads: page, search, sorting by column name, filters.
 function query(data: AjaxData): URLSearchParams {
     const search = new URLSearchParams({
@@ -135,7 +144,7 @@ defineExpose({ reload });
 </script>
 
 <template>
-    <div>
+    <div :class="{ 'is-loading': loading }" :aria-busy="loading">
         <div v-if="failed" class="alert alert-danger" role="alert">
             {{ trans('common.datatable.error') }}
         </div>
@@ -145,6 +154,7 @@ defineExpose({ reload });
             :columns="columns"
             :options="options"
             class="table table-hover align-middle w-100"
+            @processing="onProcessing"
         >
             <template v-for="(_, name) in $slots" #[name]="slotProps">
                 <slot :name="name" v-bind="slotProps ?? {}" />
@@ -152,3 +162,16 @@ defineExpose({ reload });
         </DataTableVue>
     </div>
 </template>
+
+<style scoped>
+/* The rows keep their room (no jump), only hidden while the page loads. */
+.is-loading :deep(tbody) {
+    visibility: hidden;
+}
+
+/* "Chargement…" near the top of the list, in view even on a short screen. */
+:deep(.dt-processing) {
+    top: 7rem;
+    margin-top: 0;
+}
+</style>
