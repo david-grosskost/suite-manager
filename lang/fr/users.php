@@ -31,6 +31,12 @@ return [
         'you' => 'vous',
     ],
 
+    'filter' => [
+        'label' => 'Afficher les comptes',
+        'active' => 'Actifs',
+        'deactivated' => 'Désactivés',
+    ],
+
     'create' => [
         'title' => 'Inviter un utilisateur',
         'intro' => 'La personne reçoit un e-mail avec un lien pour choisir son mot de passe.',

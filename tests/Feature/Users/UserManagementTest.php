@@ -53,6 +53,17 @@ describe('list', function (): void {
                 ->where('users.2.last_login_timestamp', 0));
     });
 
+    it('also sends the deactivated accounts, for the Désactivés filter', function (): void {
+        User::factory()->deactivated()->create(['name' => 'Zoé Partie']);
+
+        $this->actingAs($this->admin)->get(route('users.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users', 2)
+                ->where('users.1.name', 'Zoé Partie')
+                ->where('users.1.is_active', false)
+                ->where('users.1.can.reactivate', true));
+    });
+
     it('gives the last sign-in in Paris time, with a sorting key', function (): void {
         $this->travelTo('2026-07-14 08:30:00');
         $user = User::factory()->create(['name' => 'Zoé', 'last_login_at' => now()]);

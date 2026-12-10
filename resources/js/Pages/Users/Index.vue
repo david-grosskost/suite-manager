@@ -12,9 +12,23 @@ import { home } from '@/routes';
 import userRoutes from '@/routes/users';
 import type { User } from '@/types/users';
 
-defineProps<{
+const props = defineProps<{
     users: User[];
 }>();
+
+// Active accounts by default (invitations waiting included); deactivated ones
+// on demand. Filtered here: DataTables redraws when the rows change.
+type StatusFilter = 'active' | 'deactivated';
+const statusFilter = ref<StatusFilter>('active');
+
+const counts = computed(() => ({
+    active: props.users.filter((user) => user.is_active).length,
+    deactivated: props.users.filter((user) => !user.is_active).length,
+}));
+
+const shownUsers = computed(() =>
+    props.users.filter((user) => user.is_active === (statusFilter.value === 'active')),
+);
 
 const page = usePage();
 const currentEmail = computed(() => page.props.auth.user?.email);
@@ -102,7 +116,36 @@ function confirmDeactivation(): void {
         >
             <LteCard theme="primary" variant="outline">
                 <template #header>
-                    <div class="d-flex justify-content-end w-100">
+                    <div
+                        class="d-flex flex-wrap gap-2 justify-content-between align-items-center w-100"
+                    >
+                        <div
+                            class="btn-group"
+                            role="group"
+                            :aria-label="trans('users.filter.label')"
+                        >
+                            <template
+                                v-for="status in ['active', 'deactivated'] as const"
+                                :key="status"
+                            >
+                                <input
+                                    :id="`filter-${status}`"
+                                    v-model="statusFilter"
+                                    type="radio"
+                                    class="btn-check"
+                                    name="status-filter"
+                                    :value="status"
+                                    autocomplete="off"
+                                />
+                                <label class="btn btn-outline-secondary" :for="`filter-${status}`">
+                                    {{ trans(`users.filter.${status}`) }}
+                                    <span
+                                        class="badge rounded-pill bg-body-secondary text-body-emphasis ms-1"
+                                        >{{ counts[status] }}</span
+                                    >
+                                </label>
+                            </template>
+                        </div>
                         <Link :href="userRoutes.create.url()" class="btn btn-primary">
                             <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
                             {{ trans('users.index.create') }}
@@ -110,7 +153,7 @@ function confirmDeactivation(): void {
                     </div>
                 </template>
 
-                <DataTable :data="users" :columns="columns">
+                <DataTable :data="shownUsers" :columns="columns">
                     <template #name="{ rowData }: { rowData: User }">
                         {{ rowData.name }}
                         <span
