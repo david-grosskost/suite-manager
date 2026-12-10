@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { MenuNode, TopbarUser } from '@adminlte/vue';
 import { LteDashboardLayout, LteToast } from '@adminlte/vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
+import profileRoutes from '@/routes/profile';
 import userRoutes from '@/routes/users';
 
 const page = usePage();
@@ -111,8 +112,12 @@ watch(
                     <small v-if="topbarUser.role">{{ topbarUser.role }}</small>
                 </p>
             </li>
-            <li class="user-footer">
-                <button type="button" class="btn btn-default btn-flat float-end" @click="signOut">
+            <li class="user-footer d-flex justify-content-between gap-2">
+                <Link :href="profileRoutes.edit.url()" class="btn btn-default btn-flat text-nowrap">
+                    <i class="bi bi-person-gear me-1" aria-hidden="true"></i>
+                    {{ trans('profile.menu') }}
+                </Link>
+                <button type="button" class="btn btn-default btn-flat text-nowrap" @click="signOut">
                     <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
                     {{ trans('authentication.logout') }}
                 </button>
@@ -184,6 +189,11 @@ watch(
 
 .framed-tabs .nav-tabs .nav-item + .nav-item {
     margin-left: 0.25rem;
+}
+
+/* The user menu fits "Mon profil" and "Se déconnecter" side by side. */
+.dropdown-menu:has(.user-footer) {
+    min-width: 19rem;
 }
 
 /* Toasts sit under the fixed top bar, above the content. */

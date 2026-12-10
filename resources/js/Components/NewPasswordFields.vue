@@ -2,9 +2,12 @@
 import { LteInput } from '@adminlte/vue';
 import { trans } from 'laravel-vue-i18n';
 
-// The new password and its confirmation (reset and invitation pages).
+// The new password and its confirmation (reset, invitation and profile pages).
+// The first field takes the focus, except with noAutofocus (a page with other fields).
 defineProps<{
     error?: string;
+    noAutofocus?: boolean;
+    label?: string;
 }>();
 
 const password = defineModel<string>('password', { required: true });
@@ -17,11 +20,11 @@ const confirmation = defineModel<string>('confirmation', { required: true });
             id="password"
             v-model="password"
             type="password"
-            :label="trans('authentication.fields.password')"
+            :label="label ?? trans('authentication.fields.password')"
             :error="error"
             autocomplete="new-password"
             aria-describedby="password-help"
-            autofocus
+            :autofocus="!noAutofocus"
             required
         />
         <p id="password-help" class="form-text mt-n2 mb-3">
