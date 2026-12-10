@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LteAppContent, LteCard, LteModal } from '@adminlte/vue';
+import { LteCard, LteModal } from '@adminlte/vue';
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -8,6 +8,7 @@ import { computed, ref } from 'vue';
 
 import DataTable from '@/Components/DataTable.vue';
 import IconButton from '@/Components/IconButton.vue';
+import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import userRoutes from '@/routes/users';
 import type { User } from '@/types/users';
@@ -112,7 +113,7 @@ function confirmDeactivation(): void {
     <div>
         <Head :title="trans('users.index.title')" />
 
-        <LteAppContent
+        <PageContent
             :title="trans('users.index.title')"
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
@@ -215,7 +216,7 @@ function confirmDeactivation(): void {
                     </template>
                 </DataTable>
             </LteCard>
-        </LteAppContent>
+        </PageContent>
 
         <LteModal
             v-model="confirmOpen"

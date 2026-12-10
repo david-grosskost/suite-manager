@@ -10,6 +10,9 @@ description: Use when creating or changing an Inertia page or a shared Vue compo
   area. Sidebar items depend on the user's role (props shared by
   `HandleInertiaRequests`): Démos, Créer une démo; Administration (Serveurs,
   Utilisateurs) for administrators only.
+- Every page wraps its content in `resources/js/Components/PageContent.vue` (not
+  `LteAppContent`): title, breadcrumb under it, page-wide buttons on the right at the
+  title's level (`actions` slot).
 - Pages in `resources/js/Pages/<Domain>/<Name>.vue`, `<script setup lang="ts">`, props
   typed from the resources. Use AdminLTE components (cards, small boxes, badges, forms,
   tables) before writing markup; plain Bootstrap 5.3 classes otherwise. No Tailwind.
@@ -22,9 +25,8 @@ description: Use when creating or changing an Inertia page or a shared Vue compo
   resource. Server-side processing only if a list grows to thousands of rows.
 - Forms: Inertia `useForm`, errors shown under each field, labels and help texts from
   `lang/fr`, real `<label for>` on every input, buttons at least 40 px high. Layout:
-  `resources/js/Components/FormLayout.vue`, one full-width card with the form-wide
-  buttons (Annuler, then the main action) at the top right of its header, as on the
-  lists; the body holds tabs (`resources/js/Components/FormTab.vue`, AdminLTE's
+  `resources/js/Components/FormLayout.vue` (it includes PageContent): the form-wide
+  buttons (Annuler, then the main action) at the title's level; below, bordered tabs (`resources/js/Components/FormTab.vue`, AdminLTE's
   `LteTabs`), the first one "Informations générales" (`common.form.general_tab`, id
   `general`); each tab holds sub-cards (`LteCard` in `col-lg-6` or `col-12`) grouping
   the fields. An action that concerns one sub-card only goes in that card's header (tools

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { LteAppContent } from '@adminlte/vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
@@ -30,31 +29,28 @@ function submit(): void {
     <div>
         <Head :title="trans('users.edit.title', { name: user.name })" />
 
-        <LteAppContent
+        <FormLayout
             :title="trans('users.edit.title', { name: user.name })"
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
                 { label: trans('users.index.title'), href: userRoutes.index.url() },
                 { label: user.name },
             ]"
+            :submit-label="trans('users.edit.submit')"
+            submit-icon="bi-check-lg"
+            :cancel-href="userRoutes.index.url()"
+            :processing="form.processing"
+            @submit="submit"
         >
-            <FormLayout
-                :submit-label="trans('users.edit.submit')"
-                submit-icon="bi-check-lg"
-                :cancel-href="userRoutes.index.url()"
-                :processing="form.processing"
-                @submit="submit"
-            >
-                <UserForm
-                    v-model:first-name="form.first_name"
-                    v-model:last-name="form.last_name"
-                    v-model:email="form.email"
-                    v-model:role="form.role"
-                    :errors="form.errors"
-                    :roles="roles"
-                    :role-locked="!user.can.change_role"
-                />
-            </FormLayout>
-        </LteAppContent>
+            <UserForm
+                v-model:first-name="form.first_name"
+                v-model:last-name="form.last_name"
+                v-model:email="form.email"
+                v-model:role="form.role"
+                :errors="form.errors"
+                :roles="roles"
+                :role-locked="!user.can.change_role"
+            />
+        </FormLayout>
     </div>
 </template>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { LteAppContent } from '@adminlte/vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
@@ -29,32 +28,29 @@ function submit(): void {
     <div>
         <Head :title="trans('users.create.title')" />
 
-        <LteAppContent
+        <FormLayout
             :title="trans('users.create.title')"
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
                 { label: trans('users.index.title'), href: userRoutes.index.url() },
                 { label: trans('users.create.title') },
             ]"
+            :submit-label="trans('users.create.submit')"
+            submit-icon="bi-envelope"
+            :cancel-href="userRoutes.index.url()"
+            :processing="form.processing"
+            @submit="submit"
         >
-            <FormLayout
-                :submit-label="trans('users.create.submit')"
-                submit-icon="bi-envelope"
-                :cancel-href="userRoutes.index.url()"
-                :processing="form.processing"
-                @submit="submit"
-            >
-                <template #intro>{{ trans('users.create.intro') }}</template>
+            <template #intro>{{ trans('users.create.intro') }}</template>
 
-                <UserForm
-                    v-model:first-name="form.first_name"
-                    v-model:last-name="form.last_name"
-                    v-model:email="form.email"
-                    v-model:role="form.role"
-                    :errors="form.errors"
-                    :roles="roles"
-                />
-            </FormLayout>
-        </LteAppContent>
+            <UserForm
+                v-model:first-name="form.first_name"
+                v-model:last-name="form.last_name"
+                v-model:email="form.email"
+                v-model:role="form.role"
+                :errors="form.errors"
+                :roles="roles"
+            />
+        </FormLayout>
     </div>
 </template>
