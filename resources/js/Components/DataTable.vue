@@ -164,19 +164,24 @@ defineExpose({ reload });
 </template>
 
 <style scoped>
-/* The rows keep their room (no jump), only hidden while the page loads. */
+/* While the page loads, the rows are removed from view: the list shrinks to its
+   header, with room left for "Chargement…" just under it. */
 .is-loading :deep(tbody) {
+    display: none;
+}
+
+.is-loading :deep(table) {
+    margin-bottom: 4.5rem;
+}
+
+/* The counter and the page buttons still describe the previous page. */
+.is-loading :deep(.dt-info),
+.is-loading :deep(.dt-paging) {
     visibility: hidden;
 }
 
-/* The collapsed borders of hidden cells still show: they go transparent too. */
-.is-loading :deep(tbody td) {
-    border-color: transparent;
-}
-
-/* "Chargement…" near the top of the list, in view even on a short screen. */
 :deep(.dt-processing) {
-    top: 7rem;
+    top: 6rem;
     margin-top: 0;
 }
 </style>
