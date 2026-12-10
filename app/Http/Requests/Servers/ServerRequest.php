@@ -46,6 +46,7 @@ abstract class ServerRequest extends FormRequest
             'hosts_demos' => ['boolean'],
             'hosts_staging' => ['boolean'],
             'hosts_production' => ['boolean'],
+            'comment' => ['nullable', 'string', 'max:5000'],
         ];
     }
 
@@ -74,6 +75,7 @@ abstract class ServerRequest extends FormRequest
             'host' => __('servers.fields.host'),
             'hosting_provider_id' => __('servers.fields.provider'),
             'ssh_host_key' => __('servers.fields.ssh_host_key'),
+            'comment' => __('servers.fields.comment'),
         ];
     }
 
@@ -100,7 +102,7 @@ abstract class ServerRequest extends FormRequest
     /**
      * The fields to save.
      *
-     * @return array{name: string, host: string, hosting_provider_id: int, ssh_host_key: string, hosts_demos: bool, hosts_staging: bool, hosts_production: bool}
+     * @return array{name: string, host: string, hosting_provider_id: int, ssh_host_key: string, hosts_demos: bool, hosts_staging: bool, hosts_production: bool, comment: string|null}
      */
     public function details(): array
     {
@@ -112,6 +114,7 @@ abstract class ServerRequest extends FormRequest
             'hosts_demos' => $this->boolean('hosts_demos'),
             'hosts_staging' => $this->boolean('hosts_staging'),
             'hosts_production' => $this->boolean('hosts_production'),
+            'comment' => $this->filled('comment') ? $this->string('comment')->trim()->toString() : null,
         ];
     }
 

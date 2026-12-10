@@ -23,6 +23,7 @@ final class ServerResource extends JsonResource
      *     hosts_demos: bool,
      *     hosts_staging: bool,
      *     hosts_production: bool,
+     *     comment: string|null,
      *     is_active: bool,
      *     can: array{update: bool, retire: bool, reactivate: bool},
      * }
@@ -40,6 +41,7 @@ final class ServerResource extends JsonResource
             'hosts_demos' => $this->hosts_demos,
             'hosts_staging' => $this->hosts_staging,
             'hosts_production' => $this->hosts_production,
+            'comment' => $this->comment,
             'is_active' => $this->isActive(),
             'can' => [
                 'update' => $actor?->can('update', $this->resource) ?? false,

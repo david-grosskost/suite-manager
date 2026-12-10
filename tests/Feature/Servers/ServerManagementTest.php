@@ -161,7 +161,23 @@ describe('create', function (): void {
             ->and($server->hosts_demos)->toBeTrue()
             ->and($server->hosts_staging)->toBeFalse()
             ->and($server->hosts_production)->toBeTrue()
+            ->and($server->comment)->toBeNull()
             ->and($server->isActive())->toBeTrue();
+    });
+
+    it('keeps the comment, without surrounding spaces, and shows it in the edit form', function (): void {
+        $this->actingAs($this->admin)->post(route('servers.store'), serverForm(['comment' => "  Prod LudoGeek.\nSecours de Hostinger.  "]))
+            ->assertSessionHasNoErrors();
+
+        $server = Server::query()->sole();
+        expect($server->comment)->toBe("Prod LudoGeek.\nSecours de Hostinger.");
+
+        $this->actingAs($this->admin)->get(route('servers.edit', $server))
+            ->assertInertia(fn (Assert $page) => $page->where('server.comment', "Prod LudoGeek.\nSecours de Hostinger."));
+
+        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['comment' => '']))
+            ->assertSessionHasNoErrors();
+        expect($server->refresh()->comment)->toBeNull();
     });
 
     it('keeps only the type and the key from a line of ssh-keyscan', function (): void {
@@ -192,6 +208,7 @@ describe('create', function (): void {
         'no key' => [['ssh_host_key' => ''], 'ssh_host_key'],
         'private key' => [['ssh_host_key' => '-----BEGIN OPENSSH PRIVATE KEY-----'], 'ssh_host_key'],
         'unknown key type' => [['ssh_host_key' => 'ssh-dss AAAAB3NzaC1kc3M='], 'ssh_host_key'],
+        'comment too long' => [['comment' => str_repeat('a', 5001)], 'comment'],
     ]);
 
     it('accepts an IP address', function (): void {

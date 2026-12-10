@@ -20,6 +20,7 @@ const form = useForm<ServerFormFields>({
     hosts_demos: true,
     hosts_staging: false,
     hosts_production: false,
+    comment: '',
 });
 
 function submit(): void {

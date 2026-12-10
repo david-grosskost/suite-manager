@@ -105,5 +105,22 @@ const fields = defineModel<ServerFormFields>({ required: true });
                 </p>
             </LteCard>
         </div>
+
+        <div class="col-12">
+            <LteCard :title="trans('servers.fields.comment')" icon="bi-chat-left-text">
+                <LteTextarea
+                    id="comment"
+                    v-model="fields.comment"
+                    :label="trans('servers.fields.comment')"
+                    :error="errors.comment"
+                    :rows="4"
+                    aria-describedby="comment-help"
+                    fgroup-class="mb-1"
+                />
+                <p id="comment-help" class="form-text mb-0">
+                    {{ trans('servers.form.comment_help') }}
+                </p>
+            </LteCard>
+        </div>
     </FormTab>
 </template>

@@ -7,6 +7,7 @@ return [
         'host' => 'Adresse',
         'provider' => 'Hébergeur',
         'ssh_host_key' => 'Empreinte SSH du serveur',
+        'comment' => 'Commentaire',
         'hosts' => 'Accueille',
         'hosts_demos' => 'Démos',
         'hosts_staging' => 'Staging',
@@ -34,6 +35,7 @@ return [
         'provider_help' => 'La liste se gère dans la page',
         'host_help' => 'Le nom de domaine (ou l’adresse IP) où les workflows se connectent.',
         'ssh_host_key_help' => 'La clé publique du serveur, saisie une seule fois ici au lieu d’être recopiée dans chaque dépôt (DEPLOY_KNOWN_HOSTS). Une ligne de ssh-keyscan est acceptée telle quelle.',
+        'comment_help' => 'Notes libres pour l’équipe : ce qui tourne dessus, particularités, contacts…',
         'hosts_help' => 'Une case décochée retire le serveur de ce qui est proposé (au commercial pour les démos). Ce qui tourne déjà dessus n’est pas touché.',
     ],
 

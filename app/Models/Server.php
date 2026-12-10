@@ -22,11 +22,12 @@ use Illuminate\Support\Carbon;
  * @property bool $hosts_demos offered in the demo form
  * @property bool $hosts_staging
  * @property bool $hosts_production
+ * @property string|null $comment free notes of the administrators
  * @property Carbon|null $retired_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
-#[Fillable(['name', 'host', 'hosting_provider_id', 'ssh_host_key', 'hosts_demos', 'hosts_staging', 'hosts_production'])]
+#[Fillable(['name', 'host', 'hosting_provider_id', 'ssh_host_key', 'hosts_demos', 'hosts_staging', 'hosts_production', 'comment'])]
 class Server extends Model
 {
     /** @use HasFactory<ServerFactory> */

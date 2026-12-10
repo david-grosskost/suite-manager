@@ -11,7 +11,7 @@ use App\Models\Server;
 final class UpdateServer
 {
     /**
-     * @param  array{name: string, host: string, hosting_provider_id: int, ssh_host_key: string, hosts_demos: bool, hosts_staging: bool, hosts_production: bool}  $details
+     * @param  array{name: string, host: string, hosting_provider_id: int, ssh_host_key: string, hosts_demos: bool, hosts_staging: bool, hosts_production: bool, comment: string|null}  $details
      */
     public function handle(Server $server, array $details): void
     {

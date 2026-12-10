@@ -21,6 +21,7 @@ const form = useForm<ServerFormFields>({
     hosts_demos: props.server.hosts_demos,
     hosts_staging: props.server.hosts_staging,
     hosts_production: props.server.hosts_production,
+    comment: props.server.comment ?? '',
 });
 
 function submit(): void {

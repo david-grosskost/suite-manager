@@ -15,6 +15,7 @@ export interface Server {
     hosts_demos: boolean;
     hosts_staging: boolean;
     hosts_production: boolean;
+    comment: string | null;
     is_active: boolean;
     can: {
         update: boolean;
@@ -32,6 +33,7 @@ export interface ServerFormFields {
     hosts_demos: boolean;
     hosts_staging: boolean;
     hosts_production: boolean;
+    comment: string;
 }
 
 export const hostingFlags = ['hosts_demos', 'hosts_staging', 'hosts_production'] as const;

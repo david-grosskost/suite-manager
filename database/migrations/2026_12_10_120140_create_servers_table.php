@@ -23,6 +23,8 @@ return new class extends Migration
             $table->boolean('hosts_demos')->default(false);
             $table->boolean('hosts_staging')->default(false);
             $table->boolean('hosts_production')->default(false);
+            // Free notes of the administrators (what runs there, quirks…).
+            $table->text('comment')->nullable();
             // Retired servers are kept (demos and history refer to them), never offered.
             $table->timestamp('retired_at')->nullable();
             $table->timestamps();
