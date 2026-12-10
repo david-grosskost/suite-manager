@@ -24,7 +24,6 @@ final class UserResource extends JsonResource
      *     is_active: bool,
      *     has_pending_invitation: bool,
      *     last_login_at: string|null,
-     *     last_login_timestamp: int,
      *     can: array{update: bool, change_role: bool, deactivate: bool, reactivate: bool, resend_invitation: bool},
      * }
      */
@@ -46,8 +45,6 @@ final class UserResource extends JsonResource
                 ?->copy()
                 ->setTimezone(config()->string('app.display_timezone'))
                 ->format('d/m/Y H:i'),
-            // Sorting key of the date above (0: never signed in).
-            'last_login_timestamp' => $this->last_login_at?->getTimestamp() ?? 0,
             'can' => [
                 'update' => $actor?->can('update', $this->resource) ?? false,
                 'change_role' => $actor?->can('changeRole', $this->resource) ?? false,

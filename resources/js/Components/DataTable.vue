@@ -1,25 +1,90 @@
 <script setup lang="ts">
 import 'datatables.net-bs5/css/dataTables.bootstrap5.css';
 
-import type { ColumnOptions, Config } from 'datatables.net-bs5';
+import type {
+    AjaxCallback,
+    AjaxData,
+    AjaxResponse,
+    Api,
+    ColumnOptions,
+    Config,
+} from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import DataTableVue from 'datatables.net-vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
-// Every list of the suite-manager: DataTables (sorting, search, pages in the
-// browser) with Bootstrap 5 styling and the French texts of lang/fr.
-// Cells holding typed-in text must use DataTablesCore.render.text() (escaped);
-// badges and buttons go in slots named after the column: render: { display: '#actions' }.
+// Every list of the suite-manager: DataTables with Bootstrap 5 styling and the
+// French texts of lang/fr. Rows come page by page from the server (url, a route
+// answered by an App\Http\Requests\DataTableRequest): sorting, search and
+// pages run there. Columns sent for sorting need a `name` known by the server;
+// `params` are the list's own filters (the table reloads when they change).
+// Badges and buttons go in slots named after the column: render: { display: '#actions' }.
 DataTableVue.use(DataTablesCore);
 
 const props = defineProps<{
-    data: object[];
+    url: string;
     columns: ColumnOptions[];
+    params?: Record<string, string>;
     options?: Config;
 }>();
 
+// Shallow: the DataTables API must not be turned into a reactive object.
+const table = shallowRef<{ dt: Api | undefined } | null>(null);
+const failed = ref(false);
+
+// Only what the server reads: page, search, sorting by column name, filters.
+function query(data: AjaxData): URLSearchParams {
+    const search = new URLSearchParams({
+        draw: String(data.draw ?? 0),
+        start: String(data.start ?? 0),
+        length: String(data.length ?? 25),
+        search: data.search?.value ?? '',
+        ...props.params,
+    });
+
+    (data.order ?? []).forEach((order, index) => {
+        const name = data.columns?.[order.column]?.name;
+        if (name) {
+            search.append(`order[${index}][column]`, name);
+            search.append(`order[${index}][dir]`, order.dir);
+        }
+    });
+
+    return search;
+}
+
+async function load(data: AjaxData, callback: AjaxCallback): Promise<void> {
+    const empty: AjaxResponse = { draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] };
+
+    try {
+        const response = await fetch(`${props.url}?${query(data).toString()}`, {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+
+        // Session over: the reload leads to the sign-in page.
+        if (response.status === 401 || response.status === 419) {
+            window.location.reload();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        failed.value = false;
+        callback((await response.json()) as AjaxResponse);
+    } catch {
+        failed.value = true;
+        callback(empty);
+    }
+}
+
 const options = computed<Config>(() => ({
+    serverSide: true,
+    processing: true,
+    ajax: (data: AjaxData, callback: AjaxCallback) => void load(data, callback),
+    searchDelay: 400,
     pageLength: 25,
     lengthMenu: [10, 25, 50, 100],
     autoWidth: false,
@@ -32,6 +97,7 @@ const options = computed<Config>(() => ({
         emptyTable: trans('common.datatable.empty_table'),
         zeroRecords: trans('common.datatable.zero_records'),
         loadingRecords: trans('common.datatable.loading'),
+        processing: trans('common.datatable.loading'),
         decimal: ',',
         // Narrow no-break space, as in « 1 234 ».
         thousands: String.fromCharCode(0x202f),
@@ -51,17 +117,38 @@ const options = computed<Config>(() => ({
     },
     ...props.options,
 }));
+
+/**
+ * Ask the server for the rows again (after an action on a row): same page by
+ * default, first page when the filters change.
+ */
+function reload(resetPaging = false): void {
+    table.value?.dt?.ajax.reload(undefined, resetPaging);
+}
+
+watch(
+    () => JSON.stringify(props.params ?? {}),
+    () => reload(true),
+);
+
+defineExpose({ reload });
 </script>
 
 <template>
-    <DataTableVue
-        :data="data"
-        :columns="columns"
-        :options="options"
-        class="table table-hover align-middle w-100"
-    >
-        <template v-for="(_, name) in $slots" #[name]="slotProps">
-            <slot :name="name" v-bind="slotProps ?? {}" />
-        </template>
-    </DataTableVue>
+    <div>
+        <div v-if="failed" class="alert alert-danger" role="alert">
+            {{ trans('common.datatable.error') }}
+        </div>
+
+        <DataTableVue
+            ref="table"
+            :columns="columns"
+            :options="options"
+            class="table table-hover align-middle w-100"
+        >
+            <template v-for="(_, name) in $slots" #[name]="slotProps">
+                <slot :name="name" v-bind="slotProps ?? {}" />
+            </template>
+        </DataTableVue>
+    </div>
 </template>

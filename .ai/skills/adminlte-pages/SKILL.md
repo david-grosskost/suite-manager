@@ -20,12 +20,17 @@ description: Use when creating or changing an Inertia page or a shared Vue compo
   typed from the resources. Use AdminLTE components (cards, small boxes, badges, forms,
   tables) before writing markup; plain Bootstrap 5.3 classes otherwise. No Tailwind.
 - Lists: DataTables 3 (no jQuery) through `resources/js/Components/DataTable.vue`, which
-  sets the Bootstrap 5 styling and the French texts (`lang/fr/common.php`). The
-  controller sends the whole list (resource collection); sorting, search and pages run in
-  the browser. Cells with typed-in text use `DataTablesCore.render.text()` (DataTables
-  writes HTML); badges and buttons are Vue slots wired by `render: { display: '#slot' }`,
-  so sorting and search still use the plain value. Dates get a numeric sort key from the
-  resource. Server-side processing only if a list grows to thousands of rows.
+  sets the Bootstrap 5 styling and the French texts (`lang/fr/common.php`). Every list is
+  processed on the server, whatever its size: the page gets only its counts (tabs); the
+  rows come from a `<domain>.data` route (GET) whose Form Request extends
+  `AppHttpRequestsDataTableRequest` (pages of 100 rows at most, sortable columns
+  whitelisted by public name, the list's filters in `filterRules()`), an action
+  `List<Things>` that searches (every word), sorts and pages in the database, and
+  `$request->respond()` with a resource collection. Columns sent for sorting carry a
+  `name`; filters go in the `params` prop (the table reloads when they change); after an
+  action on a row, call the table's `reload()`. Cells with typed-in text use
+  `DataTablesCore.render.text()` (DataTables writes HTML); badges and buttons are Vue
+  slots wired by `render: { display: '#slot' }`.
 - Forms: Inertia `useForm`, errors shown under each field, labels and help texts from
   `lang/fr`, real `<label for>` on every input, buttons at least 40 px high. Layout:
   `resources/js/Components/FormLayout.vue` (it includes PageContent): the form-wide

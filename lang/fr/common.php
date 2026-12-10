@@ -26,6 +26,7 @@ return [
         'info_filtered' => '(filtrées parmi _MAX_)',
         'empty_table' => 'Aucune donnée.',
         'zero_records' => 'Aucune ligne ne correspond à cette recherche.',
+        'error' => 'La liste n’a pas pu être chargée. Rechargez la page pour réessayer.',
         'loading' => 'Chargement…',
         'paginate' => [
             'first' => 'Première page',

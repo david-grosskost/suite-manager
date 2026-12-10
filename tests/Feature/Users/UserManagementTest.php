@@ -34,44 +34,115 @@ describe('access', function (): void {
     });
 });
 
+/**
+ * A page of the users list, as DataTable.vue asks for it.
+ *
+ * @param  array<string, mixed>  $parameters
+ * @return array<string, mixed>
+ */
+function usersPage(array $parameters = []): array
+{
+    return ['draw' => 1, 'start' => 0, 'length' => 25, 'status' => 'active', ...$parameters];
+}
+
 describe('list', function (): void {
-    it('lists every user with their role and state', function (): void {
-        User::factory()->salesperson()->create(['first_name' => 'Bruno', 'last_name' => 'Commercial']);
-        User::factory()->invited()->salesperson()->create(['first_name' => 'Chloé', 'last_name' => 'Invitée']);
+    it('gives the page the number of users in each tab', function (): void {
+        User::factory()->salesperson()->create();
+        User::factory()->invited()->create();
+        User::factory()->deactivated()->create();
 
         $this->actingAs($this->admin)->get(route('users.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Users/Index')
-                ->has('users', 3)
-                ->where('users.0.name', 'Alice Admin')
-                ->where('users.0.can.deactivate', false)
-                ->where('users.1.role.label', 'Commercial')
-                ->where('users.2.has_pending_invitation', true)
-                ->where('users.2.can.resend_invitation', true)
-                ->where('users.2.last_login_at', null)
-                ->where('users.2.last_login_timestamp', 0));
+                ->where('counts', ['active' => 3, 'deactivated' => 1])
+                ->missing('users'));
     });
 
-    it('also sends the deactivated accounts, for the Désactivés filter', function (): void {
+    it('answers one page of the active users, sorted by name, with their role and rights', function (): void {
+        User::factory()->salesperson()->create(['first_name' => 'Bruno', 'last_name' => 'Commercial']);
+        User::factory()->invited()->salesperson()->create(['first_name' => 'Chloé', 'last_name' => 'Invitée']);
+        User::factory()->deactivated()->create();
+
+        $this->actingAs($this->admin)->getJson(route('users.data', usersPage(['draw' => 7])))
+            ->assertOk()
+            ->assertJsonPath('draw', 7)
+            ->assertJsonPath('recordsTotal', 3)
+            ->assertJsonPath('recordsFiltered', 3)
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('data.0.name', 'Alice Admin')
+            ->assertJsonPath('data.0.can.deactivate', false)
+            ->assertJsonPath('data.1.role.label', 'Commercial')
+            ->assertJsonPath('data.2.has_pending_invitation', true)
+            ->assertJsonPath('data.2.can.resend_invitation', true)
+            ->assertJsonPath('data.2.last_login_at', null);
+    });
+
+    it('answers the deactivated users in their own tab', function (): void {
         User::factory()->deactivated()->create(['first_name' => 'Zoé', 'last_name' => 'Partie']);
 
-        $this->actingAs($this->admin)->get(route('users.index'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('users', 2)
-                ->where('users.1.name', 'Zoé Partie')
-                ->where('users.1.is_active', false)
-                ->where('users.1.can.reactivate', true));
+        $this->actingAs($this->admin)->getJson(route('users.data', usersPage(['status' => 'deactivated'])))
+            ->assertJsonPath('recordsTotal', 1)
+            ->assertJsonPath('data.0.name', 'Zoé Partie')
+            ->assertJsonPath('data.0.is_active', false)
+            ->assertJsonPath('data.0.can.reactivate', true);
     });
 
-    it('gives the last sign-in in Paris time, with a sorting key', function (): void {
-        $this->travelTo('2026-07-14 08:30:00');
-        $user = User::factory()->create(['first_name' => 'Zoé', 'last_name' => 'Zola', 'last_login_at' => now()]);
+    it('cuts the list into pages', function (): void {
+        User::factory()->count(30)->create();
 
-        $this->actingAs($this->admin)->get(route('users.index'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('users.1.last_login_at', '14/07/2026 10:30')
-                ->where('users.1.last_login_timestamp', $user->last_login_at?->getTimestamp()));
+        $this->actingAs($this->admin)->getJson(route('users.data', usersPage(['start' => 25, 'length' => 10])))
+            ->assertJsonPath('recordsTotal', 31)
+            ->assertJsonCount(6, 'data');
+    });
+
+    it('searches every word in the names, e-mail address and role', function (): void {
+        User::factory()->salesperson()->create(['first_name' => 'Anne', 'last_name' => 'Durand', 'email' => 'anne@example.com']);
+        User::factory()->withRole(RoleName::Consultant)->create(['first_name' => 'Anne', 'last_name' => 'Martin']);
+        User::factory()->salesperson()->create(['first_name' => 'Paul', 'last_name' => 'Durand']);
+
+        $search = fn (string $words) => $this->actingAs($this->admin)
+            ->getJson(route('users.data', usersPage(['search' => $words])));
+
+        $search('durand anne')->assertJsonPath('recordsTotal', 4)->assertJsonPath('recordsFiltered', 1)
+            ->assertJsonPath('data.0.email', 'anne@example.com');
+        $search('commercial')->assertJsonPath('recordsFiltered', 2);
+        $search('anne consultant')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'Anne Martin');
+        $search('100%')->assertJsonPath('recordsFiltered', 0);
+    });
+
+    it('sorts by the column asked, never by one it does not know', function (): void {
+        User::factory()->create(['first_name' => 'Zoé', 'last_name' => 'Zola', 'email' => 'a@example.com']);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('users.data', usersPage(['order' => [['column' => 'email', 'dir' => 'asc']]])))
+            ->assertJsonPath('data.0.name', 'Zoé Zola');
+
+        $this->actingAs($this->admin)
+            ->getJson(route('users.data', usersPage(['order' => [['column' => 'password', 'dir' => 'asc']]])))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('order.0.column');
+    });
+
+    it('refuses pages of more than 100 rows and unknown tabs', function (): void {
+        $this->actingAs($this->admin)->getJson(route('users.data', usersPage(['length' => 1000, 'status' => 'all'])))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['length', 'status']);
+    });
+
+    it('is refused to people without the users.manage permission', function (): void {
+        $this->actingAs(User::factory()->salesperson()->create())
+            ->getJson(route('users.data', usersPage()))
+            ->assertForbidden();
+    });
+
+    it('gives the last sign-in in Paris time and sorts on it', function (): void {
+        $this->travelTo('2026-07-14 08:30:00');
+        User::factory()->create(['first_name' => 'Zoé', 'last_name' => 'Zola', 'last_login_at' => now()]);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('users.data', usersPage(['order' => [['column' => 'last_login_at', 'dir' => 'desc']]])))
+            ->assertJsonPath('data.0.last_login_at', '14/07/2026 10:30');
     });
 });
 

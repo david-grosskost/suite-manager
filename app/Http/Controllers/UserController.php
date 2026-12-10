@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Users\CountUsersByStatus;
 use App\Actions\Users\DeactivateUser;
 use App\Actions\Users\InviteUser;
+use App\Actions\Users\ListUsers;
 use App\Actions\Users\ReactivateUser;
 use App\Actions\Users\ResendInvitation;
 use App\Actions\Users\UpdateUser;
 use App\Enums\RoleName;
 use App\Http\Requests\Users\StoreUserRequest;
 use App\Http\Requests\Users\UpdateUserRequest;
+use App\Http\Requests\Users\UserListRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -23,18 +27,33 @@ use Inertia\Response;
 final class UserController extends Controller
 {
     /**
-     * The list of users: all of them, sorted, searched and paged in the
-     * browser by DataTables (a few dozen accounts at most).
+     * The users list page: its rows come from data(), page by page.
      */
-    public function index(): Response
+    public function index(CountUsersByStatus $countUsers): Response
     {
         Gate::authorize('viewAny', User::class);
 
-        $users = User::query()->with('roles')->orderBy('last_name')->orderBy('first_name')->get();
-
         return Inertia::render('Users/Index', [
-            'users' => UserResource::collection($users),
+            'counts' => $countUsers->handle(),
         ]);
+    }
+
+    /**
+     * One page of the users list (DataTables, sorted and searched on the server).
+     */
+    public function data(UserListRequest $request, ListUsers $listUsers): JsonResponse
+    {
+        Gate::authorize('viewAny', User::class);
+
+        $list = $listUsers->handle(
+            $request->status(),
+            $request->searchWords(),
+            $request->orderings(),
+            $request->offset(),
+            $request->limit(),
+        );
+
+        return $request->respond($list['total'], $list['filtered'], UserResource::collection($list['users']));
     }
 
     /**

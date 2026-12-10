@@ -13,23 +13,17 @@ import { home } from '@/routes';
 import userRoutes from '@/routes/users';
 import type { User } from '@/types/users';
 
-const props = defineProps<{
-    users: User[];
+defineProps<{
+    counts: Record<StatusFilter, number>;
 }>();
 
 // Active accounts by default (invitations waiting included); deactivated ones
-// on demand. Filtered here: DataTables redraws when the rows change.
+// on demand. The server filters: the tab is a parameter of the list.
 type StatusFilter = 'active' | 'deactivated';
 const statusFilter = ref<StatusFilter>('active');
+const listParams = computed(() => ({ status: statusFilter.value }));
 
-const counts = computed(() => ({
-    active: props.users.filter((user) => user.is_active).length,
-    deactivated: props.users.filter((user) => !user.is_active).length,
-}));
-
-const shownUsers = computed(() =>
-    props.users.filter((user) => user.is_active === (statusFilter.value === 'active')),
-);
+const table = ref<{ reload: (resetPaging?: boolean) => void } | null>(null);
 
 const page = usePage();
 const currentEmail = computed(() => page.props.auth.user?.email);
@@ -50,33 +44,40 @@ function fullName(user: User): string {
     return `${user.last_name} ${user.first_name}`;
 }
 
-// Plain text for sorting and searching; badges and buttons come from the
-// slots of the same name (rendered by Vue, so escaped).
+// `name`: the column's name for sorting on the server (UserListRequest). The
+// search runs on the server too, over names, e-mail address and role.
+// Badges and buttons come from the slots of the same name (rendered by Vue,
+// so escaped); typed-in text goes through DataTablesCore.render.text().
 const columns: ColumnOptions[] = [
     {
-        // Last name then first name, sorted that way; the role badge is
-        // shown with them and found by the search too.
+        // Last name then first name, sorted that way, with the role badge.
         title: trans('users.fields.name'),
-        data: (user: User, type: string) =>
-            type === 'filter' ? `${fullName(user)} ${user.role?.label ?? ''}` : fullName(user),
+        name: 'name',
+        data: 'last_name',
         render: { display: '#name' },
     },
-    { title: trans('users.fields.email'), data: 'email', render: DataTablesCore.render.text() },
+    {
+        title: trans('users.fields.email'),
+        name: 'email',
+        data: 'email',
+        render: DataTablesCore.render.text(),
+    },
     {
         title: trans('users.fields.status'),
-        data: (user: User) => statusOf(user).label,
+        data: 'is_active',
+        orderable: false,
         render: { display: '#status' },
     },
     {
         title: trans('users.fields.last_login_at'),
-        data: { _: 'last_login_at', sort: 'last_login_timestamp' },
+        name: 'last_login_at',
+        data: 'last_login_at',
         defaultContent: trans('users.index.never'),
     },
     {
         title: trans('users.index.actions'),
         data: null,
         orderable: false,
-        searchable: false,
         className: 'text-end text-nowrap',
         render: { display: '#actions' },
     },
@@ -86,8 +87,9 @@ function visit(url: string): void {
     router.visit(url);
 }
 
+// The page's counts come back with the answer; the rows are asked again.
 function post(url: string): void {
-    router.post(url, {}, { preserveScroll: true });
+    router.post(url, {}, { preserveScroll: true, onSuccess: () => table.value?.reload() });
 }
 
 // Deactivation is confirmed in a modal first.
@@ -149,7 +151,13 @@ function confirmDeactivation(): void {
                 </ul>
 
                 <div class="tab-content" role="tabpanel">
-                    <DataTable :data="shownUsers" :columns="columns">
+                    <DataTable
+                        ref="table"
+                        :url="userRoutes.data.url()"
+                        :columns="columns"
+                        :params="listParams"
+                        :options="{ order: [[0, 'asc']] }"
+                    >
                         <template #name="{ rowData }: { rowData: User }">
                             {{ fullName(rowData) }}
                             <span
