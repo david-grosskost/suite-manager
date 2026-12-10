@@ -39,6 +39,12 @@ return [
         'deactivated' => 'Désactivés',
     ],
 
+    'form' => [
+        'identity' => 'Identité',
+        'access' => 'Accès',
+        'role_help' => 'Le rôle décide de ce que la personne peut voir et faire.',
+    ],
+
     'create' => [
         'title' => 'Inviter un utilisateur',
         'intro' => 'La personne reçoit un e-mail avec un lien pour choisir son mot de passe.',

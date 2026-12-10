@@ -21,7 +21,12 @@ description: Use when creating or changing an Inertia page or a shared Vue compo
   so sorting and search still use the plain value. Dates get a numeric sort key from the
   resource. Server-side processing only if a list grows to thousands of rows.
 - Forms: Inertia `useForm`, errors shown under each field, labels and help texts from
-  `lang/fr`, real `<label for>` on every input, buttons at least 40 px high.
+  `lang/fr`, real `<label for>` on every input, buttons at least 40 px high. Layout:
+  `resources/js/Components/FormLayout.vue`, one full-width card with the form-wide
+  buttons (Annuler, then the main action) at the top right of its header, as on the
+  lists; the body holds sub-cards (`LteCard` in `col-lg-6` or `col-12`) grouping the
+  fields. An action that concerns one sub-card only goes in that card's header (tools
+  slot), never at the bottom of the page.
 - Every visible string through `trans()`; dates and numbers formatted in French.
 - The mockups (https://claude.ai/artifact/1qTiS6RUnN1yVqzAQRaHaC) are a starting point:
   same screens and content, AdminLTE's own look wins on details.

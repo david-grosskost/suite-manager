@@ -10,6 +10,10 @@ return [
         'users' => 'Utilisateurs',
     ],
 
+    'form' => [
+        'cancel' => 'Annuler',
+    ],
+
     // DataTables replaces _START_, _END_, _TOTAL_, _MAX_ and _MENU_ itself.
     'datatable' => [
         'search' => 'Rechercher :',

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { LteAppContent, LteButton, LteCard } from '@adminlte/vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { LteAppContent } from '@adminlte/vue';
+import { Head, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
+import FormLayout from '@/Components/FormLayout.vue';
 import UserForm from '@/Components/UserForm.vue';
 import { home } from '@/routes';
 import userRoutes from '@/routes/users';
@@ -36,40 +37,24 @@ function submit(): void {
                 { label: trans('users.create.title') },
             ]"
         >
-            <div class="row">
-                <div class="col-lg-6">
-                    <LteCard :title="trans('users.create.title')" theme="primary" variant="outline">
-                        <form novalidate @submit.prevent="submit">
-                            <p class="text-body-secondary">{{ trans('users.create.intro') }}</p>
+            <FormLayout
+                :submit-label="trans('users.create.submit')"
+                submit-icon="bi-envelope"
+                :cancel-href="userRoutes.index.url()"
+                :processing="form.processing"
+                @submit="submit"
+            >
+                <template #intro>{{ trans('users.create.intro') }}</template>
 
-                            <UserForm
-                                v-model:first-name="form.first_name"
-                                v-model:last-name="form.last_name"
-                                v-model:email="form.email"
-                                v-model:role="form.role"
-                                :errors="form.errors"
-                                :roles="roles"
-                            />
-
-                            <div class="d-flex gap-2">
-                                <LteButton
-                                    type="submit"
-                                    theme="primary"
-                                    :disabled="form.processing"
-                                >
-                                    {{ trans('users.create.submit') }}
-                                </LteButton>
-                                <Link
-                                    :href="userRoutes.index.url()"
-                                    class="btn btn-outline-secondary"
-                                >
-                                    {{ trans('users.actions.cancel') }}
-                                </Link>
-                            </div>
-                        </form>
-                    </LteCard>
-                </div>
-            </div>
+                <UserForm
+                    v-model:first-name="form.first_name"
+                    v-model:last-name="form.last_name"
+                    v-model:email="form.email"
+                    v-model:role="form.role"
+                    :errors="form.errors"
+                    :roles="roles"
+                />
+            </FormLayout>
         </LteAppContent>
     </div>
 </template>

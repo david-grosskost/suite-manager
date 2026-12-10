@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { LteAppContent, LteButton, LteCard } from '@adminlte/vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { LteAppContent } from '@adminlte/vue';
+import { Head, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
+import FormLayout from '@/Components/FormLayout.vue';
 import UserForm from '@/Components/UserForm.vue';
 import { home } from '@/routes';
 import userRoutes from '@/routes/users';
@@ -37,39 +38,23 @@ function submit(): void {
                 { label: user.name },
             ]"
         >
-            <div class="row">
-                <div class="col-lg-6">
-                    <LteCard :title="user.name" theme="primary" variant="outline">
-                        <form novalidate @submit.prevent="submit">
-                            <UserForm
-                                v-model:first-name="form.first_name"
-                                v-model:last-name="form.last_name"
-                                v-model:email="form.email"
-                                v-model:role="form.role"
-                                :errors="form.errors"
-                                :roles="roles"
-                                :role-locked="!user.can.change_role"
-                            />
-
-                            <div class="d-flex gap-2">
-                                <LteButton
-                                    type="submit"
-                                    theme="primary"
-                                    :disabled="form.processing"
-                                >
-                                    {{ trans('users.edit.submit') }}
-                                </LteButton>
-                                <Link
-                                    :href="userRoutes.index.url()"
-                                    class="btn btn-outline-secondary"
-                                >
-                                    {{ trans('users.actions.cancel') }}
-                                </Link>
-                            </div>
-                        </form>
-                    </LteCard>
-                </div>
-            </div>
+            <FormLayout
+                :submit-label="trans('users.edit.submit')"
+                submit-icon="bi-check-lg"
+                :cancel-href="userRoutes.index.url()"
+                :processing="form.processing"
+                @submit="submit"
+            >
+                <UserForm
+                    v-model:first-name="form.first_name"
+                    v-model:last-name="form.last_name"
+                    v-model:email="form.email"
+                    v-model:role="form.role"
+                    :errors="form.errors"
+                    :roles="roles"
+                    :role-locked="!user.can.change_role"
+                />
+            </FormLayout>
         </LteAppContent>
     </div>
 </template>
