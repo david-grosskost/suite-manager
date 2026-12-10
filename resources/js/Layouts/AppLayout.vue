@@ -8,6 +8,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
 import profileRoutes from '@/routes/profile';
+import serverRoutes from '@/routes/servers';
 import userRoutes from '@/routes/users';
 
 const page = usePage();
@@ -18,15 +19,30 @@ const menu = computed<MenuNode[]>(() => {
         { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
     ];
 
+    const administration: MenuNode[] = [];
+
+    if (page.props.auth.can.manage_servers) {
+        administration.push({
+            type: 'item',
+            text: trans('common.menu.servers'),
+            href: serverRoutes.index.url(),
+            icon: 'bi-hdd-stack',
+        });
+    }
+
     if (page.props.auth.can.manage_users) {
+        administration.push({
+            type: 'item',
+            text: trans('common.menu.users'),
+            href: userRoutes.index.url(),
+            icon: 'bi-people',
+        });
+    }
+
+    if (administration.length > 0) {
         items.push(
             { type: 'header', text: trans('common.menu.administration') },
-            {
-                type: 'item',
-                text: trans('common.menu.users'),
-                href: userRoutes.index.url(),
-                icon: 'bi-people',
-            },
+            ...administration,
         );
     }
 

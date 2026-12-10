@@ -7,6 +7,7 @@ return [
     'menu' => [
         'home' => 'Accueil',
         'administration' => 'Administration',
+        'servers' => 'Serveurs',
         'users' => 'Utilisateurs',
     ],
 

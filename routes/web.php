@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ServerController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,5 +34,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/{user}/deactivate', [UserController::class, 'deactivate'])->name('deactivate');
         Route::post('/{user}/reactivate', [UserController::class, 'reactivate'])->name('reactivate');
         Route::post('/{user}/invitation', [UserController::class, 'resendInvitation'])->name('invitation.resend');
+    });
+
+    Route::middleware('permission:servers.manage')->prefix('servers')->name('servers.')->group(function () {
+        Route::get('/', [ServerController::class, 'index'])->name('index');
+        Route::get('/data', [ServerController::class, 'data'])->name('data');
+        Route::get('/create', [ServerController::class, 'create'])->name('create');
+        Route::post('/', [ServerController::class, 'store'])->name('store');
+        Route::get('/{server}/edit', [ServerController::class, 'edit'])->name('edit');
+        Route::put('/{server}', [ServerController::class, 'update'])->name('update');
+        Route::post('/{server}/retire', [ServerController::class, 'retire'])->name('retire');
+        Route::post('/{server}/reactivate', [ServerController::class, 'reactivate'])->name('reactivate');
     });
 });

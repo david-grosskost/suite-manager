@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { Head, useForm } from '@inertiajs/vue3';
+import { trans } from 'laravel-vue-i18n';
+
+import FormLayout from '@/Components/FormLayout.vue';
+import ServerForm from '@/Components/ServerForm.vue';
+import { home } from '@/routes';
+import serverRoutes from '@/routes/servers';
+import type { Server, ServerFormFields } from '@/types/servers';
+import type { Option } from '@/types/users';
+
+const props = defineProps<{
+    server: Server;
+    providers: Option[];
+}>();
+
+const form = useForm<ServerFormFields>({
+    name: props.server.name,
+    host: props.server.host,
+    provider: props.server.provider.value,
+    ssh_host_key: props.server.ssh_host_key,
+    hosts_demos: props.server.hosts_demos,
+    hosts_staging: props.server.hosts_staging,
+    hosts_production: props.server.hosts_production,
+});
+
+function submit(): void {
+    form.put(serverRoutes.update.url(props.server.id));
+}
+</script>
+
+<template>
+    <div>
+        <Head :title="trans('servers.edit.title', { name: server.name })" />
+
+        <FormLayout
+            :title="trans('servers.edit.title', { name: server.name })"
+            :breadcrumbs="[
+                { label: trans('common.menu.home'), href: home.url() },
+                { label: trans('servers.index.title'), href: serverRoutes.index.url() },
+                { label: server.name },
+            ]"
+            :submit-label="trans('servers.edit.submit')"
+            submit-icon="bi-check-lg"
+            :cancel-href="serverRoutes.index.url()"
+            :processing="form.processing"
+            @submit="submit"
+        >
+            <ServerForm v-model="form" :errors="form.errors" :providers="providers" />
+        </FormLayout>
+    </div>
+</template>
