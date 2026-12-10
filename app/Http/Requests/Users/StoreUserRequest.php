@@ -27,7 +27,8 @@ final class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
             'role' => ['required', Rule::enum(RoleName::class)],
         ];
@@ -41,7 +42,8 @@ final class StoreUserRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => __('users.fields.name'),
+            'first_name' => __('users.fields.first_name'),
+            'last_name' => __('users.fields.last_name'),
             'email' => __('users.fields.email'),
             'role' => __('users.fields.role'),
         ];

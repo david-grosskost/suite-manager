@@ -14,7 +14,8 @@ const props = defineProps<{
 }>();
 
 const form = useForm({
-    name: props.user.name,
+    first_name: props.user.first_name,
+    last_name: props.user.last_name,
     email: props.user.email,
     role: props.user.role?.value ?? '',
 });
@@ -41,7 +42,8 @@ function submit(): void {
                     <LteCard :title="user.name" theme="primary" variant="outline">
                         <form novalidate @submit.prevent="submit">
                             <UserForm
-                                v-model:name="form.name"
+                                v-model:first-name="form.first_name"
+                                v-model:last-name="form.last_name"
                                 v-model:email="form.email"
                                 v-model:role="form.role"
                                 :errors="form.errors"

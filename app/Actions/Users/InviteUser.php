@@ -16,10 +16,14 @@ final class InviteUser
     /**
      * Create the account, give it its role and send the invitation.
      */
-    public function handle(string $name, string $email, RoleName $role): User
+    public function handle(string $firstName, string $lastName, string $email, RoleName $role): User
     {
-        $user = DB::transaction(function () use ($name, $email, $role): User {
-            $user = User::query()->create(['name' => $name, 'email' => $email]);
+        $user = DB::transaction(function () use ($firstName, $lastName, $email, $role): User {
+            $user = User::query()->create([
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $email,
+            ]);
             $user->addRole($role);
 
             return $user;

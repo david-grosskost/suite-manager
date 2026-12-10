@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * the pages yet. They receive the invitation e-mail, and the link is also
  * shown here in case e-mails do not go out yet.
  */
-#[Signature('users:create-administrator {email : E-mail address} {name : Full name}')]
+#[Signature('users:create-administrator {email : E-mail address} {first_name : First name} {last_name : Last name}')]
 #[Description('Invite an administrator (first account of an installation)')]
 final class CreateAdministrator extends Command
 {
@@ -27,11 +27,13 @@ final class CreateAdministrator extends Command
     public function handle(InviteUser $inviteUser): int
     {
         $email = Str::lower(trim($this->stringArgument('email')));
-        $name = trim($this->stringArgument('name'));
+        $firstName = trim($this->stringArgument('first_name'));
+        $lastName = trim($this->stringArgument('last_name'));
 
-        $validator = Validator::make(['email' => $email, 'name' => $name], [
+        $validator = Validator::make(['email' => $email, 'first_name' => $firstName, 'last_name' => $lastName], [
             'email' => ['required', 'email', 'max:255', 'unique:'.User::class],
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
         ]);
 
         if ($validator->fails()) {
@@ -44,7 +46,7 @@ final class CreateAdministrator extends Command
 
         $this->callSilently('db:seed', ['--class' => RolesAndPermissionsSeeder::class, '--force' => true]);
 
-        $user = $inviteUser->handle($name, $email, RoleName::Administrator);
+        $user = $inviteUser->handle($firstName, $lastName, $email, RoleName::Administrator);
 
         $this->components->info(__('users.command.invited', ['email' => $user->email]));
         $this->line($user->invitationUrl());

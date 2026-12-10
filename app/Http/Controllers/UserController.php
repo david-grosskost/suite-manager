@@ -30,7 +30,7 @@ final class UserController extends Controller
     {
         Gate::authorize('viewAny', User::class);
 
-        $users = User::query()->with('roles')->orderBy('name')->get();
+        $users = User::query()->with('roles')->orderBy('last_name')->orderBy('first_name')->get();
 
         return Inertia::render('Users/Index', [
             'users' => UserResource::collection($users),
@@ -55,7 +55,8 @@ final class UserController extends Controller
     public function store(StoreUserRequest $request, InviteUser $inviteUser): RedirectResponse
     {
         $user = $inviteUser->handle(
-            $request->string('name')->trim()->toString(),
+            $request->string('first_name')->trim()->toString(),
+            $request->string('last_name')->trim()->toString(),
             $request->string('email')->toString(),
             $request->role(),
         );
@@ -79,13 +80,14 @@ final class UserController extends Controller
     }
 
     /**
-     * Save the name, e-mail address and role.
+     * Save the first name, last name, e-mail address and role.
      */
     public function update(UpdateUserRequest $request, User $user, UpdateUser $updateUser): RedirectResponse
     {
         $updateUser->handle(
             $user,
-            $request->string('name')->trim()->toString(),
+            $request->string('first_name')->trim()->toString(),
+            $request->string('last_name')->trim()->toString(),
             $request->string('email')->toString(),
             $request->role(),
         );

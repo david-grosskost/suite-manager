@@ -35,7 +35,8 @@ final class UpdateUserRequest extends FormRequest
         }
 
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($editedUser)],
             'role' => $roleRules,
         ];
@@ -49,7 +50,8 @@ final class UpdateUserRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => __('users.fields.name'),
+            'first_name' => __('users.fields.first_name'),
+            'last_name' => __('users.fields.last_name'),
             'email' => __('users.fields.email'),
             'role' => __('users.fields.role'),
         ];

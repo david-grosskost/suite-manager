@@ -54,7 +54,7 @@ Sur une nouvelle installation, le premier administrateur s'invite en ligne de co
 Le lien d'invitation s'affiche aussi, au cas où les e-mails ne partent pas encore :
 
 ```bash
-make app@artisan ARGS='users:create-administrator prenom.nom@exemple.fr "Prénom Nom"'
+make app@artisan ARGS='users:create-administrator prenom.nom@exemple.fr Prénom Nom'
 ```
 
 ## Commandes

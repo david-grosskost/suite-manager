@@ -10,7 +10,8 @@ return [
     ],
 
     'fields' => [
-        'name' => 'Nom',
+        'first_name' => 'Prénom',
+        'last_name' => 'Nom',
         'email' => 'Adresse e-mail',
         'role' => 'Rôle',
         'status' => 'État',

@@ -7,25 +7,40 @@ import type { Option } from '@/types/users';
 // Fields shared by the invitation and edit forms of a user.
 defineProps<{
     roles: Option[];
-    errors: Partial<Record<'name' | 'email' | 'role', string>>;
+    errors: Partial<Record<'first_name' | 'last_name' | 'email' | 'role', string>>;
     roleLocked?: boolean;
 }>();
 
-const name = defineModel<string>('name', { required: true });
+const firstName = defineModel<string>('firstName', { required: true });
+const lastName = defineModel<string>('lastName', { required: true });
 const email = defineModel<string>('email', { required: true });
 const role = defineModel<string>('role', { required: true });
 </script>
 
 <template>
     <div>
-        <LteInput
-            id="name"
-            v-model="name"
-            :label="trans('users.fields.name')"
-            :error="errors.name"
-            autocomplete="off"
-            required
-        />
+        <div class="row">
+            <div class="col-md-6">
+                <LteInput
+                    id="first_name"
+                    v-model="firstName"
+                    :label="trans('users.fields.first_name')"
+                    :error="errors.first_name"
+                    autocomplete="off"
+                    required
+                />
+            </div>
+            <div class="col-md-6">
+                <LteInput
+                    id="last_name"
+                    v-model="lastName"
+                    :label="trans('users.fields.last_name')"
+                    :error="errors.last_name"
+                    autocomplete="off"
+                    required
+                />
+            </div>
+        </div>
 
         <LteInput
             id="email"

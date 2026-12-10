@@ -13,7 +13,8 @@ const props = defineProps<{
 }>();
 
 const form = useForm({
-    name: '',
+    first_name: '',
+    last_name: '',
     email: '',
     role: props.roles.find((role) => role.value === 'salesperson')?.value ?? '',
 });
@@ -42,7 +43,8 @@ function submit(): void {
                             <p class="text-body-secondary">{{ trans('users.create.intro') }}</p>
 
                             <UserForm
-                                v-model:name="form.name"
+                                v-model:first-name="form.first_name"
+                                v-model:last-name="form.last_name"
                                 v-model:email="form.email"
                                 v-model:role="form.role"
                                 :errors="form.errors"

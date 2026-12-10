@@ -25,7 +25,7 @@ it('seeds every role with its permissions, again without duplicates', function (
 it('invites the first administrator from the command line', function (): void {
     Notification::fake();
 
-    $this->artisan('users:create-administrator', ['email' => 'Admin@Example.com', 'name' => 'Première Admin'])
+    $this->artisan('users:create-administrator', ['email' => 'Admin@Example.com', 'first_name' => 'Première', 'last_name' => 'Admin'])
         ->expectsOutputToContain('/invitation/')
         ->assertSuccessful();
 
@@ -37,6 +37,6 @@ it('invites the first administrator from the command line', function (): void {
 it('refuses an address already used', function (): void {
     $user = User::factory()->create();
 
-    $this->artisan('users:create-administrator', ['email' => $user->email, 'name' => 'Doublon'])
+    $this->artisan('users:create-administrator', ['email' => $user->email, 'first_name' => 'Doublon', 'last_name' => 'Test'])
         ->assertFailed();
 });

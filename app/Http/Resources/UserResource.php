@@ -16,6 +16,8 @@ final class UserResource extends JsonResource
      *
      * @return array{
      *     id: int,
+     *     first_name: string,
+     *     last_name: string,
      *     name: string,
      *     email: string,
      *     role: array{value: string, label: string}|null,
@@ -33,6 +35,8 @@ final class UserResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'first_name' => $this->first_name,
+            'last_name' => $this->last_name,
             'name' => $this->name,
             'email' => $this->email,
             'role' => $role === null ? null : ['value' => $role->value, 'label' => $role->label()],

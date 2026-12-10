@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    $this->admin = User::factory()->administrator()->create(['name' => 'Alice Admin']);
+    $this->admin = User::factory()->administrator()->create(['first_name' => 'Alice', 'last_name' => 'Admin']);
 });
 
 describe('access', function (): void {
@@ -16,7 +16,7 @@ describe('access', function (): void {
 
         $this->actingAs($user)->get(route('users.index'))->assertForbidden();
         $this->actingAs($user)->post(route('users.store'), [
-            'name' => 'Bob', 'email' => 'bob@example.com', 'role' => 'administrator',
+            'first_name' => 'Bob', 'last_name' => 'Martin', 'email' => 'bob@example.com', 'role' => 'administrator',
         ])->assertForbidden();
         $this->actingAs($user)->post(route('users.deactivate', $this->admin))->assertForbidden();
     })->with([RoleName::Developer, RoleName::Consultant, RoleName::Salesperson]);
@@ -36,8 +36,8 @@ describe('access', function (): void {
 
 describe('list', function (): void {
     it('lists every user with their role and state', function (): void {
-        User::factory()->salesperson()->create(['name' => 'Bruno Commercial']);
-        User::factory()->invited()->salesperson()->create(['name' => 'Chloé Invitée']);
+        User::factory()->salesperson()->create(['first_name' => 'Bruno', 'last_name' => 'Commercial']);
+        User::factory()->invited()->salesperson()->create(['first_name' => 'Chloé', 'last_name' => 'Invitée']);
 
         $this->actingAs($this->admin)->get(route('users.index'))
             ->assertOk()
@@ -54,7 +54,7 @@ describe('list', function (): void {
     });
 
     it('also sends the deactivated accounts, for the Désactivés filter', function (): void {
-        User::factory()->deactivated()->create(['name' => 'Zoé Partie']);
+        User::factory()->deactivated()->create(['first_name' => 'Zoé', 'last_name' => 'Partie']);
 
         $this->actingAs($this->admin)->get(route('users.index'))
             ->assertInertia(fn (Assert $page) => $page
@@ -66,7 +66,7 @@ describe('list', function (): void {
 
     it('gives the last sign-in in Paris time, with a sorting key', function (): void {
         $this->travelTo('2026-07-14 08:30:00');
-        $user = User::factory()->create(['name' => 'Zoé', 'last_login_at' => now()]);
+        $user = User::factory()->create(['first_name' => 'Zoé', 'last_name' => 'Zola', 'last_login_at' => now()]);
 
         $this->actingAs($this->admin)->get(route('users.index'))
             ->assertInertia(fn (Assert $page) => $page
@@ -80,7 +80,8 @@ describe('invitation', function (): void {
         Notification::fake();
 
         $this->actingAs($this->admin)->post(route('users.store'), [
-            'name' => 'Bruno Commercial',
+            'first_name' => 'Bruno',
+            'last_name' => 'Commercial',
             'email' => 'Bruno@Example.com',
             'role' => 'salesperson',
         ])->assertRedirect(route('users.index'));
@@ -93,10 +94,11 @@ describe('invitation', function (): void {
 
     it('validates the form', function (): void {
         $this->actingAs($this->admin)->post(route('users.store'), [
-            'name' => '',
+            'first_name' => '',
+            'last_name' => '',
             'email' => $this->admin->email,
             'role' => 'superuser',
-        ])->assertSessionHasErrors(['name', 'email', 'role']);
+        ])->assertSessionHasErrors(['first_name', 'last_name', 'email', 'role']);
     });
 
     it('sends the invitation again while the password is not chosen', function (): void {
@@ -122,7 +124,7 @@ describe('invitation', function (): void {
 });
 
 describe('edit', function (): void {
-    it('changes the name, e-mail address and role', function (): void {
+    it('changes the first and last names, e-mail address and role', function (): void {
         $user = User::factory()->salesperson()->create();
 
         $this->actingAs($this->admin)->get(route('users.edit', $user))
@@ -131,13 +133,16 @@ describe('edit', function (): void {
                 ->where('user.can.change_role', true));
 
         $this->actingAs($this->admin)->put(route('users.update', $user), [
-            'name' => 'Nouveau nom',
+            'first_name' => 'Nouveau',
+            'last_name' => 'Nom',
             'email' => 'nouveau@example.com',
             'role' => 'consultant',
         ])->assertRedirect(route('users.index'));
 
         $user->refresh();
-        expect($user->name)->toBe('Nouveau nom')
+        expect($user->first_name)->toBe('Nouveau')
+            ->and($user->last_name)->toBe('Nom')
+            ->and($user->name)->toBe('Nouveau Nom')
             ->and($user->email)->toBe('nouveau@example.com')
             ->and($user->role())->toBe(RoleName::Consultant)
             ->and($user->roles)->toHaveCount(1);
@@ -145,7 +150,8 @@ describe('edit', function (): void {
 
     it('keeps one\'s own role', function (): void {
         $this->actingAs($this->admin)->put(route('users.update', $this->admin), [
-            'name' => 'Alice',
+            'first_name' => 'Alicia',
+            'last_name' => 'Admin',
             'email' => $this->admin->email,
             'role' => 'salesperson',
         ])->assertSessionHasErrors(['role' => __('users.errors.own_role')]);
@@ -155,12 +161,13 @@ describe('edit', function (): void {
 
     it('lets one change one\'s own name', function (): void {
         $this->actingAs($this->admin)->put(route('users.update', $this->admin), [
-            'name' => 'Alice',
+            'first_name' => 'Alicia',
+            'last_name' => 'Admin',
             'email' => $this->admin->email,
             'role' => 'administrator',
         ])->assertSessionHasNoErrors();
 
-        expect($this->admin->refresh()->name)->toBe('Alice');
+        expect($this->admin->refresh()->name)->toBe('Alicia Admin');
     });
 });
 

@@ -48,7 +48,16 @@ function statusOf(user: User): { label: string; theme: string } {
 // Plain text for sorting and searching; badges and buttons come from the
 // slots of the same name (rendered by Vue, so escaped).
 const columns: ColumnOptions[] = [
-    { title: trans('users.fields.name'), data: 'name', render: { display: '#name' } },
+    {
+        title: trans('users.fields.last_name'),
+        data: 'last_name',
+        render: { display: '#last_name' },
+    },
+    {
+        title: trans('users.fields.first_name'),
+        data: 'first_name',
+        render: DataTablesCore.render.text(),
+    },
     { title: trans('users.fields.email'), data: 'email', render: DataTablesCore.render.text() },
     {
         title: trans('users.fields.role'),
@@ -154,8 +163,8 @@ function confirmDeactivation(): void {
                 </template>
 
                 <DataTable :data="shownUsers" :columns="columns">
-                    <template #name="{ rowData }: { rowData: User }">
-                        {{ rowData.name }}
+                    <template #last_name="{ rowData }: { rowData: User }">
+                        {{ rowData.last_name }}
                         <span
                             v-if="rowData.email === currentEmail"
                             class="text-body-secondary small"

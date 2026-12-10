@@ -25,7 +25,8 @@ class DatabaseSeeder extends Seeder
             }
 
             User::factory()->withRole($role)->create([
-                'name' => $role->label(),
+                'first_name' => 'Compte',
+                'last_name' => $role->label(),
                 'email' => "{$role->value}@example.com",
             ]);
         }

@@ -28,7 +28,7 @@ final class InvitationController extends Controller
         }
 
         return Inertia::render('Auth/AcceptInvitation', [
-            'name' => $user->name,
+            'name' => $user->first_name,
             'email' => $user->email,
             'submitUrl' => $request->fullUrl(),
         ]);
