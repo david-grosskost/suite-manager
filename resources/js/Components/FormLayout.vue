@@ -40,26 +40,9 @@ const emit = defineEmits<{
                 <slot name="intro" />
             </p>
 
-            <LteTabs class="form-tabs">
+            <LteTabs class="framed-tabs">
                 <slot />
             </LteTabs>
         </PageContent>
     </form>
 </template>
-
-<style scoped>
-/* The tab's content sits in a frame joined to the tab, so one sees what it holds. */
-.form-tabs :deep(.nav-tabs) {
-    --bs-nav-tabs-border-color: var(--app-frame-border);
-    --bs-nav-tabs-link-active-border-color: var(--app-frame-border) var(--app-frame-border)
-        var(--bs-body-bg);
-}
-
-.form-tabs :deep(.tab-content) {
-    padding: 1rem;
-    background-color: var(--bs-body-bg);
-    border: var(--bs-border-width) solid var(--app-frame-border);
-    border-top: 0;
-    border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
-}
-</style>

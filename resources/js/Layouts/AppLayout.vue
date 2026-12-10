@@ -136,4 +136,20 @@ watch(
 .app-content .card {
     --bs-card-border-color: var(--app-frame-border);
 }
+
+/* Tabs whose content sits in a frame joined to the tab (forms, lists), so one sees
+   what each tab holds. */
+.framed-tabs .nav-tabs {
+    --bs-nav-tabs-border-color: var(--app-frame-border);
+    --bs-nav-tabs-link-active-border-color: var(--app-frame-border) var(--app-frame-border)
+        var(--bs-body-bg);
+}
+
+.framed-tabs .tab-content {
+    padding: 1rem;
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--app-frame-border);
+    border-top: 0;
+    border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
+}
 </style>

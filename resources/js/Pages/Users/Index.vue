@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LteCard, LteModal } from '@adminlte/vue';
+import { LteModal } from '@adminlte/vue';
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -127,96 +127,86 @@ function confirmDeactivation(): void {
                 </Link>
             </template>
 
-            <LteCard>
-                <template #header>
-                    <div>
-                        <div
-                            class="btn-group"
-                            role="group"
-                            :aria-label="trans('users.filter.label')"
+            <div class="framed-tabs">
+                <ul class="nav nav-tabs" role="tablist" :aria-label="trans('users.filter.label')">
+                    <li
+                        v-for="status in ['active', 'deactivated'] as const"
+                        :key="status"
+                        class="nav-item"
+                        role="presentation"
+                    >
+                        <button
+                            type="button"
+                            class="nav-link"
+                            :class="{ active: statusFilter === status }"
+                            role="tab"
+                            :aria-selected="statusFilter === status"
+                            @click="statusFilter = status"
                         >
-                            <template
-                                v-for="status in ['active', 'deactivated'] as const"
-                                :key="status"
+                            {{ trans(`users.filter.${status}`) }} ({{ counts[status] }})
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" role="tabpanel">
+                    <DataTable :data="shownUsers" :columns="columns">
+                        <template #name="{ rowData }: { rowData: User }">
+                            {{ fullName(rowData) }}
+                            <span
+                                v-if="rowData.email === currentEmail"
+                                class="text-body-secondary small"
                             >
-                                <input
-                                    :id="`filter-${status}`"
-                                    v-model="statusFilter"
-                                    type="radio"
-                                    class="btn-check"
-                                    name="status-filter"
-                                    :value="status"
-                                    autocomplete="off"
+                                ({{ trans('users.index.you') }})
+                            </span>
+                            <span
+                                v-if="rowData.role"
+                                class="badge rounded-pill text-bg-light border ms-1"
+                            >
+                                {{ rowData.role.label }}
+                            </span>
+                        </template>
+
+                        <template #status="{ rowData }: { rowData: User }">
+                            <span :class="`badge text-bg-${statusOf(rowData).theme}`">
+                                {{ statusOf(rowData).label }}
+                            </span>
+                        </template>
+
+                        <template #actions="{ rowData }: { rowData: User }">
+                            <div class="d-inline-flex gap-1">
+                                <IconButton
+                                    v-if="rowData.can.update"
+                                    icon="bi-pencil"
+                                    theme="primary"
+                                    :label="trans('users.actions.edit')"
+                                    :href="userRoutes.edit.url(rowData.id)"
+                                    @click="visit(userRoutes.edit.url(rowData.id))"
                                 />
-                                <label class="btn btn-outline-secondary" :for="`filter-${status}`">
-                                    {{ trans(`users.filter.${status}`) }}
-                                    <span
-                                        class="badge rounded-pill bg-body-secondary text-body-emphasis ms-1"
-                                        >{{ counts[status] }}</span
-                                    >
-                                </label>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-
-                <DataTable :data="shownUsers" :columns="columns">
-                    <template #name="{ rowData }: { rowData: User }">
-                        {{ fullName(rowData) }}
-                        <span
-                            v-if="rowData.email === currentEmail"
-                            class="text-body-secondary small"
-                        >
-                            ({{ trans('users.index.you') }})
-                        </span>
-                        <span
-                            v-if="rowData.role"
-                            class="badge rounded-pill text-bg-light border ms-1"
-                        >
-                            {{ rowData.role.label }}
-                        </span>
-                    </template>
-
-                    <template #status="{ rowData }: { rowData: User }">
-                        <span :class="`badge text-bg-${statusOf(rowData).theme}`">
-                            {{ statusOf(rowData).label }}
-                        </span>
-                    </template>
-
-                    <template #actions="{ rowData }: { rowData: User }">
-                        <div class="d-inline-flex gap-1">
-                            <IconButton
-                                v-if="rowData.can.update"
-                                icon="bi-pencil"
-                                theme="primary"
-                                :label="trans('users.actions.edit')"
-                                :href="userRoutes.edit.url(rowData.id)"
-                                @click="visit(userRoutes.edit.url(rowData.id))"
-                            />
-                            <IconButton
-                                v-if="rowData.can.resend_invitation"
-                                icon="bi-envelope-arrow-up"
-                                :label="trans('users.actions.resend_invitation')"
-                                @click="post(userRoutes.invitation.resend.url(rowData.id))"
-                            />
-                            <IconButton
-                                v-if="rowData.can.deactivate"
-                                icon="bi-person-slash"
-                                theme="danger"
-                                :label="trans('users.actions.deactivate')"
-                                @click="userToDeactivate = rowData"
-                            />
-                            <IconButton
-                                v-if="rowData.can.reactivate"
-                                icon="bi-person-check"
-                                theme="success"
-                                :label="trans('users.actions.reactivate')"
-                                @click="post(userRoutes.reactivate.url(rowData.id))"
-                            />
-                        </div>
-                    </template>
-                </DataTable>
-            </LteCard>
+                                <IconButton
+                                    v-if="rowData.can.resend_invitation"
+                                    icon="bi-envelope-arrow-up"
+                                    :label="trans('users.actions.resend_invitation')"
+                                    @click="post(userRoutes.invitation.resend.url(rowData.id))"
+                                />
+                                <IconButton
+                                    v-if="rowData.can.deactivate"
+                                    icon="bi-person-slash"
+                                    theme="danger"
+                                    :label="trans('users.actions.deactivate')"
+                                    @click="userToDeactivate = rowData"
+                                />
+                                <IconButton
+                                    v-if="rowData.can.reactivate"
+                                    icon="bi-person-check"
+                                    theme="success"
+                                    :label="trans('users.actions.reactivate')"
+                                    @click="post(userRoutes.reactivate.url(rowData.id))"
+                                />
+                            </div>
+                        </template>
+                    </DataTable>
+                </div>
+            </div>
         </PageContent>
 
         <LteModal
