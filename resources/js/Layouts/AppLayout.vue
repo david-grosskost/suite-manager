@@ -151,8 +151,9 @@ watch(
     background-color: var(--bs-body-bg);
 }
 
+/* Grey, still readable (contrast above 4.5:1) in light and dark mode. */
 .framed-tabs .nav-tabs .nav-link:not(.active) {
-    color: var(--bs-secondary-color);
+    color: rgba(var(--bs-emphasis-color-rgb), 0.55);
     border-color: var(--app-frame-border);
 }
 
