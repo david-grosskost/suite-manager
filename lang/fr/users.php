@@ -26,9 +26,6 @@ return [
     'index' => [
         'title' => 'Utilisateurs',
         'create' => 'Inviter un utilisateur',
-        'search' => 'Rechercher un nom ou une adresse e-mail',
-        'search_submit' => 'Rechercher',
-        'empty' => 'Aucun utilisateur ne correspond à cette recherche.',
         'never' => 'Jamais',
         'actions' => 'Actions',
         'you' => 'vous',

@@ -13,8 +13,13 @@ description: Use when creating or changing an Inertia page or a shared Vue compo
 - Pages in `resources/js/Pages/<Domain>/<Name>.vue`, `<script setup lang="ts">`, props
   typed from the resources. Use AdminLTE components (cards, small boxes, badges, forms,
   tables) before writing markup; plain Bootstrap 5.3 classes otherwise. No Tailwind.
-- Lists: AdminLTE/Bootstrap tables, server-side pagination and search through Inertia;
-  no DataTables unless a screen really needs it.
+- Lists: DataTables 3 (no jQuery) through `resources/js/Components/DataTable.vue`, which
+  sets the Bootstrap 5 styling and the French texts (`lang/fr/common.php`). The
+  controller sends the whole list (resource collection); sorting, search and pages run in
+  the browser. Cells with typed-in text use `DataTablesCore.render.text()` (DataTables
+  writes HTML); badges and buttons are Vue slots wired by `render: { display: '#slot' }`,
+  so sorting and search still use the plain value. Dates get a numeric sort key from the
+  resource. Server-side processing only if a list grows to thousands of rows.
 - Forms: Inertia `useForm`, errors shown under each field, labels and help texts from
   `lang/fr`, real `<label for>` on every input, buttons at least 40 px high.
 - Every visible string through `trans()`; dates and numbers formatted in French.

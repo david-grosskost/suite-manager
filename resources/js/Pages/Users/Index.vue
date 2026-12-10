@@ -1,29 +1,22 @@
 <script setup lang="ts">
-import { LteAppContent, LteButton, LteCard, LteModal } from '@adminlte/vue';
+import { LteAppContent, LteCard, LteModal } from '@adminlte/vue';
+import type { ColumnOptions } from 'datatables.net-bs5';
+import DataTablesCore from 'datatables.net-bs5';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import DataTable from '@/Components/DataTable.vue';
 import { home } from '@/routes';
 import userRoutes from '@/routes/users';
-import type { Paginated, User } from '@/types/users';
+import type { User } from '@/types/users';
 
-const props = defineProps<{
-    users: Paginated<User>;
-    filters: { search: string };
+defineProps<{
+    users: User[];
 }>();
 
 const page = usePage();
 const currentEmail = computed(() => page.props.auth.user?.email);
-
-const search = ref(props.filters.search);
-
-function submitSearch(): void {
-    router.get(userRoutes.index.url(), search.value === '' ? {} : { search: search.value }, {
-        preserveState: true,
-        replace: true,
-    });
-}
 
 function statusOf(user: User): { label: string; theme: string } {
     if (!user.is_active) {
@@ -35,6 +28,41 @@ function statusOf(user: User): { label: string; theme: string } {
     }
 
     return { label: trans('users.status.active'), theme: 'success' };
+}
+
+// Plain text for sorting and searching; badges and buttons come from the
+// slots of the same name (rendered by Vue, so escaped).
+const columns: ColumnOptions[] = [
+    { title: trans('users.fields.name'), data: 'name', render: { display: '#name' } },
+    { title: trans('users.fields.email'), data: 'email', render: DataTablesCore.render.text() },
+    {
+        title: trans('users.fields.role'),
+        data: 'role.label',
+        defaultContent: '',
+        render: DataTablesCore.render.text(),
+    },
+    {
+        title: trans('users.fields.status'),
+        data: (user: User) => statusOf(user).label,
+        render: { display: '#status' },
+    },
+    {
+        title: trans('users.fields.last_login_at'),
+        data: { _: 'last_login_at', sort: 'last_login_timestamp' },
+        defaultContent: trans('users.index.never'),
+    },
+    {
+        title: trans('users.index.actions'),
+        data: null,
+        orderable: false,
+        searchable: false,
+        className: 'text-end text-nowrap',
+        render: { display: '#actions' },
+    },
+];
+
+function visit(url: string): void {
+    router.visit(url);
 }
 
 function post(url: string): void {
@@ -58,8 +86,6 @@ function confirmDeactivation(): void {
         userToDeactivate.value = null;
     }
 }
-
-const pageLinks = computed(() => props.users.meta.links.filter((link) => /^\d+$/.test(link.label)));
 </script>
 
 <template>
@@ -73,28 +99,9 @@ const pageLinks = computed(() => props.users.meta.links.filter((link) => /^\d+$/
                 { label: trans('users.index.title') },
             ]"
         >
-            <LteCard theme="primary" variant="outline" body-class="p-0">
+            <LteCard theme="primary" variant="outline">
                 <template #header>
-                    <div class="d-flex flex-wrap gap-2 align-items-center w-100">
-                        <form
-                            class="d-flex gap-2 flex-grow-1"
-                            role="search"
-                            @submit.prevent="submitSearch"
-                        >
-                            <label for="search" class="visually-hidden">
-                                {{ trans('users.index.search') }}
-                            </label>
-                            <input
-                                id="search"
-                                v-model="search"
-                                type="search"
-                                class="form-control"
-                                :placeholder="trans('users.index.search')"
-                            />
-                            <LteButton type="submit" theme="secondary" outline>
-                                {{ trans('users.index.search_submit') }}
-                            </LteButton>
-                        </form>
+                    <div class="d-flex justify-content-end w-100">
                         <Link :href="userRoutes.create.url()" class="btn btn-primary">
                             <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
                             {{ trans('users.index.create') }}
@@ -102,116 +109,58 @@ const pageLinks = computed(() => props.users.meta.links.filter((link) => /^\d+$/
                     </div>
                 </template>
 
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ trans('users.fields.name') }}</th>
-                                <th scope="col">{{ trans('users.fields.email') }}</th>
-                                <th scope="col">{{ trans('users.fields.role') }}</th>
-                                <th scope="col">{{ trans('users.fields.status') }}</th>
-                                <th scope="col">{{ trans('users.fields.last_login_at') }}</th>
-                                <th scope="col" class="text-end">
-                                    {{ trans('users.index.actions') }}
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="user in props.users.data" :key="user.id">
-                                <td>
-                                    {{ user.name }}
-                                    <span
-                                        v-if="user.email === currentEmail"
-                                        class="text-body-secondary small"
-                                    >
-                                        ({{ trans('users.index.you') }})
-                                    </span>
-                                </td>
-                                <td>{{ user.email }}</td>
-                                <td>{{ user.role?.label }}</td>
-                                <td>
-                                    <span :class="`badge text-bg-${statusOf(user).theme}`">
-                                        {{ statusOf(user).label }}
-                                    </span>
-                                </td>
-                                <td>{{ user.last_login_at ?? trans('users.index.never') }}</td>
-                                <td class="text-end text-nowrap">
-                                    <Link
-                                        v-if="user.can.update"
-                                        :href="userRoutes.edit.url(user.id)"
-                                        class="btn btn-sm btn-outline-primary"
-                                    >
-                                        {{ trans('users.actions.edit') }}
-                                    </Link>
-                                    <button
-                                        v-if="user.can.resend_invitation"
-                                        type="button"
-                                        class="btn btn-sm btn-outline-secondary ms-1"
-                                        @click="post(userRoutes.invitation.resend.url(user.id))"
-                                    >
-                                        {{ trans('users.actions.resend_invitation') }}
-                                    </button>
-                                    <button
-                                        v-if="user.can.deactivate"
-                                        type="button"
-                                        class="btn btn-sm btn-outline-danger ms-1"
-                                        @click="userToDeactivate = user"
-                                    >
-                                        {{ trans('users.actions.deactivate') }}
-                                    </button>
-                                    <button
-                                        v-if="user.can.reactivate"
-                                        type="button"
-                                        class="btn btn-sm btn-outline-success ms-1"
-                                        @click="post(userRoutes.reactivate.url(user.id))"
-                                    >
-                                        {{ trans('users.actions.reactivate') }}
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr v-if="props.users.data.length === 0">
-                                <td colspan="6" class="text-center text-body-secondary py-4">
-                                    {{ trans('users.index.empty') }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <template v-if="props.users.meta.last_page > 1" #footer>
-                    <nav
-                        class="d-flex justify-content-between align-items-center"
-                        :aria-label="trans('common.pagination.label')"
-                    >
-                        <span class="text-body-secondary small">
-                            {{
-                                trans('common.pagination.summary', {
-                                    from: String(props.users.meta.from ?? 0),
-                                    to: String(props.users.meta.to ?? 0),
-                                    total: String(props.users.meta.total),
-                                })
-                            }}
+                <DataTable :data="users" :columns="columns">
+                    <template #name="{ rowData }: { rowData: User }">
+                        {{ rowData.name }}
+                        <span
+                            v-if="rowData.email === currentEmail"
+                            class="text-body-secondary small"
+                        >
+                            ({{ trans('users.index.you') }})
                         </span>
-                        <ul class="pagination pagination-sm mb-0">
-                            <li
-                                v-for="link in pageLinks"
-                                :key="link.label"
-                                class="page-item"
-                                :class="{ active: link.active }"
-                            >
-                                <Link
-                                    v-if="link.url"
-                                    :href="link.url"
-                                    class="page-link"
-                                    preserve-scroll
-                                    :aria-current="link.active ? 'page' : undefined"
-                                >
-                                    {{ link.label }}
-                                </Link>
-                            </li>
-                        </ul>
-                    </nav>
-                </template>
+                    </template>
+
+                    <template #status="{ rowData }: { rowData: User }">
+                        <span :class="`badge text-bg-${statusOf(rowData).theme}`">
+                            {{ statusOf(rowData).label }}
+                        </span>
+                    </template>
+
+                    <template #actions="{ rowData }: { rowData: User }">
+                        <a
+                            v-if="rowData.can.update"
+                            :href="userRoutes.edit.url(rowData.id)"
+                            class="btn btn-sm btn-outline-primary"
+                            @click.prevent="visit(userRoutes.edit.url(rowData.id))"
+                        >
+                            {{ trans('users.actions.edit') }}
+                        </a>
+                        <button
+                            v-if="rowData.can.resend_invitation"
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary ms-1"
+                            @click="post(userRoutes.invitation.resend.url(rowData.id))"
+                        >
+                            {{ trans('users.actions.resend_invitation') }}
+                        </button>
+                        <button
+                            v-if="rowData.can.deactivate"
+                            type="button"
+                            class="btn btn-sm btn-outline-danger ms-1"
+                            @click="userToDeactivate = rowData"
+                        >
+                            {{ trans('users.actions.deactivate') }}
+                        </button>
+                        <button
+                            v-if="rowData.can.reactivate"
+                            type="button"
+                            class="btn btn-sm btn-outline-success ms-1"
+                            @click="post(userRoutes.reactivate.url(rowData.id))"
+                        >
+                            {{ trans('users.actions.reactivate') }}
+                        </button>
+                    </template>
+                </DataTable>
             </LteCard>
         </LteAppContent>
 

@@ -12,9 +12,7 @@ use App\Http\Requests\Users\StoreUserRequest;
 use App\Http\Requests\Users\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,28 +23,17 @@ use Inertia\Response;
 final class UserController extends Controller
 {
     /**
-     * The list of users, searchable by name or e-mail address.
+     * The list of users: all of them, sorted, searched and paged in the
+     * browser by DataTables (a few dozen accounts at most).
      */
-    public function index(Request $request): Response
+    public function index(): Response
     {
         Gate::authorize('viewAny', User::class);
 
-        $search = $request->string('search')->trim()->toString();
-
-        $users = User::query()
-            ->with('roles')
-            ->when($search !== '', fn (Builder $query) => $query->where(
-                fn (Builder $query) => $query
-                    ->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%"),
-            ))
-            ->orderBy('name')
-            ->paginate(20)
-            ->withQueryString();
+        $users = User::query()->with('roles')->orderBy('name')->get();
 
         return Inertia::render('Users/Index', [
             'users' => UserResource::collection($users),
-            'filters' => ['search' => $search],
         ]);
     }
 

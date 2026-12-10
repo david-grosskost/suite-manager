@@ -35,7 +35,7 @@ describe('access', function (): void {
 });
 
 describe('list', function (): void {
-    it('lists the users with their role and state', function (): void {
+    it('lists every user with their role and state', function (): void {
         User::factory()->salesperson()->create(['name' => 'Bruno Commercial']);
         User::factory()->invited()->salesperson()->create(['name' => 'Chloé Invitée']);
 
@@ -43,23 +43,24 @@ describe('list', function (): void {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Users/Index')
-                ->has('users.data', 3)
-                ->where('users.data.0.name', 'Alice Admin')
-                ->where('users.data.0.can.deactivate', false)
-                ->where('users.data.1.role.label', 'Commercial')
-                ->where('users.data.2.has_pending_invitation', true)
-                ->where('users.data.2.can.resend_invitation', true));
+                ->has('users', 3)
+                ->where('users.0.name', 'Alice Admin')
+                ->where('users.0.can.deactivate', false)
+                ->where('users.1.role.label', 'Commercial')
+                ->where('users.2.has_pending_invitation', true)
+                ->where('users.2.can.resend_invitation', true)
+                ->where('users.2.last_login_at', null)
+                ->where('users.2.last_login_timestamp', 0));
     });
 
-    it('searches by name or e-mail address', function (): void {
-        User::factory()->create(['name' => 'Bruno', 'email' => 'bruno@example.com']);
-        User::factory()->create(['name' => 'Chloé', 'email' => 'chloe@example.com']);
+    it('gives the last sign-in in Paris time, with a sorting key', function (): void {
+        $this->travelTo('2026-07-14 08:30:00');
+        $user = User::factory()->create(['name' => 'Zoé', 'last_login_at' => now()]);
 
-        $this->actingAs($this->admin)->get(route('users.index', ['search' => 'chloe@']))
+        $this->actingAs($this->admin)->get(route('users.index'))
             ->assertInertia(fn (Assert $page) => $page
-                ->has('users.data', 1)
-                ->where('users.data.0.name', 'Chloé')
-                ->where('filters.search', 'chloe@'));
+                ->where('users.1.last_login_at', '14/07/2026 10:30')
+                ->where('users.1.last_login_timestamp', $user->last_login_at?->getTimestamp()));
     });
 });
 
