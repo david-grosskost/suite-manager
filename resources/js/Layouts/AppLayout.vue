@@ -145,16 +145,24 @@ watch(
         var(--bs-body-bg);
 }
 
-/* Inactive tabs: outlined and shaded, so they read as tabs on the page background. */
+/* Every tab is outlined on the content background, so it reads as a tab on the page
+   background; the active one is bold and in the primary colour. */
+.framed-tabs .nav-tabs .nav-link {
+    background-color: var(--bs-body-bg);
+}
+
 .framed-tabs .nav-tabs .nav-link:not(.active) {
     color: var(--bs-secondary-color);
-    background-color: var(--bs-secondary-bg);
     border-color: var(--app-frame-border);
 }
 
 .framed-tabs .nav-tabs .nav-link:not(.active):hover {
     color: var(--bs-emphasis-color);
-    background-color: var(--bs-body-bg);
+}
+
+.framed-tabs .nav-tabs .nav-link.active {
+    color: var(--bs-primary);
+    font-weight: 600;
 }
 
 .framed-tabs .nav-tabs .nav-item + .nav-item {
