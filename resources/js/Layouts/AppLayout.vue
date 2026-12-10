@@ -125,3 +125,15 @@ watch(
         </template>
     </LteDashboardLayout>
 </template>
+
+<style>
+/* One frame colour for the content boxes (lists, form tabs, sub-cards), readable on
+   the page background in light and dark mode. */
+:root {
+    --app-frame-border: rgba(var(--bs-emphasis-color-rgb), 0.2);
+}
+
+.app-content .card {
+    --bs-card-border-color: var(--app-frame-border);
+}
+</style>

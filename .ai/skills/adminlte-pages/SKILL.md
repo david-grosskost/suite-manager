@@ -12,7 +12,9 @@ description: Use when creating or changing an Inertia page or a shared Vue compo
   Utilisateurs) for administrators only.
 - Every page wraps its content in `resources/js/Components/PageContent.vue` (not
   `LteAppContent`): title, breadcrumb under it, page-wide buttons on the right at the
-  title's level (`actions` slot).
+  title's level (`actions` slot). Lists too: their main button (e.g. Inviter un
+  utilisateur) goes there; the list card keeps only its own filters in its header.
+  Frames use `--app-frame-border` (AppLayout), never the theme outline.
 - Pages in `resources/js/Pages/<Domain>/<Name>.vue`, `<script setup lang="ts">`, props
   typed from the resources. Use AdminLTE components (cards, small boxes, badges, forms,
   tables) before writing markup; plain Bootstrap 5.3 classes otherwise. No Tailwind.

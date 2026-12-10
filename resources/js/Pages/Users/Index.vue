@@ -120,11 +120,16 @@ function confirmDeactivation(): void {
                 { label: trans('users.index.title') },
             ]"
         >
-            <LteCard theme="primary" variant="outline">
+            <template #actions>
+                <Link :href="userRoutes.create.url()" class="btn btn-primary">
+                    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                    {{ trans('users.index.create') }}
+                </Link>
+            </template>
+
+            <LteCard>
                 <template #header>
-                    <div
-                        class="d-flex flex-wrap gap-2 justify-content-between align-items-center w-100"
-                    >
+                    <div>
                         <div
                             class="btn-group"
                             role="group"
@@ -152,10 +157,6 @@ function confirmDeactivation(): void {
                                 </label>
                             </template>
                         </div>
-                        <Link :href="userRoutes.create.url()" class="btn btn-primary">
-                            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
-                            {{ trans('users.index.create') }}
-                        </Link>
                     </div>
                 </template>
 
