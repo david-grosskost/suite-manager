@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { MenuNode, TopbarUser } from '@adminlte/vue';
-import { LteAlert, LteDashboardLayout } from '@adminlte/vue';
+import { LteDashboardLayout, LteToast } from '@adminlte/vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
@@ -67,12 +67,21 @@ function signOut(): void {
     router.post(logout.url());
 }
 
-// Message of the last action (Inertia::flash), until the next visit.
+// Message of the last action (Inertia::flash), shown as a toast at the top right
+// that closes by itself. It opens after the first render: LteToast starts its
+// timer only when it is opened.
 const flashMessage = ref<string | null>(null);
+const flashOpen = ref(false);
 watch(
     () => page.flash.success,
     (message) => {
+        flashOpen.value = false;
         flashMessage.value = message ?? null;
+        if (message) {
+            void nextTick(() => {
+                flashOpen.value = true;
+            });
+        }
     },
     { immediate: true },
 );
@@ -110,12 +119,19 @@ watch(
             </li>
         </template>
 
-        <div v-if="flashMessage" class="app-content-top-area pt-3">
-            <div class="container-fluid">
-                <LteAlert theme="success" dismissible @dismissed="flashMessage = null">
-                    {{ flashMessage }}
-                </LteAlert>
-            </div>
+        <div class="toast-container position-fixed end-0 p-3 app-toasts">
+            <LteToast v-model="flashOpen" theme="success" :delay="5000">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <span class="me-auto">{{ flashMessage }}</span>
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white"
+                        :aria-label="trans('common.close')"
+                        @click="flashOpen = false"
+                    ></button>
+                </div>
+            </LteToast>
         </div>
 
         <slot />
@@ -168,6 +184,12 @@ watch(
 
 .framed-tabs .nav-tabs .nav-item + .nav-item {
     margin-left: 0.25rem;
+}
+
+/* Toasts sit under the fixed top bar, above the content. */
+.app-toasts {
+    top: 3.5rem;
+    z-index: 1090;
 }
 
 .framed-tabs .tab-content {

@@ -10,6 +10,8 @@ return [
         'users' => 'Utilisateurs',
     ],
 
+    'close' => 'Fermer',
+
     'form' => [
         'cancel' => 'Annuler',
         'general_tab' => 'Informations générales',
