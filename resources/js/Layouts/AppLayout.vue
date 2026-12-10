@@ -3,7 +3,7 @@ import type { MenuNode, TopbarUser } from '@adminlte/vue';
 import { LteDashboardLayout, LteToast } from '@adminlte/vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
@@ -63,6 +63,19 @@ const user = computed<TopbarUser | undefined>(() => {
           }
         : undefined;
 });
+
+// No global search: AdminLTE's layout does not let its topbar drop the search
+// button (hidden in the styles below), and its command palette opens on Ctrl+K /
+// Cmd+K. The shortcut is stopped before it reaches the palette's listener on the
+// document (the browser keeps its own use of it).
+function blockSearchShortcut(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.stopPropagation();
+    }
+}
+
+onMounted(() => window.addEventListener('keydown', blockSearchShortcut, true));
+onBeforeUnmount(() => window.removeEventListener('keydown', blockSearchShortcut, true));
 
 function signOut(): void {
     router.post(logout.url());
@@ -189,6 +202,11 @@ watch(
 
 .framed-tabs .nav-tabs .nav-item + .nav-item {
     margin-left: 0.25rem;
+}
+
+/* No global search (see blockSearchShortcut). */
+.app-header .nav-item:has(> a > .bi-search) {
+    display: none;
 }
 
 /* The user menu fits "Mon profil" and "Se déconnecter" side by side. */
