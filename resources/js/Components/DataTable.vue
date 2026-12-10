@@ -169,6 +169,11 @@ defineExpose({ reload });
     visibility: hidden;
 }
 
+/* The collapsed borders of hidden cells still show: they go transparent too. */
+.is-loading :deep(tbody td) {
+    border-color: transparent;
+}
+
 /* "Chargement…" near the top of the list, in view even on a short screen. */
 :deep(.dt-processing) {
     top: 7rem;
