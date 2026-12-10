@@ -12,6 +12,7 @@ return [
 
     'form' => [
         'cancel' => 'Annuler',
+        'general_tab' => 'Informations générales',
     ],
 
     // DataTables replaces _START_, _END_, _TOTAL_, _MAX_ and _MENU_ itself.

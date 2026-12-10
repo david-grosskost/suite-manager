@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { LteCard } from '@adminlte/vue';
+import { LteCard, LteTabs } from '@adminlte/vue';
 import { Link } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
 // Every form of the suite-manager: one full-width card, the form-wide buttons
-// at the top right of its header (as on the lists), sub-cards in its body.
+// at the top right of its header (as on the lists), tabs in its body (FormTab),
+// each holding sub-cards. The first tab is "Informations générales".
 // A sub-card may carry its own actions (LteCard's tools slot).
 defineProps<{
     submitLabel: string;
@@ -44,9 +45,9 @@ const emit = defineEmits<{
                 </div>
             </template>
 
-            <div class="row g-3">
+            <LteTabs>
                 <slot />
-            </div>
+            </LteTabs>
         </LteCard>
     </form>
 </template>
