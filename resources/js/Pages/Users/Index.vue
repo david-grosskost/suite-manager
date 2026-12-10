@@ -45,26 +45,22 @@ function statusOf(user: User): { label: string; theme: string } {
     return { label: trans('users.status.active'), theme: 'success' };
 }
 
+function fullName(user: User): string {
+    return `${user.last_name} ${user.first_name}`;
+}
+
 // Plain text for sorting and searching; badges and buttons come from the
 // slots of the same name (rendered by Vue, so escaped).
 const columns: ColumnOptions[] = [
     {
-        title: trans('users.fields.last_name'),
-        data: 'last_name',
-        render: { display: '#last_name' },
-    },
-    {
-        title: trans('users.fields.first_name'),
-        data: 'first_name',
-        render: DataTablesCore.render.text(),
+        // Last name then first name, sorted that way; the role badge is
+        // shown with them and found by the search too.
+        title: trans('users.fields.name'),
+        data: (user: User, type: string) =>
+            type === 'filter' ? `${fullName(user)} ${user.role?.label ?? ''}` : fullName(user),
+        render: { display: '#name' },
     },
     { title: trans('users.fields.email'), data: 'email', render: DataTablesCore.render.text() },
-    {
-        title: trans('users.fields.role'),
-        data: 'role.label',
-        defaultContent: '',
-        render: DataTablesCore.render.text(),
-    },
     {
         title: trans('users.fields.status'),
         data: (user: User) => statusOf(user).label,
@@ -163,13 +159,19 @@ function confirmDeactivation(): void {
                 </template>
 
                 <DataTable :data="shownUsers" :columns="columns">
-                    <template #last_name="{ rowData }: { rowData: User }">
-                        {{ rowData.last_name }}
+                    <template #name="{ rowData }: { rowData: User }">
+                        {{ fullName(rowData) }}
                         <span
                             v-if="rowData.email === currentEmail"
                             class="text-body-secondary small"
                         >
                             ({{ trans('users.index.you') }})
+                        </span>
+                        <span
+                            v-if="rowData.role"
+                            class="badge rounded-pill text-bg-light border ms-1"
+                        >
+                            {{ rowData.role.label }}
                         </span>
                     </template>
 
