@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +41,52 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Give the user a role (the roles must be seeded).
+     */
+    public function withRole(RoleName $role): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->addRole($role));
+    }
+
+    /**
+     * An administrator (manages users and servers).
+     */
+    public function administrator(): static
+    {
+        return $this->withRole(RoleName::Administrator);
+    }
+
+    /**
+     * A salesperson (creates demos for prospects).
+     */
+    public function salesperson(): static
+    {
+        return $this->withRole(RoleName::Salesperson);
+    }
+
+    /**
+     * Invited by an administrator, password not chosen yet.
+     */
+    public function invited(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'email_verified_at' => null,
+            'password' => null,
+            'remember_token' => null,
+        ]);
+    }
+
+    /**
+     * Deactivated by an administrator.
+     */
+    public function deactivated(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'deactivated_at' => now(),
         ]);
     }
 }

@@ -1,37 +1,122 @@
 <script setup lang="ts">
-import type { MenuNode } from '@adminlte/vue';
-import { LteDashboardLayout } from '@adminlte/vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import type { MenuNode, TopbarUser } from '@adminlte/vue';
+import { LteAlert, LteDashboardLayout } from '@adminlte/vue';
+import { router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import { home } from '@/routes';
+import SidebarLink from '@/Components/SidebarLink.vue';
+import { home, logout } from '@/routes';
+import userRoutes from '@/routes/users';
 
 const page = usePage();
 
-// Left sidebar, always. Items will depend on the user's permissions (step 3).
-const menu = computed<MenuNode[]>(() => [
-    { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
-]);
+// Left sidebar, always; each item only for the people allowed to open it.
+const menu = computed<MenuNode[]>(() => {
+    const items: MenuNode[] = [
+        { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
+    ];
+
+    if (page.props.auth.can.manage_users) {
+        items.push(
+            { type: 'header', text: trans('common.menu.administration') },
+            {
+                type: 'item',
+                text: trans('common.menu.users'),
+                href: userRoutes.index.url(),
+                icon: 'bi-people',
+            },
+        );
+    }
+
+    return items;
+});
 
 const currentPath = computed(() => page.url.split('?')[0] ?? '/');
+
+// AdminLTE shows a picture in the top bar: the user's initials, drawn here.
+function initialsAvatar(name: string): string {
+    const initials = name
+        .split(/\s+/)
+        .filter((part) => part !== '')
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('');
+    const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">` +
+        `<rect width="160" height="160" fill="#0d6efd"/>` +
+        `<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#fff" ` +
+        `font-family="sans-serif" font-size="64">${initials}</text></svg>`;
+
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+const user = computed<TopbarUser | undefined>(() => {
+    const authUser = page.props.auth.user;
+
+    return authUser
+        ? {
+              name: authUser.name,
+              image: initialsAvatar(authUser.name),
+              role: authUser.role ?? undefined,
+          }
+        : undefined;
+});
+
+function signOut(): void {
+    router.post(logout.url());
+}
+
+// Message of the last action (Inertia::flash), until the next visit.
+const flashMessage = ref<string | null>(null);
+watch(
+    () => page.flash.success,
+    (message) => {
+        flashMessage.value = message ?? null;
+    },
+    { immediate: true },
+);
 </script>
 
 <template>
     <LteDashboardLayout
         :menu-items="menu"
         :current-path="currentPath"
-        :link-component="Link"
+        :link-component="SidebarLink"
         :logo-href="home.url()"
+        :user="user"
         footer-right-text=""
         sidebar-theme="dark"
-        navbar-class="no-user-menu"
         fixed-sidebar
         fixed-header
     >
         <template #logo>
             <b>{{ trans('common.app_name') }}</b>
         </template>
+
+        <template #user-menu="{ user: topbarUser }">
+            <li class="user-header text-bg-primary">
+                <img :src="topbarUser.image" class="rounded-circle shadow" alt="" />
+                <p>
+                    {{ topbarUser.name }}
+                    <small v-if="topbarUser.role">{{ topbarUser.role }}</small>
+                </p>
+            </li>
+            <li class="user-footer">
+                <button type="button" class="btn btn-default btn-flat float-end" @click="signOut">
+                    <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
+                    {{ trans('authentication.logout') }}
+                </button>
+            </li>
+        </template>
+
+        <div v-if="flashMessage" class="app-content-top-area pt-3">
+            <div class="container-fluid">
+                <LteAlert theme="success" dismissible @dismissed="flashMessage = null">
+                    {{ flashMessage }}
+                </LteAlert>
+            </div>
+        </div>
 
         <slot />
 
@@ -40,13 +125,3 @@ const currentPath = computed(() => page.url.split('?')[0] ?? '/');
         </template>
     </LteDashboardLayout>
 </template>
-
-<style>
-/*
- * AdminLTE always shows a user menu, with a sample user when none is given.
- * Hidden until sign-in exists (step 3), which passes the signed-in user.
- */
-.no-user-menu .user-menu {
-    display: none;
-}
-</style>

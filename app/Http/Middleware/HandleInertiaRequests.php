@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\PermissionName;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -27,7 +29,8 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Define the props that are shared by default.
+     * Define the props that are shared by default: the signed-in user and
+     * what they may do (the sidebar shows only what they can open).
      *
      * @see https://inertiajs.com/shared-data
      *
@@ -35,9 +38,20 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
-            //
+            'auth' => [
+                'user' => $user instanceof User ? [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role()?->label(),
+                ] : null,
+                'can' => [
+                    'manage_users' => $user instanceof User && $user->hasPermission(PermissionName::ManageUsers),
+                ],
+            ],
         ];
     }
 }

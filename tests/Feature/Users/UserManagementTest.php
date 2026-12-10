@@ -1,0 +1,179 @@
+<?php
+
+use App\Enums\RoleName;
+use App\Models\User;
+use App\Notifications\UserInvited;
+use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function (): void {
+    $this->admin = User::factory()->administrator()->create(['name' => 'Alice Admin']);
+});
+
+describe('access', function (): void {
+    it('is refused to people without the users.manage permission', function (RoleName $role): void {
+        $user = User::factory()->withRole($role)->create();
+
+        $this->actingAs($user)->get(route('users.index'))->assertForbidden();
+        $this->actingAs($user)->post(route('users.store'), [
+            'name' => 'Bob', 'email' => 'bob@example.com', 'role' => 'administrator',
+        ])->assertForbidden();
+        $this->actingAs($user)->post(route('users.deactivate', $this->admin))->assertForbidden();
+    })->with([RoleName::Developer, RoleName::Consultant, RoleName::Salesperson]);
+
+    it('sends guests to the sign-in page', function (): void {
+        $this->get(route('users.index'))->assertRedirect(route('login'));
+    });
+
+    it('shows the Administration menu to administrators only', function (): void {
+        $this->actingAs($this->admin)->get('/')
+            ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_users', true));
+
+        $this->actingAs(User::factory()->salesperson()->create())->get('/')
+            ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_users', false));
+    });
+});
+
+describe('list', function (): void {
+    it('lists the users with their role and state', function (): void {
+        User::factory()->salesperson()->create(['name' => 'Bruno Commercial']);
+        User::factory()->invited()->salesperson()->create(['name' => 'Chloé Invitée']);
+
+        $this->actingAs($this->admin)->get(route('users.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Users/Index')
+                ->has('users.data', 3)
+                ->where('users.data.0.name', 'Alice Admin')
+                ->where('users.data.0.can.deactivate', false)
+                ->where('users.data.1.role.label', 'Commercial')
+                ->where('users.data.2.has_pending_invitation', true)
+                ->where('users.data.2.can.resend_invitation', true));
+    });
+
+    it('searches by name or e-mail address', function (): void {
+        User::factory()->create(['name' => 'Bruno', 'email' => 'bruno@example.com']);
+        User::factory()->create(['name' => 'Chloé', 'email' => 'chloe@example.com']);
+
+        $this->actingAs($this->admin)->get(route('users.index', ['search' => 'chloe@']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.name', 'Chloé')
+                ->where('filters.search', 'chloe@'));
+    });
+});
+
+describe('invitation', function (): void {
+    it('creates the account and sends the invitation', function (): void {
+        Notification::fake();
+
+        $this->actingAs($this->admin)->post(route('users.store'), [
+            'name' => 'Bruno Commercial',
+            'email' => 'Bruno@Example.com',
+            'role' => 'salesperson',
+        ])->assertRedirect(route('users.index'));
+
+        $user = User::query()->where('email', 'bruno@example.com')->firstOrFail();
+        expect($user->role())->toBe(RoleName::Salesperson)
+            ->and($user->hasPendingInvitation())->toBeTrue();
+        Notification::assertSentTo($user, UserInvited::class);
+    });
+
+    it('validates the form', function (): void {
+        $this->actingAs($this->admin)->post(route('users.store'), [
+            'name' => '',
+            'email' => $this->admin->email,
+            'role' => 'superuser',
+        ])->assertSessionHasErrors(['name', 'email', 'role']);
+    });
+
+    it('sends the invitation again while the password is not chosen', function (): void {
+        Notification::fake();
+        $invited = User::factory()->invited()->create();
+        $active = User::factory()->create();
+
+        $this->actingAs($this->admin)->post(route('users.invitation.resend', $invited))->assertRedirect();
+        $this->actingAs($this->admin)->post(route('users.invitation.resend', $active))->assertForbidden();
+
+        Notification::assertSentTo($invited, UserInvited::class);
+        Notification::assertNotSentTo($active, UserInvited::class);
+    });
+
+    it('puts the signed link in the e-mail', function (): void {
+        $user = User::factory()->invited()->create();
+
+        $mail = (new UserInvited)->toMail($user);
+
+        expect($mail->actionUrl)->toContain("/invitation/{$user->id}?expires=")
+            ->and($mail->actionUrl)->toContain('signature=');
+    });
+});
+
+describe('edit', function (): void {
+    it('changes the name, e-mail address and role', function (): void {
+        $user = User::factory()->salesperson()->create();
+
+        $this->actingAs($this->admin)->get(route('users.edit', $user))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Users/Edit')
+                ->where('user.can.change_role', true));
+
+        $this->actingAs($this->admin)->put(route('users.update', $user), [
+            'name' => 'Nouveau nom',
+            'email' => 'nouveau@example.com',
+            'role' => 'consultant',
+        ])->assertRedirect(route('users.index'));
+
+        $user->refresh();
+        expect($user->name)->toBe('Nouveau nom')
+            ->and($user->email)->toBe('nouveau@example.com')
+            ->and($user->role())->toBe(RoleName::Consultant)
+            ->and($user->roles)->toHaveCount(1);
+    });
+
+    it('keeps one\'s own role', function (): void {
+        $this->actingAs($this->admin)->put(route('users.update', $this->admin), [
+            'name' => 'Alice',
+            'email' => $this->admin->email,
+            'role' => 'salesperson',
+        ])->assertSessionHasErrors(['role' => __('users.errors.own_role')]);
+
+        expect($this->admin->refresh()->role())->toBe(RoleName::Administrator);
+    });
+
+    it('lets one change one\'s own name', function (): void {
+        $this->actingAs($this->admin)->put(route('users.update', $this->admin), [
+            'name' => 'Alice',
+            'email' => $this->admin->email,
+            'role' => 'administrator',
+        ])->assertSessionHasNoErrors();
+
+        expect($this->admin->refresh()->name)->toBe('Alice');
+    });
+});
+
+describe('deactivation', function (): void {
+    it('deactivates and reactivates an account', function (): void {
+        $user = User::factory()->salesperson()->create();
+
+        $this->actingAs($this->admin)->post(route('users.deactivate', $user))->assertRedirect();
+        expect($user->refresh()->isActive())->toBeFalse();
+
+        $this->actingAs($this->admin)->post(route('users.reactivate', $user))->assertRedirect();
+        expect($user->refresh()->isActive())->toBeTrue();
+    });
+
+    it('never deactivates one\'s own account', function (): void {
+        $this->actingAs($this->admin)->post(route('users.deactivate', $this->admin))->assertForbidden();
+
+        expect($this->admin->refresh()->isActive())->toBeTrue();
+    });
+
+    it('keeps the account in the database', function (): void {
+        $user = User::factory()->create();
+
+        $this->actingAs($this->admin)->post(route('users.deactivate', $user));
+
+        $this->assertModelExists($user);
+    });
+});

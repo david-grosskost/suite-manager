@@ -103,6 +103,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Invitations
+    |--------------------------------------------------------------------------
+    |
+    | An administrator creates an account; the person chooses their password
+    | from a signed link sent by e-mail, valid for this many minutes.
+    |
+    */
+
+    'invitations' => [
+        'expire' => (int) env('AUTH_INVITATION_EXPIRE', 7 * 24 * 60),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Password Confirmation Timeout
     |--------------------------------------------------------------------------
     |

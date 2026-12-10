@@ -8,6 +8,7 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { i18nVue, trans } from 'laravel-vue-i18n';
 
 import AppLayout from '@/Layouts/AppLayout.vue';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
 
 // Every text comes from lang/fr (PHP files turned into lang/php_fr.json by
 // the laravel-vue-i18n Vite plugin), loaded with the page: no flash of keys.
@@ -21,7 +22,8 @@ void createInertiaApp({
         const appName = trans('common.app_name');
         return title ? `${title} - ${appName}` : appName;
     },
-    layout: () => AppLayout,
+    // Auth/* pages are shown to people not signed in, without the sidebar.
+    layout: (name) => (name.startsWith('Auth/') ? AuthLayout : AppLayout),
     withApp: (app) => {
         app.use(i18nVue, {
             lang: document.documentElement.lang || 'fr',

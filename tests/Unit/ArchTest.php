@@ -12,4 +12,6 @@ arch('business operations are final actions with a single handle()')
     ->expect('App\Actions')
     ->classes()
     ->toBeFinal()
-    ->toHaveMethod('handle');
+    ->toHaveMethod('handle')
+    // Fortify's contracts name their method (reset…), not handle().
+    ->ignoring('App\Actions\Fortify');

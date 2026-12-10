@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Dates are stored in UTC and shown in the pages in this timezone.
+    'display_timezone' => 'Europe/Paris',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
