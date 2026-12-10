@@ -145,6 +145,22 @@ watch(
         var(--bs-body-bg);
 }
 
+/* Inactive tabs: outlined and shaded, so they read as tabs on the page background. */
+.framed-tabs .nav-tabs .nav-link:not(.active) {
+    color: var(--bs-secondary-color);
+    background-color: var(--bs-secondary-bg);
+    border-color: var(--app-frame-border);
+}
+
+.framed-tabs .nav-tabs .nav-link:not(.active):hover {
+    color: var(--bs-emphasis-color);
+    background-color: var(--bs-body-bg);
+}
+
+.framed-tabs .nav-tabs .nav-item + .nav-item {
+    margin-left: 0.25rem;
+}
+
 .framed-tabs .tab-content {
     padding: 1rem;
     background-color: var(--bs-body-bg);
