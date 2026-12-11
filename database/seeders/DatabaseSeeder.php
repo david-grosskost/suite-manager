@@ -9,11 +9,11 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Roles everywhere; in local, one account per role (password: "password").
+     * Roles and hosting providers everywhere; in local, one account per role (password: "password").
      */
     public function run(): void
     {
-        $this->call(RolesAndPermissionsSeeder::class);
+        $this->call([RolesAndPermissionsSeeder::class, HostingProviderSeeder::class]);
 
         if (! app()->isLocal()) {
             return;
