@@ -15,9 +15,12 @@ description: "Use when the suite-manager launches or follows a GitHub Actions wo
   `/repos/{owner}/{repo}/actions/workflows/{file}/dispatches`, `ref` + `inputs`),
   `ListWorkflowRuns` (GET `.../actions/workflows/{file}/runs?event=workflow_dispatch`),
   `GetWorkflowRun`, `ListRunJobs`. Responses mapped to small DTOs.
-- A dispatch returns no run id: record the time just before it, then poll the runs of
-  that workflow created after it, by the same actor, and match the run whose inputs or
-  name fit. Poll from a queued job, every 5 to 10 s, with a time limit; store each step's
+- The dispatch sends `return_run_details: true` (GitHub, February 2026): the answer
+  (200) gives the run it created (`workflow_run_id`, `html_url`), so there is no need to
+  look for it among the runs. Actions: `App\Actions\GitHub\LaunchWorkflow` (returns a
+  `DispatchedRun`) and `GetWorkflowRunProgress` (run + jobs + steps); a repository is
+  named with `Repository::ofPlatform('suitecrm-core')`.
+- Follow a run from a queued job, every 5 to 10 s, with a time limit; store each step's
   status on the model so the page can show it (Inertia polling or a reload every few
   seconds is enough at first).
 - Never pass a secret as a workflow input: inputs are visible in the run's logs. A
