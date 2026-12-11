@@ -2,24 +2,33 @@
 
 namespace Database\Seeders;
 
+use App\Enums\RoleName;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Roles everywhere; in local, one account per role (password: "password").
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(RolesAndPermissionsSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (! app()->isLocal()) {
+            return;
+        }
+
+        foreach (RoleName::cases() as $role) {
+            if (User::query()->where('email', "{$role->value}@example.com")->exists()) {
+                continue;
+            }
+
+            User::factory()->withRole($role)->create([
+                'first_name' => 'Compte',
+                'last_name' => $role->label(),
+                'email' => "{$role->value}@example.com",
+            ]);
+        }
     }
 }

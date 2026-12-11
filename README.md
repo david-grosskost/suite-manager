@@ -40,6 +40,23 @@ relancer sans risque.
 | https://mail-suite-manager.dev.localhost | Mailpit : tous les e-mails envoyés en local |
 | https://vite-suite-manager.dev.localhost | Vite : les fichiers JS et CSS, avec rechargement à chaud (rien à ouvrir) |
 
+## Comptes
+
+Pas d'inscription : un administrateur invite chaque personne depuis **Administration >
+Utilisateurs**. La personne reçoit un e-mail et choisit son mot de passe (lien valable
+7 jours, qu'on peut renvoyer). Un compte se désactive, il ne se supprime pas.
+
+En local, `make db@seed` crée un compte par rôle : `administrator@example.com`,
+`developer@example.com`, `consultant@example.com` et `salesperson@example.com`, avec le
+mot de passe `password`.
+
+Sur une nouvelle installation, le premier administrateur s'invite en ligne de commande.
+Le lien d'invitation s'affiche aussi, au cas où les e-mails ne partent pas encore :
+
+```bash
+make app@artisan ARGS='users:create-administrator prenom.nom@exemple.fr Prénom Nom'
+```
+
 ## Commandes
 
 `make` sans argument les liste toutes. Les principales :

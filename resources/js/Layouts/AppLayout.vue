@@ -1,37 +1,156 @@
 <script setup lang="ts">
-import type { MenuNode } from '@adminlte/vue';
-import { LteDashboardLayout } from '@adminlte/vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import type { MenuNode, TopbarUser } from '@adminlte/vue';
+import { LteDashboardLayout, LteToast } from '@adminlte/vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { home } from '@/routes';
+import SidebarLink from '@/Components/SidebarLink.vue';
+import { home, logout } from '@/routes';
+import profileRoutes from '@/routes/profile';
+import userRoutes from '@/routes/users';
 
 const page = usePage();
 
-// Left sidebar, always. Items will depend on the user's permissions (step 3).
-const menu = computed<MenuNode[]>(() => [
-    { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
-]);
+// Left sidebar, always; each item only for the people allowed to open it.
+const menu = computed<MenuNode[]>(() => {
+    const items: MenuNode[] = [
+        { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
+    ];
+
+    if (page.props.auth.can.manage_users) {
+        items.push(
+            { type: 'header', text: trans('common.menu.administration') },
+            {
+                type: 'item',
+                text: trans('common.menu.users'),
+                href: userRoutes.index.url(),
+                icon: 'bi-people',
+            },
+        );
+    }
+
+    return items;
+});
 
 const currentPath = computed(() => page.url.split('?')[0] ?? '/');
+
+// AdminLTE shows a picture in the top bar: the user's initials, drawn here.
+function initialsAvatar(name: string): string {
+    const initials = name
+        .split(/\s+/)
+        .filter((part) => part !== '')
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('');
+    const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">` +
+        `<rect width="160" height="160" fill="#0d6efd"/>` +
+        `<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#fff" ` +
+        `font-family="sans-serif" font-size="64">${initials}</text></svg>`;
+
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+const user = computed<TopbarUser | undefined>(() => {
+    const authUser = page.props.auth.user;
+
+    return authUser
+        ? {
+              name: authUser.name,
+              image: initialsAvatar(authUser.name),
+              role: authUser.role ?? undefined,
+          }
+        : undefined;
+});
+
+// No global search: AdminLTE's layout does not let its topbar drop the search
+// button (hidden in the styles below), and its command palette opens on Ctrl+K /
+// Cmd+K. The shortcut is stopped before it reaches the palette's listener on the
+// document (the browser keeps its own use of it).
+function blockSearchShortcut(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.stopPropagation();
+    }
+}
+
+onMounted(() => window.addEventListener('keydown', blockSearchShortcut, true));
+onBeforeUnmount(() => window.removeEventListener('keydown', blockSearchShortcut, true));
+
+function signOut(): void {
+    router.post(logout.url());
+}
+
+// Message of the last action (Inertia::flash), shown as a toast at the top right
+// that closes by itself. It opens after the first render: LteToast starts its
+// timer only when it is opened.
+const flashMessage = ref<string | null>(null);
+const flashOpen = ref(false);
+watch(
+    () => page.flash.success,
+    (message) => {
+        flashOpen.value = false;
+        flashMessage.value = message ?? null;
+        if (message) {
+            void nextTick(() => {
+                flashOpen.value = true;
+            });
+        }
+    },
+    { immediate: true },
+);
 </script>
 
 <template>
     <LteDashboardLayout
         :menu-items="menu"
         :current-path="currentPath"
-        :link-component="Link"
+        :link-component="SidebarLink"
         :logo-href="home.url()"
+        :user="user"
         footer-right-text=""
         sidebar-theme="dark"
-        navbar-class="no-user-menu"
         fixed-sidebar
         fixed-header
     >
         <template #logo>
             <b>{{ trans('common.app_name') }}</b>
         </template>
+
+        <template #user-menu="{ user: topbarUser }">
+            <li class="user-header text-bg-primary">
+                <img :src="topbarUser.image" class="rounded-circle shadow" alt="" />
+                <p>
+                    {{ topbarUser.name }}
+                    <small v-if="topbarUser.role">{{ topbarUser.role }}</small>
+                </p>
+            </li>
+            <li class="user-footer d-flex justify-content-between gap-2">
+                <Link :href="profileRoutes.edit.url()" class="btn btn-default btn-flat text-nowrap">
+                    <i class="bi bi-person-gear me-1" aria-hidden="true"></i>
+                    {{ trans('profile.menu') }}
+                </Link>
+                <button type="button" class="btn btn-default btn-flat text-nowrap" @click="signOut">
+                    <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
+                    {{ trans('authentication.logout') }}
+                </button>
+            </li>
+        </template>
+
+        <div class="toast-container position-fixed end-0 p-3 app-toasts">
+            <LteToast v-model="flashOpen" theme="success" :delay="5000">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <span class="me-auto">{{ flashMessage }}</span>
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white"
+                        :aria-label="trans('common.close')"
+                        @click="flashOpen = false"
+                    ></button>
+                </div>
+            </LteToast>
+        </div>
 
         <slot />
 
@@ -42,11 +161,70 @@ const currentPath = computed(() => page.url.split('?')[0] ?? '/');
 </template>
 
 <style>
-/*
- * AdminLTE always shows a user menu, with a sample user when none is given.
- * Hidden until sign-in exists (step 3), which passes the signed-in user.
- */
-.no-user-menu .user-menu {
+/* One frame colour for the content boxes (lists, form tabs, sub-cards), readable on
+   the page background in light and dark mode. */
+:root {
+    --app-frame-border: rgba(var(--bs-emphasis-color-rgb), 0.2);
+}
+
+.app-content .card {
+    --bs-card-border-color: var(--app-frame-border);
+}
+
+/* Tabs whose content sits in a frame joined to the tab (forms, lists), so one sees
+   what each tab holds. */
+.framed-tabs .nav-tabs {
+    --bs-nav-tabs-border-color: var(--app-frame-border);
+    --bs-nav-tabs-link-active-border-color: var(--app-frame-border) var(--app-frame-border)
+        var(--bs-body-bg);
+}
+
+/* Every tab is outlined on the content background, so it reads as a tab on the page
+   background; the active one is bold and in the primary colour. */
+.framed-tabs .nav-tabs .nav-link {
+    background-color: var(--bs-body-bg);
+}
+
+/* Grey, still readable (contrast above 4.5:1) in light and dark mode. */
+.framed-tabs .nav-tabs .nav-link:not(.active) {
+    color: rgba(var(--bs-emphasis-color-rgb), 0.55);
+    border-color: var(--app-frame-border);
+}
+
+.framed-tabs .nav-tabs .nav-link:not(.active):hover {
+    color: var(--bs-emphasis-color);
+}
+
+.framed-tabs .nav-tabs .nav-link.active {
+    color: var(--bs-primary);
+    font-weight: 600;
+}
+
+.framed-tabs .nav-tabs .nav-item + .nav-item {
+    margin-left: 0.25rem;
+}
+
+/* No global search (see blockSearchShortcut). */
+.app-header .nav-item:has(> a > .bi-search) {
     display: none;
+}
+
+/* The user menu fits "Mon profil" and "Se déconnecter" side by side. */
+.dropdown-menu:has(.user-footer) {
+    min-width: 19rem;
+}
+
+/* Toasts sit under the fixed top bar, above the content. */
+.app-toasts {
+    top: 3.5rem;
+    z-index: 1090;
+}
+
+.framed-tabs .tab-content {
+    padding: 1rem;
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--app-frame-border);
+    border-top: 0;
+    border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
 }
 </style>

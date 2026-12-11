@@ -30,8 +30,8 @@ Deux conséquences, valables aussi en prod :
 
 ## Les étapes
 
-1. **Cadrage et maquettes (fait)** : menu toujours à gauche ; tableaux d'AdminLTE pour
-   les listes (DataTables seulement si un écran le demande) ; onglets possibles, à voir
+1. **Cadrage et maquettes (fait)** : menu toujours à gauche ; DataTables pour les
+   listes (décidé à l'étape 3 : tri, recherche et pages dans le navigateur) ; onglets possibles, à voir
    pendant l'implémentation.
 2. **Le projet en local (4 à 6 h)** : Laravel 13, Inertia et Vue, AdminLTE 4 en Vue,
    Laratrust, Saloon, Wayfinder, Boost et les fichiers de `.ai/` ; Docker et commandes
