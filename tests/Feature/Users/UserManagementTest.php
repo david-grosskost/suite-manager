@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    $this->admin = User::factory()->administrator()->create(['first_name' => 'Alice', 'last_name' => 'Admin']);
+    $this->admin = User::factory()->administrator()->create(['first_name' => 'Alice', 'last_name' => 'Admin', 'email' => 'alice@example.com']);
 });
 
 describe('access', function (): void {
@@ -98,8 +98,8 @@ describe('list', function (): void {
 
     it('searches every word in the names, e-mail address and role', function (): void {
         User::factory()->salesperson()->create(['first_name' => 'Anne', 'last_name' => 'Durand', 'email' => 'anne@example.com']);
-        User::factory()->withRole(RoleName::Consultant)->create(['first_name' => 'Anne', 'last_name' => 'Martin']);
-        User::factory()->salesperson()->create(['first_name' => 'Paul', 'last_name' => 'Durand']);
+        User::factory()->withRole(RoleName::Consultant)->create(['first_name' => 'Anne', 'last_name' => 'Martin', 'email' => 'am@example.com']);
+        User::factory()->salesperson()->create(['first_name' => 'Paul', 'last_name' => 'Durand', 'email' => 'pd@example.com']);
 
         $search = fn (string $words) => $this->actingAs($this->admin)
             ->getJson(route('users.data', usersPage(['search' => $words])));

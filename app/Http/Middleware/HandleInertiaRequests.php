@@ -50,6 +50,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
                 'can' => [
                     'manage_users' => $user instanceof User && $user->hasPermission(PermissionName::ManageUsers),
+                    'manage_servers' => $user instanceof User && $user->hasPermission(PermissionName::ManageServers),
                 ],
             ],
         ];

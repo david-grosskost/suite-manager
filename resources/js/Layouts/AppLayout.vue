@@ -7,7 +7,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
+import hostingProviderRoutes from '@/routes/hosting-providers';
 import profileRoutes from '@/routes/profile';
+import serverRoutes from '@/routes/servers';
 import userRoutes from '@/routes/users';
 
 const page = usePage();
@@ -18,15 +20,38 @@ const menu = computed<MenuNode[]>(() => {
         { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
     ];
 
-    if (page.props.auth.can.manage_users) {
-        items.push(
-            { type: 'header', text: trans('common.menu.administration') },
+    const administration: MenuNode[] = [];
+
+    if (page.props.auth.can.manage_servers) {
+        administration.push(
             {
                 type: 'item',
-                text: trans('common.menu.users'),
-                href: userRoutes.index.url(),
-                icon: 'bi-people',
+                text: trans('common.menu.servers'),
+                href: serverRoutes.index.url(),
+                icon: 'bi-hdd-stack',
             },
+            {
+                type: 'item',
+                text: trans('common.menu.hosting_providers'),
+                href: hostingProviderRoutes.index.url(),
+                icon: 'bi-building',
+            },
+        );
+    }
+
+    if (page.props.auth.can.manage_users) {
+        administration.push({
+            type: 'item',
+            text: trans('common.menu.users'),
+            href: userRoutes.index.url(),
+            icon: 'bi-people',
+        });
+    }
+
+    if (administration.length > 0) {
+        items.push(
+            { type: 'header', text: trans('common.menu.administration') },
+            ...administration,
         );
     }
 
