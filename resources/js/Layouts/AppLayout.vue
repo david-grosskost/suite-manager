@@ -7,6 +7,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
+import demoRoutes from '@/routes/demos';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import profileRoutes from '@/routes/profile';
 import serverRoutes from '@/routes/servers';
@@ -19,6 +20,15 @@ const menu = computed<MenuNode[]>(() => {
     const items: MenuNode[] = [
         { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
     ];
+
+    if (page.props.auth.can.create_demos) {
+        items.push({
+            type: 'item',
+            text: trans('common.menu.create_demo'),
+            href: demoRoutes.create.url(),
+            icon: 'bi-plus-circle',
+        });
+    }
 
     const administration: MenuNode[] = [];
 

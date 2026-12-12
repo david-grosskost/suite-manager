@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
             auth: {
                 user: AuthUser | null;
                 can: {
+                    create_demos: boolean;
                     manage_users: boolean;
                     manage_servers: boolean;
                 };
@@ -21,6 +22,8 @@ declare module '@inertiajs/core' {
         };
         flashDataType: {
             success?: string;
+            // Shown once, after a demo is launched (DemoController).
+            prospect_password?: string;
         };
     }
 }

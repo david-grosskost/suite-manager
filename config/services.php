@@ -31,6 +31,8 @@ return [
     // The GitHub API, to launch and follow the platform's workflows.
     'github' => [
         'token' => env('GITHUB_TOKEN'),
+        // Publishes the clients' logos (repository demos.assets_repository).
+        'assets_token' => env('GITHUB_ASSETS_TOKEN'),
         'owner' => env('GITHUB_OWNER', 'david-grosskost'),
     ],
 

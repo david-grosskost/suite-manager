@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Actions\Demos\PublishLogo;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Auth\PersonalAccessToken;
+use App\Http\Integrations\GitHub\GitHubConnector;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -19,6 +21,14 @@ class AppServiceProvider extends ServiceProvider
             $token = config('services.github.token');
 
             return new PersonalAccessToken(is_string($token) ? $token : null);
+        });
+
+        // The logos have their own token, limited to the public assets
+        // repository: the main one cannot write files anywhere.
+        $this->app->when(PublishLogo::class)->needs(GitHubConnector::class)->give(function (): GitHubConnector {
+            $token = config('services.github.assets_token');
+
+            return new GitHubConnector(new PersonalAccessToken(is_string($token) ? $token : null, 'GITHUB_ASSETS_TOKEN'));
         });
     }
 

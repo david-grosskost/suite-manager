@@ -5,6 +5,6 @@ return [
 
     'welcome' => [
         'title' => 'Bienvenue',
-        'text' => 'Le suite-manager est installé. La création des démos arrive dans les prochaines étapes.',
+        'text' => 'Créez une démo de SuiteCRM pour un prospect : elle est prête en quelques minutes.',
     ],
 ];

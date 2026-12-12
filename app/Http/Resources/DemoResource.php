@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Enums\DemoExtension;
+use App\Enums\DemoStage;
+use App\Enums\DemoStageStatus;
+use App\Models\Demo;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin Demo
+ */
+final class DemoResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array{
+     *     id: int,
+     *     client_name: string,
+     *     host: string,
+     *     status: string,
+     *     failure: string|null,
+     *     server: string,
+     *     extensions: list<string>,
+     *     has_logo: bool,
+     *     prospect: array{name: string, email: string, login: string},
+     *     created_by: string,
+     *     created_at: string,
+     *     launched_at: string|null,
+     *     stages: list<array{name: string, status: string, started_at: string|null, completed_at: string|null}>,
+     *     run_url: string|null,
+     *     can: array{retry: bool},
+     * }
+     */
+    public function toArray(Request $request): array
+    {
+        $actor = $request->user();
+        $stages = $this->stages ?? [];
+
+        return [
+            'id' => $this->id,
+            'client_name' => $this->client_name,
+            'host' => $this->host(),
+            'status' => $this->status->value,
+            'failure' => $this->failure?->value,
+            'server' => $this->server->name,
+            'extensions' => array_values($this->extensions->map(fn (DemoExtension $extension): string => $extension->label())->all()),
+            'has_logo' => $this->logo_url !== null,
+            'prospect' => [
+                'name' => trim("{$this->prospect_first_name} {$this->prospect_last_name}"),
+                'email' => $this->prospect_email,
+                'login' => $this->prospectLogin(),
+            ],
+            'created_by' => $this->creator->name,
+            'created_at' => $this->created_at->toIso8601String(),
+            'launched_at' => $this->launched_at?->toIso8601String(),
+            'stages' => array_map(fn (DemoStage $stage): array => [
+                'name' => $stage->value,
+                'status' => $stages[$stage->value]['status'] ?? DemoStageStatus::Pending->value,
+                'started_at' => $stages[$stage->value]['started_at'] ?? null,
+                'completed_at' => $stages[$stage->value]['completed_at'] ?? null,
+            ], $this->expectedStages()),
+            'run_url' => $actor?->can('viewRun', $this->resource) ? $this->run_url : null,
+            'can' => [
+                'retry' => $actor?->can('retry', $this->resource) ?? false,
+            ],
+        ];
+    }
+}

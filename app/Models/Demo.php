@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\DemoExtension;
+use App\Enums\DemoFailure;
+use App\Enums\DemoStage;
+use App\Enums\DemoStatus;
+use App\Support\KebabCase;
+use Database\Factories\DemoFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * A SuiteCRM demo created for a prospect by the platform's workflows.
+ *
+ * @property int $id
+ * @property string $client_name
+ * @property string $slug atelier-martin, for demo-atelier-martin
+ * @property int $server_id
+ * @property-read Server $server
+ * @property int $user_id
+ * @property-read User $creator
+ * @property string|null $prospect_first_name
+ * @property string $prospect_last_name
+ * @property string $prospect_email
+ * @property Collection<int, DemoExtension> $extensions
+ * @property bool $demo_data
+ * @property string|null $logo_url
+ * @property DemoStatus $status
+ * @property DemoFailure|null $failure
+ * @property int|null $run_id the GitHub run creating the demo
+ * @property string|null $run_url
+ * @property array<string, array{status: string, started_at: string|null, completed_at: string|null}>|null $stages by DemoStage value
+ * @property Carbon|null $launched_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
+#[Fillable([
+    'client_name', 'slug', 'server_id', 'user_id', 'prospect_first_name', 'prospect_last_name', 'prospect_email',
+    'extensions', 'demo_data', 'logo_url', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at',
+])]
+class Demo extends Model
+{
+    /** @use HasFactory<DemoFactory> */
+    use HasFactory;
+
+    /**
+     * Longest slug: the workflows refuse a name above 40 characters, demo- included.
+     */
+    public const int MAX_SLUG_LENGTH = 35;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'extensions' => AsEnumCollection::of(DemoExtension::class),
+            'demo_data' => 'boolean',
+            'status' => DemoStatus::class,
+            'failure' => DemoFailure::class,
+            'run_id' => 'integer',
+            'stages' => 'array',
+            'launched_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * The slug of a client: "Demo Atelier Martin" and "Atelier Martin" give the same.
+     */
+    public static function slugFor(string $clientName): string
+    {
+        $slug = KebabCase::from($clientName);
+
+        return str_starts_with($slug, 'demo-') ? substr($slug, strlen('demo-')) : $slug;
+    }
+
+    /**
+     * The server it runs on.
+     *
+     * @return BelongsTo<Server, $this>
+     */
+    public function server(): BelongsTo
+    {
+        return $this->belongsTo(Server::class);
+    }
+
+    /**
+     * Who created it.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Its address, without https://.
+     */
+    public function host(): string
+    {
+        return "demo-{$this->slug}.".config()->string('demos.domain');
+    }
+
+    /**
+     * The prospect's login, as user.php of the core builds it: first.last.
+     */
+    public function prospectLogin(): string
+    {
+        return implode('.', array_filter(
+            [KebabCase::from((string) $this->prospect_first_name), KebabCase::from($this->prospect_last_name)],
+            fn (string $part): bool => $part !== '',
+        ));
+    }
+
+    /**
+     * The stages its creation goes through.
+     *
+     * @return list<DemoStage>
+     */
+    public function expectedStages(): array
+    {
+        return $this->demo_data
+            ? DemoStage::cases()
+            : [DemoStage::Deploy, DemoStage::Configure];
+    }
+}

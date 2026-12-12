@@ -49,6 +49,7 @@ class HandleInertiaRequests extends Middleware
                     'role' => $user->role()?->label(),
                 ] : null,
                 'can' => [
+                    'create_demos' => $user instanceof User && $user->hasPermission(PermissionName::CreateDemos),
                     'manage_users' => $user instanceof User && $user->hasPermission(PermissionName::ManageUsers),
                     'manage_servers' => $user instanceof User && $user->hasPermission(PermissionName::ManageServers),
                 ],

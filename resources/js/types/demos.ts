@@ -1,0 +1,55 @@
+// What the demo pages receive (DemoController, App\Http\Resources\DemoResource).
+
+export interface DemoServerOption {
+    id: number;
+    name: string;
+    provider: string;
+}
+
+export interface DemoExtensionOption {
+    value: string;
+    label: string;
+    description: string;
+    // The extension installed with this one.
+    requires: string | null;
+}
+
+export type DemoStageStatus = 'pending' | 'running' | 'done' | 'failed';
+
+export interface DemoStage {
+    name: 'deploy' | 'configure' | 'seed';
+    status: DemoStageStatus;
+    started_at: string | null;
+    completed_at: string | null;
+}
+
+export interface Demo {
+    id: number;
+    client_name: string;
+    host: string;
+    status: 'creating' | 'ready' | 'failed';
+    failure: 'launch' | 'workflow' | 'lost' | null;
+    server: string;
+    extensions: string[];
+    has_logo: boolean;
+    prospect: { name: string; email: string; login: string };
+    created_by: string;
+    created_at: string;
+    launched_at: string | null;
+    stages: DemoStage[];
+    // Only for the people who follow the workflows on GitHub.
+    run_url: string | null;
+    can: { retry: boolean };
+}
+
+// The fields of the creation form.
+export interface DemoFormFields {
+    client_name: string;
+    logo: File | null;
+    prospect_first_name: string;
+    prospect_last_name: string;
+    prospect_email: string;
+    server_id: number | undefined;
+    extensions: string[];
+    demo_data: boolean;
+}

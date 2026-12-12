@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\DemoStatus;
+use App\Enums\PermissionName;
+use App\Models\Demo;
+use App\Models\User;
+
+/**
+ * A salesperson sees and acts on their own demos; the other roles on all.
+ */
+final class DemoPolicy
+{
+    /**
+     * Follow a demo.
+     */
+    public function view(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::ViewAllDemos)
+            || ($actor->hasPermission(PermissionName::ViewOwnDemos) && $demo->user_id === $actor->id);
+    }
+
+    /**
+     * Create a demo for a prospect.
+     */
+    public function create(User $actor): bool
+    {
+        return $actor->hasPermission(PermissionName::CreateDemos);
+    }
+
+    /**
+     * Launch again a creation that failed.
+     */
+    public function retry(User $actor, Demo $demo): bool
+    {
+        return $this->create($actor) && $this->view($actor, $demo) && $demo->status === DemoStatus::Failed;
+    }
+
+    /**
+     * Open the run on GitHub: salespeople have no GitHub account.
+     */
+    public function viewRun(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::ViewAllDemos);
+    }
+}
