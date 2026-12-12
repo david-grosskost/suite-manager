@@ -18,19 +18,28 @@ const page = usePage();
 // with "Créer une démo". Only the most precise one stays lit.
 const menuHrefs = inject<Ref<string[]>>('menuHrefs');
 
-const linkClass = computed(() => {
+const hasMorePreciseItem = computed(() => {
     const path = page.url.split('?')[0] ?? '/';
-    const hasMorePreciseItem = menuHrefs?.value.some(
+
+    return menuHrefs?.value.some(
         (href) => href.startsWith(`${props.to}/`) && (path === href || path.startsWith(`${href}/`)),
     );
+});
+
+// A function, not a computed: attrs are not reactive, only read again at each
+// render. It replaces the class given by AdminLTE instead of adding to it.
+function linkAttrs(): Record<string, unknown> {
     const classes = normalizeClass(attrs.class).split(' ');
 
-    return hasMorePreciseItem ? classes.filter((name) => name !== 'active') : classes;
-});
+    return {
+        ...attrs,
+        class: hasMorePreciseItem.value ? classes.filter((name) => name !== 'active') : classes,
+    };
+}
 </script>
 
 <template>
-    <Link v-bind="attrs" :href="to" :class="linkClass">
+    <Link v-bind="linkAttrs()" :href="to">
         <slot />
     </Link>
 </template>
