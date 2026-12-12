@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import demoRoutes from '@/routes/demos';
-import type { Demo, DemoStageStatus } from '@/types/demos';
+import { type Demo, type DemoStageStatus, demoStatusTheme } from '@/types/demos';
 
 const props = defineProps<{
     demo: Demo;
@@ -28,8 +28,6 @@ watch(
     (status) => (status === 'creating' ? start() : stop()),
 );
 
-const statusTheme = { creating: 'warning', ready: 'success', failed: 'danger' } as const;
-
 interface Step {
     key: string;
     status: DemoStageStatus;
@@ -43,7 +41,12 @@ function time(date: string): string {
 function duration(startedAt: string, completedAt: string): string {
     const seconds = Math.round((Date.parse(completedAt) - Date.parse(startedAt)) / 1000);
 
-    return trans('demos.duration', { seconds: String(seconds) });
+    return seconds < 60
+        ? trans('demos.duration.seconds', { seconds: String(seconds) })
+        : trans('demos.duration.minutes', {
+              minutes: String(Math.floor(seconds / 60)),
+              seconds: String(seconds % 60),
+          });
 }
 
 // The request, the stages of the workflow, then the demo itself.
@@ -115,6 +118,7 @@ const createdAt = computed(() =>
             :title="demo.client_name"
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
+                { label: trans('demos.index.title'), href: demoRoutes.index.url() },
                 { label: demo.client_name },
             ]"
         >
@@ -150,7 +154,7 @@ const createdAt = computed(() =>
                     <LteCard :title="trans('demos.show.progress')" icon="bi-list-check">
                         <template #tools>
                             <span
-                                :class="`badge text-bg-${statusTheme[demo.status]}`"
+                                :class="`badge text-bg-${demoStatusTheme[demo.status]}`"
                                 role="status"
                             >
                                 {{ trans(`demos.status.${demo.status}`) }}

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\PermissionName;
+use App\Models\Demo;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -49,6 +50,7 @@ class HandleInertiaRequests extends Middleware
                     'role' => $user->role()?->label(),
                 ] : null,
                 'can' => [
+                    'view_demos' => $user instanceof User && $user->can('viewAny', Demo::class),
                     'create_demos' => $user instanceof User && $user->hasPermission(PermissionName::CreateDemos),
                     'manage_users' => $user instanceof User && $user->hasPermission(PermissionName::ManageUsers),
                     'manage_servers' => $user instanceof User && $user->hasPermission(PermissionName::ManageServers),

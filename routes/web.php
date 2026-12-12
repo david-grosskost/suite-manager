@@ -33,9 +33,11 @@ Route::middleware('auth')->group(function () {
             Route::post('/{demo}/retry', [DemoController::class, 'retry'])->name('retry');
         });
 
-        Route::get('/{demo}', [DemoController::class, 'show'])
-            ->middleware('permission:demos.view-own|demos.view-all')
-            ->name('show');
+        Route::middleware('permission:demos.view-own|demos.view-all')->group(function () {
+            Route::get('/', [DemoController::class, 'index'])->name('index');
+            Route::get('/data', [DemoController::class, 'data'])->name('data');
+            Route::get('/{demo}', [DemoController::class, 'show'])->name('show');
+        });
     });
 
     Route::middleware('permission:users.manage')->prefix('users')->name('users.')->group(function () {

@@ -13,6 +13,14 @@ use App\Models\User;
 final class DemoPolicy
 {
     /**
+     * See the demos list (Demo::visibleTo() keeps the ones they may see).
+     */
+    public function viewAny(User $actor): bool
+    {
+        return $actor->hasPermission([PermissionName::ViewOwnDemos, PermissionName::ViewAllDemos]);
+    }
+
+    /**
      * Follow a demo.
      */
     public function view(User $actor, Demo $demo): bool

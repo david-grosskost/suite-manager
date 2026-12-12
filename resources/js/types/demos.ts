@@ -42,6 +42,9 @@ export interface Demo {
     can: { retry: boolean };
 }
 
+// Colour of each status badge.
+export const demoStatusTheme = { creating: 'warning', ready: 'success', failed: 'danger' } as const;
+
 // The fields of the creation form.
 export interface DemoFormFields {
     client_name: string;

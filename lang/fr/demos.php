@@ -13,6 +13,15 @@ return [
         'demo_data' => 'Charger les données de démonstration',
     ],
 
+    'index' => [
+        'title' => 'Démos',
+        'client' => 'Client',
+        'created_at' => 'Créée le',
+        'status' => 'État',
+        'actions' => 'Actions',
+        'follow' => 'Voir la démo',
+    ],
+
     'create' => [
         'title' => 'Créer une démo',
         'intro' => 'Vous suivez chaque étape de la création, puis transmettez ses identifiants au prospect.',
@@ -54,7 +63,7 @@ return [
         'logo_default' => 'Celui de SuiteCRM',
         'created_by' => 'Créée par',
         'created_at' => 'Le',
-        'background' => 'La page se met à jour toute seule. Si vous la quittez, la démo continue de se créer.',
+        'background' => 'La page se met à jour toute seule. Vous pouvez la quitter : la démo continue de se créer, et vous la retrouvez dans la liste des démos.',
     ],
 
     'status' => [
@@ -84,7 +93,10 @@ return [
         'failed' => 'Échec',
     ],
 
-    'duration' => ':seconds s',
+    'duration' => [
+        'seconds' => ':seconds s',
+        'minutes' => ':minutes min :seconds s',
+    ],
 
     'extensions' => [
         'custom-theme' => [

@@ -70,11 +70,12 @@ function submit(): void {
             :title="trans('demos.create.title')"
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
+                { label: trans('demos.index.title'), href: demoRoutes.index.url() },
                 { label: trans('demos.create.title') },
             ]"
             :submit-label="trans('demos.create.submit')"
             submit-icon="bi-rocket-takeoff"
-            :cancel-href="home.url()"
+            :cancel-href="demoRoutes.index.url()"
             :processing="form.processing || servers.length === 0"
             @submit="submit"
         >

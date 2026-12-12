@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Demos\CountDemosBeingCreated;
 use App\Actions\Demos\CreateDemo;
 use App\Actions\Demos\LaunchDemo;
+use App\Actions\Demos\ListDemos;
 use App\Enums\DemoExtension;
 use App\Exceptions\LogoNotPublished;
+use App\Http\Requests\Demos\DemoListRequest;
 use App\Http\Requests\Demos\StoreDemoRequest;
 use App\Http\Resources\DemoResource;
 use App\Models\Demo;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +27,36 @@ use Inertia\Response;
  */
 final class DemoController extends Controller
 {
+    /**
+     * The demos list page: its rows come from data(), page by page.
+     */
+    public function index(#[CurrentUser] User $user, CountDemosBeingCreated $countDemosBeingCreated): Response
+    {
+        Gate::authorize('viewAny', Demo::class);
+
+        return Inertia::render('Demos/Index', [
+            'creating' => $countDemosBeingCreated->handle($user),
+        ]);
+    }
+
+    /**
+     * One page of the demos list (DataTables, sorted and searched on the server).
+     */
+    public function data(DemoListRequest $request, #[CurrentUser] User $user, ListDemos $listDemos): JsonResponse
+    {
+        Gate::authorize('viewAny', Demo::class);
+
+        $list = $listDemos->handle(
+            $user,
+            $request->searchWords(),
+            $request->orderings(),
+            $request->offset(),
+            $request->limit(),
+        );
+
+        return $request->respond($list['total'], $list['filtered'], DemoResource::collection($list['demos']));
+    }
+
     /**
      * The form creating a demo.
      */

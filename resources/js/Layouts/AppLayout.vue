@@ -3,7 +3,7 @@ import type { MenuNode, TopbarUser } from '@adminlte/vue';
 import { LteDashboardLayout, LteToast } from '@adminlte/vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
@@ -20,6 +20,15 @@ const menu = computed<MenuNode[]>(() => {
     const items: MenuNode[] = [
         { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
     ];
+
+    if (page.props.auth.can.view_demos) {
+        items.push({
+            type: 'item',
+            text: trans('common.menu.demos'),
+            href: demoRoutes.index.url(),
+            icon: 'bi-display',
+        });
+    }
 
     if (page.props.auth.can.create_demos) {
         items.push({
@@ -67,6 +76,12 @@ const menu = computed<MenuNode[]>(() => {
 
     return items;
 });
+
+// For SidebarLink, which keeps only the most precise item lit.
+provide(
+    'menuHrefs',
+    computed(() => menu.value.flatMap((node) => (node.type === 'item' ? [node.href] : []))),
+);
 
 const currentPath = computed(() => page.url.split('?')[0] ?? '/');
 

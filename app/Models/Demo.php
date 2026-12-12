@@ -6,9 +6,12 @@ use App\Enums\DemoExtension;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStage;
 use App\Enums\DemoStatus;
+use App\Enums\PermissionName;
 use App\Support\KebabCase;
 use Database\Factories\DemoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -81,6 +84,19 @@ class Demo extends Model
         $slug = KebabCase::from($clientName);
 
         return str_starts_with($slug, 'demo-') ? substr($slug, strlen('demo-')) : $slug;
+    }
+
+    /**
+     * Keep the demos a person may see (same rule as DemoPolicy::view()).
+     *
+     * @param  Builder<Demo>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $viewer): void
+    {
+        if (! $viewer->hasPermission(PermissionName::ViewAllDemos)) {
+            $query->where('user_id', $viewer->id);
+        }
     }
 
     /**
