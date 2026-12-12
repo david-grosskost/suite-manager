@@ -7,7 +7,6 @@ return [
     'menu' => [
         'home' => 'Accueil',
         'demos' => 'Démos',
-        'create_demo' => 'Créer une démo',
         'administration' => 'Administration',
         'servers' => 'Serveurs',
         'hosting_providers' => 'Hébergeurs',

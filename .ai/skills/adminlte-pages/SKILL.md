@@ -8,7 +8,7 @@ description: Use when creating or changing an Inertia page or a shared Vue compo
 - One persistent layout `resources/js/Layouts/AppLayout.vue`: AdminLTE app shell, dark
   sidebar on the left (always), top bar with breadcrumb and the signed-in user, content
   area. Sidebar items depend on the user's role (props shared by
-  `HandleInertiaRequests`): Démos, Créer une démo; Administration (Serveurs,
+  `HandleInertiaRequests`): Démos (its page has the "Créer une démo" button); Administration (Serveurs,
   Utilisateurs) for administrators only.
 - Every page wraps its content in `resources/js/Components/PageContent.vue` (not
   `LteAppContent`): title, breadcrumb under it, page-wide buttons on the right at the
