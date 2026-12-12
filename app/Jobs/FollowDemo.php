@@ -12,10 +12,10 @@ use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
 /**
- * Follows the GitHub run creating a demo until its end: reads it, then goes
- * back to the queue, so that several demos are followed at the same time.
+ * Follows the GitHub run creating or deleting a demo until its end: reads it,
+ * then goes back to the queue, so that several demos are followed at the same time.
  */
-final class FollowDemoCreation implements ShouldQueue
+final class FollowDemo implements ShouldQueue
 {
     use Queueable;
 
@@ -39,7 +39,7 @@ final class FollowDemoCreation implements ShouldQueue
     ) {}
 
     /**
-     * A creation takes one to two minutes; beyond this, something is stuck.
+     * A creation takes a few minutes; beyond this, something is stuck.
      */
     public function retryUntil(): CarbonImmutable
     {
@@ -54,7 +54,7 @@ final class FollowDemoCreation implements ShouldQueue
 
         $refreshProgress->handle($this->demo, $this->runId);
 
-        if ($this->demo->status === DemoStatus::Creating) {
+        if ($this->isCurrent()) {
             $this->release(self::INTERVAL);
         }
     }
@@ -65,15 +65,20 @@ final class FollowDemoCreation implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         if ($this->isCurrent()) {
-            $this->demo->update(['status' => DemoStatus::Failed, 'failure' => DemoFailure::Lost]);
+            $this->demo->update([
+                'status' => DemoStatus::Failed,
+                'failure' => $this->demo->status === DemoStatus::Deleting ? DemoFailure::Deletion : DemoFailure::Lost,
+            ]);
         }
     }
 
     /**
-     * Whether the demo is still being created by this run (not launched again since).
+     * Whether this run is still at work on the demo (not over, no other run since).
+     *
+     * @phpstan-impure reading the run changes the demo
      */
     private function isCurrent(): bool
     {
-        return $this->demo->run_id === $this->runId && $this->demo->status === DemoStatus::Creating;
+        return $this->demo->exists && $this->demo->run_id === $this->runId && $this->demo->isInProgress();
     }
 }

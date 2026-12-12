@@ -27,8 +27,8 @@ export interface Demo {
     id: number;
     client_name: string;
     host: string;
-    status: 'creating' | 'ready' | 'failed';
-    failure: 'launch' | 'workflow' | 'lost' | null;
+    status: 'creating' | 'ready' | 'failed' | 'deleting';
+    failure: 'launch' | 'workflow' | 'lost' | 'deletion' | null;
     server: string;
     extensions: string[];
     has_logo: boolean;
@@ -39,11 +39,16 @@ export interface Demo {
     stages: DemoStage[];
     // Only for the people who follow the workflows on GitHub.
     run_url: string | null;
-    can: { retry: boolean };
+    can: { retry: boolean; delete: boolean };
 }
 
 // Colour of each status badge.
-export const demoStatusTheme = { creating: 'warning', ready: 'success', failed: 'danger' } as const;
+export const demoStatusTheme = {
+    creating: 'warning',
+    ready: 'success',
+    failed: 'danger',
+    deleting: 'secondary',
+} as const;
 
 // The fields of the creation form.
 export interface DemoFormFields {

@@ -33,6 +33,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/{demo}/retry', [DemoController::class, 'retry'])->name('retry');
         });
 
+        Route::delete('/{demo}', [DemoController::class, 'destroy'])
+            ->middleware('permission:demos.delete')
+            ->name('destroy');
+
         Route::middleware('permission:demos.view-own|demos.view-all')->group(function () {
             Route::get('/', [DemoController::class, 'index'])->name('index');
             Route::get('/data', [DemoController::class, 'data'])->name('data');

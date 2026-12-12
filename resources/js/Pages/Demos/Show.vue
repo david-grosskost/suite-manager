@@ -4,6 +4,7 @@ import { Head, router, usePage, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
+import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import demoRoutes from '@/routes/demos';
@@ -17,16 +18,31 @@ const props = defineProps<{
 // refreshes below do not erase it. Reloading the page loses it, on purpose.
 const password = ref(usePage().flash.prospect_password ?? null);
 
-// The page follows the creation until its end.
+const demoToDelete = ref<Demo | null>(null);
+
+const inProgress = computed(() => ['creating', 'deleting'].includes(props.demo.status));
+
+// The steps of the creation mean nothing once the deletion is asked.
+const isDeletion = computed(
+    () => props.demo.status === 'deleting' || props.demo.failure === 'deletion',
+);
+
+// The page follows the creation, or the deletion, until its end. A deleted demo
+// is no longer found: back to the list.
 const { start, stop } = usePoll(
     3000,
-    { only: ['demo'] },
-    { autoStart: props.demo.status === 'creating', mode: 'rest' },
+    {
+        only: ['demo'],
+        onHttpException: (response) => {
+            if (response.status === 404) {
+                router.visit(demoRoutes.index.url());
+                return false;
+            }
+        },
+    },
+    { autoStart: inProgress.value, mode: 'rest' },
 );
-watch(
-    () => props.demo.status,
-    (status) => (status === 'creating' ? start() : stop()),
-);
+watch(inProgress, (isInProgress) => (isInProgress ? start() : stop()));
 
 interface Step {
     key: string;
@@ -124,6 +140,15 @@ const createdAt = computed(() =>
         >
             <template #actions>
                 <button
+                    v-if="demo.can.delete"
+                    type="button"
+                    class="btn btn-outline-danger"
+                    @click="demoToDelete = demo"
+                >
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                    {{ trans('demos.delete.action') }}
+                </button>
+                <button
                     v-if="demo.can.retry"
                     type="button"
                     class="btn btn-primary"
@@ -147,10 +172,33 @@ const createdAt = computed(() =>
 
             <div v-if="demo.failure" class="alert alert-danger" role="alert">
                 {{ trans(`demos.failure.${demo.failure}`) }}
+                <a
+                    v-if="isDeletion && demo.run_url"
+                    :href="demo.run_url"
+                    target="_blank"
+                    rel="noopener"
+                    class="alert-link ms-1"
+                >
+                    {{ trans('demos.show.run') }}
+                </a>
+            </div>
+
+            <div v-if="demo.status === 'deleting'" class="alert alert-secondary" role="status">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                {{ trans('demos.delete.in_progress') }}
+                <a
+                    v-if="isDeletion && demo.run_url"
+                    :href="demo.run_url"
+                    target="_blank"
+                    rel="noopener"
+                    class="alert-link ms-1"
+                >
+                    {{ trans('demos.show.run') }}
+                </a>
             </div>
 
             <div class="row g-3">
-                <div class="col-lg-7">
+                <div v-if="!isDeletion" class="col-lg-7">
                     <LteCard :title="trans('demos.show.progress')" icon="bi-list-check">
                         <template #tools>
                             <span
@@ -193,7 +241,7 @@ const createdAt = computed(() =>
                     </LteCard>
 
                     <LteCard
-                        v-if="demo.status !== 'failed'"
+                        v-if="demo.status === 'creating' || demo.status === 'ready'"
                         :title="trans('demos.show.credentials')"
                         icon="bi-key"
                         theme="success"
@@ -266,6 +314,8 @@ const createdAt = computed(() =>
                 </div>
             </div>
         </PageContent>
+
+        <DeleteDemoModal v-model="demoToDelete" />
     </div>
 </template>
 

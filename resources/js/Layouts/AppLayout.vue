@@ -120,12 +120,14 @@ function signOut(): void {
 // that closes by itself. It opens after the first render: LteToast starts its
 // timer only when it is opened.
 const flashMessage = ref<string | null>(null);
+const flashIsError = ref(false);
 const flashOpen = ref(false);
 watch(
-    () => page.flash.success,
+    () => page.flash.error ?? page.flash.success,
     (message) => {
         flashOpen.value = false;
         flashMessage.value = message ?? null;
+        flashIsError.value = page.flash.error !== undefined;
         if (message) {
             void nextTick(() => {
                 flashOpen.value = true;
@@ -173,9 +175,16 @@ watch(
         </template>
 
         <div class="toast-container position-fixed end-0 p-3 app-toasts">
-            <LteToast v-model="flashOpen" theme="success" :delay="5000">
+            <LteToast
+                v-model="flashOpen"
+                :theme="flashIsError ? 'danger' : 'success'"
+                :delay="flashIsError ? 10000 : 5000"
+            >
                 <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <i
+                        :class="`bi ${flashIsError ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'}`"
+                        aria-hidden="true"
+                    ></i>
                     <span class="me-auto">{{ flashMessage }}</span>
                     <button
                         type="button"

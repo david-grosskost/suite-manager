@@ -50,4 +50,24 @@ class DemoFactory extends Factory
             'failure' => DemoFailure::Workflow,
         ]);
     }
+
+    /**
+     * A demo in use.
+     */
+    public function ready(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => DemoStatus::Ready,
+        ]);
+    }
+
+    /**
+     * A demo being deleted.
+     */
+    public function deleting(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => DemoStatus::Deleting,
+        ]);
+    }
 }

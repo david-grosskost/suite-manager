@@ -70,12 +70,28 @@ return [
         'creating' => 'En création',
         'ready' => 'Prête',
         'failed' => 'Échec',
+        'deleting' => 'Suppression…',
     ],
 
     'failure' => [
         'launch' => 'La demande n’a pas pu être envoyée. Relancez la création ; si l’erreur revient, prévenez un administrateur.',
         'workflow' => 'La création s’est arrêtée en route. Vous pouvez la relancer : elle reprend la même démo, avec un nouveau mot de passe pour le prospect.',
         'lost' => 'La création n’a pas pu être suivie jusqu’au bout. Relancez-la ; si l’erreur revient, prévenez un administrateur.',
+        'deletion' => 'La suppression n’a pas abouti : la démo existe peut-être encore. Relancez la suppression ; si l’erreur revient, prévenez un administrateur.',
+    ],
+
+    'delete' => [
+        'action' => 'Supprimer',
+        'title' => 'Supprimer la démo',
+        'question' => 'Supprimer la démo de :name ?',
+        'consequence' => 'C’est définitif : :host et toutes ses données disparaissent, et le prospect ne peut plus s’y connecter.',
+        'submit' => 'Supprimer la démo',
+        'in_progress' => 'Cette démo est en cours de suppression. Elle disparaîtra de la liste dès que ce sera terminé.',
+    ],
+
+    'flash' => [
+        'deleting' => 'La démo de :name est en cours de suppression.',
+        'deletion_refused' => 'La suppression de la démo de :name n’a pas pu être lancée : rien n’a changé. Réessayez dans un instant.',
     ],
 
     'stages' => [

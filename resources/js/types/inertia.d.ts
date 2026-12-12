@@ -23,6 +23,7 @@ declare module '@inertiajs/core' {
         };
         flashDataType: {
             success?: string;
+            error?: string;
             // Shown once, after a demo is launched (DemoController).
             prospect_password?: string;
         };

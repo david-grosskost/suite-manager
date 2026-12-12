@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Demos\CountDemosBeingCreated;
+use App\Actions\Demos\CountDemosInProgress;
 use App\Actions\Demos\CreateDemo;
+use App\Actions\Demos\DeleteDemo;
 use App\Actions\Demos\LaunchDemo;
 use App\Actions\Demos\ListDemos;
 use App\Enums\DemoExtension;
@@ -30,12 +31,12 @@ final class DemoController extends Controller
     /**
      * The demos list page: its rows come from data(), page by page.
      */
-    public function index(#[CurrentUser] User $user, CountDemosBeingCreated $countDemosBeingCreated): Response
+    public function index(#[CurrentUser] User $user, CountDemosInProgress $countDemosInProgress): Response
     {
         Gate::authorize('viewAny', Demo::class);
 
         return Inertia::render('Demos/Index', [
-            'creating' => $countDemosBeingCreated->handle($user),
+            'inProgress' => $countDemosInProgress->handle($user),
         ]);
     }
 
@@ -122,6 +123,22 @@ final class DemoController extends Controller
         Gate::authorize('retry', $demo);
 
         return $this->launch($demo, $launchDemo);
+    }
+
+    /**
+     * Launch the deletion: the demo stays in the list until it is done.
+     */
+    public function destroy(Demo $demo, DeleteDemo $deleteDemo): RedirectResponse
+    {
+        Gate::authorize('delete', $demo);
+
+        if ($deleteDemo->handle($demo)) {
+            Inertia::flash('success', __('demos.flash.deleting', ['name' => $demo->client_name]));
+        } else {
+            Inertia::flash('error', __('demos.flash.deletion_refused', ['name' => $demo->client_name]));
+        }
+
+        return to_route('demos.index');
     }
 
     /**

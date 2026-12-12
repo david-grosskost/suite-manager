@@ -9,11 +9,13 @@ use App\Enums\DemoStageStatus;
 use App\Enums\DemoStatus;
 use App\Http\Integrations\GitHub\Data\Repository;
 use App\Http\Integrations\GitHub\Data\WorkflowJob;
+use App\Http\Integrations\GitHub\Data\WorkflowRun;
 use App\Models\Demo;
 use Illuminate\Support\Str;
 
 /**
- * Reads where the creation of a demo stands on GitHub and records it.
+ * Reads where the creation or the deletion of a demo stands on GitHub and
+ * records it. A demo whose deletion succeeded is forgotten.
  */
 final class RefreshDemoProgress
 {
@@ -26,6 +28,12 @@ final class RefreshDemoProgress
             $runId,
         );
 
+        if ($demo->status === DemoStatus::Deleting) {
+            $this->recordDeletion($demo, $progress->run);
+
+            return;
+        }
+
         $demo->stages = $this->stages($progress->jobs);
 
         if ($progress->run->isCompleted()) {
@@ -35,6 +43,19 @@ final class RefreshDemoProgress
         }
 
         $demo->save();
+    }
+
+    private function recordDeletion(Demo $demo, WorkflowRun $run): void
+    {
+        if (! $run->isCompleted()) {
+            return;
+        }
+
+        if ($run->succeeded()) {
+            $demo->delete();
+        } else {
+            $demo->update(['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion]);
+        }
     }
 
     /**

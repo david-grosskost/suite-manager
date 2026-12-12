@@ -1,0 +1,132 @@
+<?php
+
+use App\Enums\DemoFailure;
+use App\Enums\DemoStatus;
+use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
+use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
+use App\Http\Integrations\GitHub\Requests\ListRunJobs;
+use App\Jobs\FollowDemo;
+use App\Models\Demo;
+use App\Models\User;
+use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia as Assert;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
+
+beforeEach(function (): void {
+    Queue::fake();
+    config(['services.github.token' => 'main-token', 'services.github.owner' => 'example']);
+    $this->salesperson = User::factory()->salesperson()->create();
+    $this->demo = Demo::factory()->ready()->for($this->salesperson, 'creator')->create(['slug' => 'atelier-martin', 'run_id' => 1]);
+});
+
+afterEach(fn () => MockClient::destroyGlobal());
+
+/**
+ * GitHub accepting the deletion, or refusing it.
+ */
+function gitHubDeletion(int $status = 200): MockClient
+{
+    return MockClient::global([
+        DispatchWorkflow::class => MockResponse::make(['workflow_run_id' => 88, 'html_url' => 'https://github.com/x'], $status),
+    ]);
+}
+
+/**
+ * Read the run deleting the demo once, in the given state.
+ */
+function followDeletion(Demo $demo, string $status, ?string $conclusion): FollowDemo
+{
+    MockClient::destroyGlobal();
+    MockClient::global([
+        GetWorkflowRun::class => MockResponse::make([
+            'id' => $demo->run_id, 'name' => 'Supprimer une démo', 'status' => $status, 'conclusion' => $conclusion,
+            'html_url' => 'https://github.com/x', 'created_at' => '2026-12-12T09:30:00Z',
+        ]),
+        ListRunJobs::class => MockResponse::make(['total_count' => 0, 'jobs' => []]),
+    ]);
+
+    $job = (new FollowDemo($demo, (int) $demo->run_id))->withFakeQueueInteractions();
+    app()->call([$job, 'handle']);
+
+    return $job;
+}
+
+it('launches the deletion with nothing to type', function (): void {
+    $gitHub = gitHubDeletion();
+
+    $this->actingAs($this->salesperson)->delete(route('demos.destroy', $this->demo))
+        ->assertRedirect(route('demos.index'));
+
+    expect($this->demo->refresh()->status)->toBe(DemoStatus::Deleting)->and($this->demo->run_id)->toBe(88);
+
+    $gitHub->assertSent(fn (DispatchWorkflow $request): bool => str_ends_with($request->resolveEndpoint(), '/delete-demo.yml/dispatches')
+        && $request->body()->all()['inputs'] === [
+            'client' => 'atelier-martin',
+            'confirm' => 'demo-atelier-martin',
+            'server_host' => $this->demo->server->host,
+            'server_host_key' => $this->demo->server->ssh_host_key,
+        ]);
+    Queue::assertPushed(FollowDemo::class, fn (FollowDemo $job): bool => $job->runId === 88);
+});
+
+it('changes nothing when GitHub refuses the request', function (): void {
+    gitHubDeletion(403);
+
+    $this->actingAs($this->salesperson)->delete(route('demos.destroy', $this->demo))->assertRedirect(route('demos.index'));
+
+    expect($this->demo->refresh()->status)->toBe(DemoStatus::Ready);
+    Queue::assertNothingPushed();
+    $this->get(route('demos.index'))->assertInertia(fn (Assert $page) => $page->hasFlash('error'));
+});
+
+it('is refused on the demo of someone else and while a run is at work', function (): void {
+    $gitHub = gitHubDeletion();
+
+    $this->actingAs(User::factory()->salesperson()->create())->delete(route('demos.destroy', $this->demo))->assertForbidden();
+
+    foreach ([DemoStatus::Creating, DemoStatus::Deleting] as $status) {
+        $this->demo->update(['status' => $status]);
+        $this->actingAs($this->salesperson)->delete(route('demos.destroy', $this->demo))->assertForbidden();
+    }
+
+    $gitHub->assertNothingSent();
+});
+
+it('is open to the roles that see every demo', function (): void {
+    gitHubDeletion();
+
+    $this->actingAs(User::factory()->administrator()->create())->delete(route('demos.destroy', $this->demo))
+        ->assertRedirect(route('demos.index'));
+
+    expect($this->demo->refresh()->status)->toBe(DemoStatus::Deleting);
+});
+
+it('forgets the demo once it is deleted, so that its name is free again', function (): void {
+    $this->demo->update(['status' => DemoStatus::Deleting]);
+
+    followDeletion($this->demo, 'in_progress', null)->assertReleased(FollowDemo::INTERVAL);
+    expect(Demo::query()->count())->toBe(1);
+
+    followDeletion($this->demo, 'completed', 'success')->assertNotReleased();
+    expect(Demo::query()->count())->toBe(0);
+});
+
+it('keeps a demo whose deletion failed, to be deleted again but not created again', function (): void {
+    $this->demo->update(['status' => DemoStatus::Deleting]);
+
+    followDeletion($this->demo, 'completed', 'failure')->assertNotReleased();
+
+    expect($this->demo->refresh()->status)->toBe(DemoStatus::Failed)
+        ->and($this->demo->failure)->toBe(DemoFailure::Deletion)
+        ->and($this->salesperson->can('delete', $this->demo))->toBeTrue()
+        ->and($this->salesperson->can('retry', $this->demo))->toBeFalse();
+});
+
+it('marks as failed a deletion that cannot be followed', function (): void {
+    $this->demo->update(['status' => DemoStatus::Deleting]);
+
+    (new FollowDemo($this->demo, 1))->failed(null);
+
+    expect($this->demo->refresh()->failure)->toBe(DemoFailure::Deletion);
+});

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
 use App\Enums\PermissionName;
 use App\Models\Demo;
@@ -42,7 +43,16 @@ final class DemoPolicy
      */
     public function retry(User $actor, Demo $demo): bool
     {
-        return $this->create($actor) && $this->view($actor, $demo) && $demo->status === DemoStatus::Failed;
+        return $this->create($actor) && $this->view($actor, $demo)
+            && $demo->status === DemoStatus::Failed && $demo->failure !== DemoFailure::Deletion;
+    }
+
+    /**
+     * Delete a demo and its data, once nothing else is at work on it.
+     */
+    public function delete(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::DeleteDemos) && $this->view($actor, $demo) && ! $demo->isInProgress();
     }
 
     /**

@@ -7,6 +7,7 @@ import { trans } from 'laravel-vue-i18n';
 import { ref, watch } from 'vue';
 
 import DataTable from '@/Components/DataTable.vue';
+import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
@@ -14,18 +15,18 @@ import demoRoutes from '@/routes/demos';
 import { type Demo, demoStatusTheme } from '@/types/demos';
 
 const props = defineProps<{
-    // Demos being created, among those listed.
-    creating: number;
+    // Demos being created or deleted, among those listed.
+    inProgress: number;
 }>();
 
 const page = usePage();
 const table = ref<{ reload: (resetPaging?: boolean) => void } | null>(null);
 
-// The rows are asked again only when a creation starts or ends: reloading them
+// The rows are asked again only when a creation or a deletion starts or ends: reloading them
 // at each reading would make the list blink.
-usePoll(5000, { only: ['creating'] }, { mode: 'rest' });
+usePoll(5000, { only: ['inProgress'] }, { mode: 'rest' });
 watch(
-    () => props.creating,
+    () => props.inProgress,
     () => table.value?.reload(),
 );
 
@@ -71,6 +72,9 @@ const columns: ColumnOptions[] = [
         render: { display: '#actions' },
     },
 ];
+
+// Deleting is confirmed in a modal first.
+const demoToDelete = ref<Demo | null>(null);
 
 // The table's cells live outside the Inertia application: plain links there,
 // turned into Inertia visits.
@@ -126,16 +130,27 @@ function visit(url: string): void {
                     </template>
 
                     <template #actions="{ rowData }: { rowData: Demo }">
-                        <IconButton
-                            icon="bi-eye"
-                            theme="primary"
-                            :label="trans('demos.index.follow')"
-                            :href="demoRoutes.show.url(rowData.id)"
-                            @click="visit(demoRoutes.show.url(rowData.id))"
-                        />
+                        <div class="d-inline-flex gap-1">
+                            <IconButton
+                                icon="bi-eye"
+                                theme="primary"
+                                :label="trans('demos.index.follow')"
+                                :href="demoRoutes.show.url(rowData.id)"
+                                @click="visit(demoRoutes.show.url(rowData.id))"
+                            />
+                            <IconButton
+                                v-if="rowData.can.delete"
+                                icon="bi-trash"
+                                theme="danger"
+                                :label="trans('demos.delete.action')"
+                                @click="demoToDelete = rowData"
+                            />
+                        </div>
                     </template>
                 </DataTable>
             </LteCard>
         </PageContent>
+
+        <DeleteDemoModal v-model="demoToDelete" />
     </div>
 </template>

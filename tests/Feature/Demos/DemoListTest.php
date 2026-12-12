@@ -37,7 +37,7 @@ it('shows salespeople their own demos, and every demo to the other roles', funct
         ->assertInertia(fn (Assert $page) => $page
             ->component('Demos/Index')
             ->where('auth.can.view_demos', true)
-            ->where('creating', 1));
+            ->where('inProgress', 1));
     $this->getJson(route('demos.data', demosPage()))
         ->assertJsonPath('recordsTotal', 1)
         ->assertJsonPath('data.0.client_name', 'Mine');
@@ -45,16 +45,17 @@ it('shows salespeople their own demos, and every demo to the other roles', funct
     $this->getJson(route('demos.data', demosPage(['search' => 'Other'])))->assertJsonPath('recordsFiltered', 0);
 
     $this->actingAs($this->admin)->get(route('demos.index'))
-        ->assertInertia(fn (Assert $page) => $page->where('creating', 2));
+        ->assertInertia(fn (Assert $page) => $page->where('inProgress', 2));
     $this->getJson(route('demos.data', demosPage()))->assertJsonPath('recordsTotal', 2);
 });
 
-it('counts only the demos being created', function (): void {
+it('counts only the demos being created or deleted', function (): void {
     Demo::factory()->create();
+    Demo::factory()->deleting()->create();
     Demo::factory()->failed()->create();
 
     $this->actingAs($this->admin)->get(route('demos.index'))
-        ->assertInertia(fn (Assert $page) => $page->where('creating', 1));
+        ->assertInertia(fn (Assert $page) => $page->where('inProgress', 2));
 });
 
 it('searches the client, the server and the creator', function (string $words): void {

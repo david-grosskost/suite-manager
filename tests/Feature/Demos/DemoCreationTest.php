@@ -7,7 +7,7 @@ use App\Http\Integrations\GitHub\Requests\CreateFile;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListRunJobs;
-use App\Jobs\FollowDemoCreation;
+use App\Jobs\FollowDemo;
 use App\Models\Demo;
 use App\Models\Server;
 use App\Models\User;
@@ -164,7 +164,7 @@ describe('creation', function (): void {
             return true;
         });
 
-        Queue::assertPushed(FollowDemoCreation::class, fn (FollowDemoCreation $job): bool => $job->runId === 77);
+        Queue::assertPushed(FollowDemo::class, fn (FollowDemo $job): bool => $job->runId === 77);
     });
 
     it('publishes the logo with its own token, without naming the client', function (): void {
@@ -255,10 +255,10 @@ describe('follow-up', function (): void {
         ]));
         $demo = Demo::factory()->create(['demo_data' => true]);
 
-        $job = (new FollowDemoCreation($demo, 4242))->withFakeQueueInteractions();
+        $job = (new FollowDemo($demo, 4242))->withFakeQueueInteractions();
         app()->call([$job, 'handle']);
 
-        $job->assertReleased(FollowDemoCreation::INTERVAL);
+        $job->assertReleased(FollowDemo::INTERVAL);
         expect($demo->refresh()->status)->toBe(DemoStatus::Creating);
 
         $this->actingAs($demo->creator->addRole('salesperson'))->get(route('demos.show', $demo))
@@ -272,7 +272,7 @@ describe('follow-up', function (): void {
         fakeGitHub(gitHubRun('completed', $conclusion, []));
         $demo = Demo::factory()->create();
 
-        $job = (new FollowDemoCreation($demo, 4242))->withFakeQueueInteractions();
+        $job = (new FollowDemo($demo, 4242))->withFakeQueueInteractions();
         app()->call([$job, 'handle']);
 
         $job->assertNotReleased();
@@ -287,7 +287,7 @@ describe('follow-up', function (): void {
         $gitHub = fakeGitHub();
         $demo = Demo::factory()->create(['run_id' => 5000]);
 
-        $job = (new FollowDemoCreation($demo, 4242))->withFakeQueueInteractions();
+        $job = (new FollowDemo($demo, 4242))->withFakeQueueInteractions();
         app()->call([$job, 'handle']);
         $job->failed(null);
 
@@ -298,7 +298,7 @@ describe('follow-up', function (): void {
     it('marks as lost a demo that cannot be followed', function (): void {
         $demo = Demo::factory()->create();
 
-        (new FollowDemoCreation($demo, 4242))->failed(new RuntimeException('GitHub is down'));
+        (new FollowDemo($demo, 4242))->failed(new RuntimeException('GitHub is down'));
 
         expect($demo->refresh()->failure)->toBe(DemoFailure::Lost);
     });
@@ -328,6 +328,6 @@ describe('access to a demo', function (): void {
         expect($failed->refresh()->status)->toBe(DemoStatus::Creating)
             ->and($failed->failure)->toBeNull()
             ->and($failed->run_id)->toBe(77);
-        Queue::assertPushed(FollowDemoCreation::class, 1);
+        Queue::assertPushed(FollowDemo::class, 1);
     });
 });

@@ -7,7 +7,7 @@ use App\Enums\DemoExtension;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
 use App\Http\Integrations\GitHub\Data\Repository;
-use App\Jobs\FollowDemoCreation;
+use App\Jobs\FollowDemo;
 use App\Models\Demo;
 use App\Support\SuiteCrmPassword;
 use Illuminate\Support\Str;
@@ -54,7 +54,7 @@ final class LaunchDemo
             'launched_at' => now(),
         ]);
 
-        FollowDemoCreation::dispatch($demo, $run->id)->delay(FollowDemoCreation::INTERVAL);
+        FollowDemo::dispatch($demo, $run->id)->delay(FollowDemo::INTERVAL);
 
         return $password;
     }

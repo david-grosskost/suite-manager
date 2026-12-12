@@ -3,16 +3,19 @@
 namespace App\Enums;
 
 /**
- * Why the creation of a demo failed.
+ * Why the creation, or the deletion, of a demo failed.
  */
 enum DemoFailure: string
 {
     /** GitHub did not accept the request: nothing was started. */
     case Launch = 'launch';
 
-    /** The workflow ran and failed, or was cancelled. */
+    /** The creation ran and failed, or was cancelled. */
     case Workflow = 'workflow';
 
-    /** The workflow could not be followed to its end. */
+    /** The creation could not be followed to its end. */
     case Lost = 'lost';
+
+    /** The deletion did not succeed: what is left of the demo is unknown. */
+    case Deletion = 'deletion';
 }

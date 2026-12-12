@@ -37,7 +37,7 @@ use Illuminate\Support\Collection;
  * @property string|null $logo_url
  * @property DemoStatus $status
  * @property DemoFailure|null $failure
- * @property int|null $run_id the GitHub run creating the demo
+ * @property int|null $run_id the GitHub run creating, or deleting, the demo
  * @property string|null $run_url
  * @property array<string, array{status: string, started_at: string|null, completed_at: string|null}>|null $stages by DemoStage value
  * @property Carbon|null $launched_at
@@ -120,11 +120,27 @@ class Demo extends Model
     }
 
     /**
+     * Its name on the platform: demo-atelier-martin.
+     */
+    public function name(): string
+    {
+        return "demo-{$this->slug}";
+    }
+
+    /**
+     * Whether a GitHub run is creating or deleting it.
+     */
+    public function isInProgress(): bool
+    {
+        return in_array($this->status, [DemoStatus::Creating, DemoStatus::Deleting], true);
+    }
+
+    /**
      * Its address, without https://.
      */
     public function host(): string
     {
-        return "demo-{$this->slug}.".config()->string('demos.domain');
+        return "{$this->name()}.".config()->string('demos.domain');
     }
 
     /**
