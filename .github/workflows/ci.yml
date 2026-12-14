@@ -95,3 +95,6 @@ jobs:
 
       - name: Known vulnerabilities of the dependencies (composer and npm audit)
         run: make security@deps
+
+      - name: Production image
+        run: docker build -f .docker/Dockerfile --target production -t suite-manager:production .

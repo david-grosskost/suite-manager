@@ -1,0 +1,25 @@
+# Production overlay: the code and the assets are built into the image, on the
+# server (make app@install, make app@update). The settings of .env go to the
+# containers' environment: make app@start applies a change of .env.
+
+x-laravel-production: &laravel-production
+  image: suite-manager:production
+  build:
+    context: .
+    dockerfile: .docker/Dockerfile
+    target: production
+  env_file: .env
+  volumes:
+    # The clients' logos, downloaded by the workflow that creates a demo.
+    # Published by app, deleted by queue once the demo is gone.
+    - logos:/app/storage/app/public
+
+services:
+  app:
+    <<: *laravel-production
+
+  queue:
+    <<: *laravel-production
+
+volumes:
+  logos:

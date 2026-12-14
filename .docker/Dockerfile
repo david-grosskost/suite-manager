@@ -3,9 +3,10 @@
 # public/ over plain HTTP; Traefik (reverse-proxy project) adds HTTPS in front.
 #
 # Stages:
-#   base  PHP and the extensions Laravel needs
-#   dev   base + Composer and Node.js; the code is bind-mounted (compose.local.yaml)
-# The production stage (code and assets built in) comes with the deployment.
+#   base        PHP and the extensions Laravel needs
+#   dev         base + Composer and Node.js; the code is bind-mounted (compose.local.yaml)
+#   build       dev + the code: production dependencies, assets (Vite)
+#   production  base + the result of build, run without root (compose.production.yaml)
 
 FROM dunglas/frankenphp:1.14-php8.4-trixie AS base
 
@@ -33,3 +34,39 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 # Caches outside the bind-mounted project.
 ENV COMPOSER_HOME=/tmp/composer \
     npm_config_cache=/tmp/npm
+
+FROM dev AS build
+
+# Dependencies first: these layers are kept as long as the lock files do not change.
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader
+
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --no-fund
+
+# What .dockerignore leaves: no .env, no secret, no local file.
+COPY . .
+# node_modules is only needed to build the assets. public/storage serves the
+# logos kept in storage/app/public (storage:link, with a relative path).
+RUN composer dump-autoload --no-dev --optimize \
+  && npm run build \
+  && rm -rf node_modules \
+  && ln -s ../storage/app/public public/storage
+
+FROM base AS production
+
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY .docker/production.ini "$PHP_INI_DIR/conf.d/zz-production.ini"
+COPY .docker/entrypoint.sh /usr/local/bin/entrypoint
+
+COPY --from=build /app /app
+
+# Runs without root. The code stays read-only: Laravel writes only there, and
+# Caddy (and tinker) in /data and /config.
+RUN chmod 755 /usr/local/bin/entrypoint \
+  && chown -R www-data:www-data storage bootstrap/cache /data /config
+USER www-data
+
+ENTRYPOINT ["entrypoint"]
+# The FrankenPHP image's own command, dropped when ENTRYPOINT changes.
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
