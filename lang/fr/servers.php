@@ -49,7 +49,6 @@ return [
     ],
 
     'actions' => [
-        'edit' => 'Modifier',
         'retire' => 'Retirer du service',
         'reactivate' => 'Remettre en service',
     ],

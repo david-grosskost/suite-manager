@@ -15,6 +15,13 @@ return [
 
     'close' => 'Fermer',
 
+    // Buttons of the list rows.
+    'actions' => [
+        'edit' => 'Modifier',
+        'deactivate' => 'Désactiver',
+        'delete' => 'Supprimer',
+    ],
+
     'form' => [
         'cancel' => 'Annuler',
         'confirm' => 'Confirmer',

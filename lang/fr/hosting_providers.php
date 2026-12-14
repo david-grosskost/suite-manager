@@ -34,8 +34,6 @@ return [
     ],
 
     'actions' => [
-        'edit' => 'Modifier',
-        'deactivate' => 'Désactiver',
         'reactivate' => 'Réactiver',
     ],
 

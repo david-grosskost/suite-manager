@@ -7,8 +7,10 @@ import { computed, ref } from 'vue';
 
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
+import EditButton from '@/Components/EditButton.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
+import RemoveButton from '@/Components/RemoveButton.vue';
 import { home } from '@/routes';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import type { HostingProvider } from '@/types/hosting-providers';
@@ -47,10 +49,6 @@ const columns: ColumnOptions[] = [
         render: { display: '#actions' },
     },
 ];
-
-function visit(url: string): void {
-    router.visit(url);
-}
 
 // The page's counts come back with the answer; the rows are asked again.
 function post(url: string): void {
@@ -121,19 +119,13 @@ function confirmDeactivation(): void {
                     >
                         <template #actions="{ rowData }: { rowData: HostingProvider }">
                             <div class="d-inline-flex gap-1">
-                                <IconButton
+                                <EditButton
                                     v-if="rowData.can.update"
-                                    icon="bi-pencil"
-                                    theme="primary"
-                                    :label="trans('hosting_providers.actions.edit')"
                                     :href="hostingProviderRoutes.edit.url(rowData.id)"
-                                    @click="visit(hostingProviderRoutes.edit.url(rowData.id))"
                                 />
-                                <IconButton
+                                <RemoveButton
                                     v-if="rowData.can.deactivate"
-                                    icon="bi-slash-circle"
-                                    theme="danger"
-                                    :label="trans('hosting_providers.actions.deactivate')"
+                                    action="deactivate"
                                     @click="providerToDeactivate = rowData"
                                 />
                                 <IconButton

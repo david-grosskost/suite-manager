@@ -10,6 +10,7 @@ import DataTable from '@/Components/DataTable.vue';
 import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
+import RemoveButton from '@/Components/RemoveButton.vue';
 import { home } from '@/routes';
 import demoRoutes from '@/routes/demos';
 import { type Demo, demoStatusTheme } from '@/types/demos';
@@ -138,11 +139,9 @@ function visit(url: string): void {
                                 :href="demoRoutes.show.url(rowData.id)"
                                 @click="visit(demoRoutes.show.url(rowData.id))"
                             />
-                            <IconButton
+                            <RemoveButton
                                 v-if="rowData.can.delete"
-                                icon="bi-trash"
-                                theme="danger"
-                                :label="trans('demos.delete.action')"
+                                action="delete"
                                 @click="demoToDelete = rowData"
                             />
                         </div>

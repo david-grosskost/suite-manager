@@ -7,8 +7,10 @@ import { computed, ref } from 'vue';
 
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
+import EditButton from '@/Components/EditButton.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
+import RemoveButton from '@/Components/RemoveButton.vue';
 import { home } from '@/routes';
 import serverRoutes from '@/routes/servers';
 import { hostingFlags, type Server } from '@/types/servers';
@@ -55,10 +57,6 @@ const columns: ColumnOptions[] = [
         render: { display: '#actions' },
     },
 ];
-
-function visit(url: string): void {
-    router.visit(url);
-}
 
 // The page's counts come back with the answer; the rows are asked again.
 function post(url: string): void {
@@ -147,18 +145,13 @@ function confirmRetirement(): void {
 
                         <template #actions="{ rowData }: { rowData: Server }">
                             <div class="d-inline-flex gap-1">
-                                <IconButton
+                                <EditButton
                                     v-if="rowData.can.update"
-                                    icon="bi-pencil"
-                                    theme="primary"
-                                    :label="trans('servers.actions.edit')"
                                     :href="serverRoutes.edit.url(rowData.id)"
-                                    @click="visit(serverRoutes.edit.url(rowData.id))"
                                 />
-                                <IconButton
+                                <RemoveButton
                                     v-if="rowData.can.retire"
-                                    icon="bi-archive"
-                                    theme="danger"
+                                    action="deactivate"
                                     :label="trans('servers.actions.retire')"
                                     @click="serverToRetire = rowData"
                                 />

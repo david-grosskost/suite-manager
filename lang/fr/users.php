@@ -58,8 +58,6 @@ return [
     ],
 
     'actions' => [
-        'edit' => 'Modifier',
-        'deactivate' => 'Désactiver',
         'reactivate' => 'Réactiver',
         'resend_invitation' => 'Renvoyer l’invitation',
     ],
