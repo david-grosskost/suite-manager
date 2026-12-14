@@ -67,6 +67,7 @@ final class DemoController extends Controller
 
         return Inertia::render('Demos/Create', [
             'domain' => config()->string('demos.domain'),
+            'acceptsLogo' => config()->boolean('demos.logos'),
             'servers' => Server::query()
                 ->where('hosts_demos', true)
                 ->whereNull('retired_at')

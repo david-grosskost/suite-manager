@@ -3,7 +3,6 @@
 use App\Enums\DemoExtension;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
-use App\Http\Integrations\GitHub\Requests\CreateFile;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListRunJobs;
@@ -14,6 +13,7 @@ use App\Models\User;
 use Illuminate\Http\Testing\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
@@ -22,7 +22,6 @@ beforeEach(function (): void {
     Queue::fake();
     config([
         'services.github.token' => 'main-token',
-        'services.github.assets_token' => 'assets-token',
         'services.github.owner' => 'example',
         'demos.domain' => 'example.com',
     ]);
@@ -41,7 +40,6 @@ function fakeGitHub(array $responses = []): MockClient
 {
     return MockClient::global([
         DispatchWorkflow::class => MockResponse::make(['workflow_run_id' => 77, 'html_url' => 'https://github.com/example/suitecrm-core/actions/runs/77']),
-        CreateFile::class => MockResponse::make(['content' => ['download_url' => 'https://raw.githubusercontent.com/example/suite-manager-assets/main/logos/a.png?token=temporary']], 201),
         ...$responses,
     ]);
 }
@@ -145,7 +143,6 @@ describe('creation', function (): void {
 
         $this->get(route('demos.show', $demo))->assertInertia(fn (Assert $page) => $page->missingFlash('prospect_password'));
 
-        $gitHub->assertNotSent(CreateFile::class);
         $gitHub->assertSent(function (DispatchWorkflow $request) use ($password): bool {
             $inputs = $request->body()->all()['inputs'];
 
@@ -167,31 +164,35 @@ describe('creation', function (): void {
         Queue::assertPushed(FollowDemo::class, fn (FollowDemo $job): bool => $job->runId === 77);
     });
 
-    it('publishes the logo with its own token, without naming the client', function (): void {
+    it('serves the logo to the workflow, without naming the client', function (): void {
+        Storage::fake('public');
         $gitHub = fakeGitHub();
 
         $this->actingAs($this->creator)
             ->post(route('demos.store'), demoForm(['logo' => pngFile('atelier-martin.png')]))
             ->assertSessionHasNoErrors();
 
-        // The temporary token of the address is dropped.
-        expect(Demo::query()->sole()->logo_url)->toBe('https://raw.githubusercontent.com/example/suite-manager-assets/main/logos/a.png');
+        $url = (string) Demo::query()->sole()->logo_url;
+        expect($url)->toMatch('#/storage/logos/[0-9a-f-]{36}\.png$#');
+        Storage::disk('public')->assertExists('logos/'.basename($url));
+        $gitHub->assertSent(fn (DispatchWorkflow $request): bool => $request->body()->all()['inputs']['logo_url'] === $url);
+    });
 
-        $gitHub->assertSent(function ($request, $response): bool {
-            if (! $request instanceof CreateFile) {
-                return false;
-            }
+    it('refuses a logo where GitHub cannot download it', function (): void {
+        config(['demos.logos' => false]);
+        $gitHub = fakeGitHub();
 
-            $pending = $response->getPendingRequest();
+        $this->actingAs($this->creator)->get(route('demos.create'))
+            ->assertInertia(fn (Assert $page) => $page->where('acceptsLogo', false));
+        $this->post(route('demos.store'), demoForm(['logo' => pngFile('logo.png')]))->assertSessionHasErrors('logo');
 
-            return $pending->headers()->get('Authorization') === 'Bearer assets-token'
-                && preg_match('#/repos/example/suite-manager-assets/contents/logos/[0-9a-f-]{36}\.png$#', $pending->getUrl()) === 1
-                && $request->body()->get('message') === 'Add a logo';
-        });
+        expect(Demo::query()->count())->toBe(0);
+        $gitHub->assertNothingSent();
     });
 
     it('records nothing when the logo cannot be published', function (): void {
-        $gitHub = fakeGitHub([CreateFile::class => MockResponse::make(['message' => 'Not Found'], 404)]);
+        $gitHub = fakeGitHub();
+        Storage::shouldReceive('disk->putFileAs')->andReturnFalse();
 
         $this->actingAs($this->creator)
             ->post(route('demos.store'), demoForm(['logo' => pngFile('logo.png')]))

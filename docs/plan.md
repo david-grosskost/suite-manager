@@ -18,13 +18,12 @@ les serveurs. Il tourne donc entièrement sur le PC de développement, avec le j
 dans le `.env` local, et pilote les vraies démos. Le déploiement sur le VPS ne vient
 qu'à la fin (étape 8), quand d'autres personnes doivent s'en servir.
 
-Deux conséquences, valables aussi en prod :
+Deux conséquences :
 
-- **Le logo** : GitHub ne peut pas le télécharger depuis le PC. Le suite-manager le dépose
-  dans un dépôt GitHub (API « contents », ex. un dépôt `suite-manager-assets` ou une
-  branche dédiée) et passe au workflow son adresse `raw.githubusercontent.com`. Ne pas
-  passer par une image publiée dans un commentaire GitHub : elle est ré-encodée en JPEG
-  et refusée par SuiteCRM.
+- **Le logo** : le workflow le télécharge depuis le suite-manager, à une adresse publique au
+  nom aléatoire. GitHub ne peut pas joindre le PC : le logo ne s'ajoute donc qu'en prod
+  (décidé le 14 décembre 2026, à la place d'un dépôt `suite-manager-assets`). Il est effacé
+  avec la démo.
 - **Vérifier un serveur** : par un petit workflow GitHub (connexion SSH avec la clé de
   déploiement), pas depuis le suite-manager, qui n'a pas les clés.
 

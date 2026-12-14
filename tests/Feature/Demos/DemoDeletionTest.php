@@ -9,6 +9,7 @@ use App\Jobs\FollowDemo;
 use App\Models\Demo;
 use App\Models\User;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
@@ -103,13 +104,16 @@ it('is open to the people who see every demo', function (): void {
 });
 
 it('forgets the demo once it is deleted, so that its name is free again', function (): void {
-    $this->demo->update(['status' => DemoStatus::Deleting]);
+    Storage::fake('public')->put('logos/a.png', 'logo');
+    $this->demo->update(['status' => DemoStatus::Deleting, 'logo_url' => 'https://example.com/storage/logos/a.png']);
 
     followDeletion($this->demo, 'in_progress', null)->assertReleased(FollowDemo::INTERVAL);
     expect(Demo::query()->count())->toBe(1);
+    Storage::disk('public')->assertExists('logos/a.png');
 
     followDeletion($this->demo, 'completed', 'success')->assertNotReleased();
     expect(Demo::query()->count())->toBe(0);
+    Storage::disk('public')->assertMissing('logos/a.png');
 });
 
 it('keeps a demo whose deletion failed, to be deleted again but not created again', function (): void {

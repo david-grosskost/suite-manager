@@ -37,7 +37,7 @@ final class StoreDemoRequest extends FormRequest
     {
         return [
             'client_name' => ['bail', 'required', 'string', 'max:100', $this->clientNameRule()],
-            'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,gif', 'max:2048'],
+            'logo' => config()->boolean('demos.logos') ? ['nullable', 'file', 'mimes:png,jpg,jpeg,gif', 'max:2048'] : ['prohibited'],
             'prospect_first_name' => ['required', 'string', 'max:60', 'not_regex:/[=[:cntrl:]]/'],
             // Two letters or digits at least: the login is made from it.
             'prospect_last_name' => ['bail', 'required', 'string', 'max:60', 'not_regex:/[=[:cntrl:]]/', 'regex:/[\p{L}\p{N}]{2}/u'],

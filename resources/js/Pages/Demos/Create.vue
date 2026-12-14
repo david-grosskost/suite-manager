@@ -13,6 +13,7 @@ import type { DemoExtensionOption, DemoFormFields, DemoServerOption } from '@/ty
 
 const props = defineProps<{
     domain: string;
+    acceptsLogo: boolean;
     servers: DemoServerOption[];
     extensions: DemoExtensionOption[];
 }>();
@@ -198,6 +199,7 @@ function submit(): void {
                         </fieldset>
 
                         <LogoField
+                            v-if="acceptsLogo"
                             id="logo"
                             v-model="form.logo"
                             class="mb-3"
@@ -205,6 +207,12 @@ function submit(): void {
                             :help="trans('demos.create.logo_help')"
                             :error="form.errors.logo"
                         />
+                        <div v-else class="mb-3">
+                            <div class="form-label">{{ trans('demos.fields.logo') }}</div>
+                            <p class="form-text mt-0 mb-0">
+                                {{ trans('demos.create.logo_local') }}
+                            </p>
+                        </div>
 
                         <LteInputSwitch
                             id="demo_data"
