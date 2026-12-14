@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { LteModal } from '@adminlte/vue';
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
@@ -59,14 +59,6 @@ function post(url: string): void {
 
 // Deactivation is confirmed in a modal first.
 const providerToDeactivate = ref<HostingProvider | null>(null);
-const confirmOpen = computed({
-    get: () => providerToDeactivate.value !== null,
-    set: (open: boolean) => {
-        if (!open) {
-            providerToDeactivate.value = null;
-        }
-    },
-});
 
 function confirmDeactivation(): void {
     if (providerToDeactivate.value) {
@@ -158,27 +150,14 @@ function confirmDeactivation(): void {
             </div>
         </PageContent>
 
-        <LteModal
-            v-model="confirmOpen"
-            :title="trans('hosting_providers.actions.deactivate')"
-            theme="danger"
-            centered
-        >
-            <p class="mb-0">
-                {{
-                    trans('hosting_providers.actions.confirm_deactivate', {
-                        name: providerToDeactivate?.name ?? '',
-                    })
-                }}
-            </p>
-            <template #footer="{ close }">
-                <button type="button" class="btn btn-outline-secondary" @click="close">
-                    {{ trans('hosting_providers.actions.cancel') }}
-                </button>
-                <button type="button" class="btn btn-danger" @click="confirmDeactivation">
-                    {{ trans('hosting_providers.actions.deactivate') }}
-                </button>
-            </template>
-        </LteModal>
+        <ConfirmModal
+            :open="providerToDeactivate !== null"
+            :title="
+                trans('hosting_providers.confirm.title', { name: providerToDeactivate?.name ?? '' })
+            "
+            :text="trans('hosting_providers.confirm.text')"
+            @close="providerToDeactivate = null"
+            @confirm="confirmDeactivation"
+        />
     </div>
 </template>

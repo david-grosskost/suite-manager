@@ -52,8 +52,11 @@ return [
         'edit' => 'Modifier',
         'retire' => 'Retirer du service',
         'reactivate' => 'Remettre en service',
-        'cancel' => 'Annuler',
-        'confirm_retire' => ':name ne sera plus proposé nulle part. Ce qui tourne dessus n’est pas touché, et vous pourrez le remettre en service. Retirer ce serveur ?',
+    ],
+
+    'confirm' => [
+        'title' => 'Retirer :name du service ?',
+        'text' => 'Il ne sera plus proposé. Ce qui tourne dessus n’est pas touché.',
     ],
 
     'flash' => [

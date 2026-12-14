@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { LteModal } from '@adminlte/vue';
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
@@ -67,14 +67,6 @@ function post(url: string): void {
 
 // Retiring is confirmed in a modal first.
 const serverToRetire = ref<Server | null>(null);
-const confirmOpen = computed({
-    get: () => serverToRetire.value !== null,
-    set: (open: boolean) => {
-        if (!open) {
-            serverToRetire.value = null;
-        }
-    },
-});
 
 function confirmRetirement(): void {
     if (serverToRetire.value) {
@@ -184,23 +176,12 @@ function confirmRetirement(): void {
             </div>
         </PageContent>
 
-        <LteModal
-            v-model="confirmOpen"
-            :title="trans('servers.actions.retire')"
-            theme="danger"
-            centered
-        >
-            <p class="mb-0">
-                {{ trans('servers.actions.confirm_retire', { name: serverToRetire?.name ?? '' }) }}
-            </p>
-            <template #footer="{ close }">
-                <button type="button" class="btn btn-outline-secondary" @click="close">
-                    {{ trans('servers.actions.cancel') }}
-                </button>
-                <button type="button" class="btn btn-danger" @click="confirmRetirement">
-                    {{ trans('servers.actions.retire') }}
-                </button>
-            </template>
-        </LteModal>
+        <ConfirmModal
+            :open="serverToRetire !== null"
+            :title="trans('servers.confirm.title', { name: serverToRetire?.name ?? '' })"
+            :text="trans('servers.confirm.text')"
+            @close="serverToRetire = null"
+            @confirm="confirmRetirement"
+        />
     </div>
 </template>

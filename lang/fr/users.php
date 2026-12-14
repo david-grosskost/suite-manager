@@ -62,8 +62,11 @@ return [
         'deactivate' => 'Désactiver',
         'reactivate' => 'Réactiver',
         'resend_invitation' => 'Renvoyer l’invitation',
-        'cancel' => 'Annuler',
-        'confirm_deactivate' => ':name ne pourra plus se connecter. Ses démos et son historique sont conservés. Désactiver ce compte ?',
+    ],
+
+    'confirm' => [
+        'title' => 'Désactiver :name ?',
+        'text' => 'Ce compte ne pourra plus se connecter. Ses démos et son historique sont conservés.',
     ],
 
     'flash' => [

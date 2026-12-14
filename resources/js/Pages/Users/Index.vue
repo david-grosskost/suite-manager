@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { LteModal } from '@adminlte/vue';
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
@@ -94,14 +94,6 @@ function post(url: string): void {
 
 // Deactivation is confirmed in a modal first.
 const userToDeactivate = ref<User | null>(null);
-const confirmOpen = computed({
-    get: () => userToDeactivate.value !== null,
-    set: (open: boolean) => {
-        if (!open) {
-            userToDeactivate.value = null;
-        }
-    },
-});
 
 function confirmDeactivation(): void {
     if (userToDeactivate.value) {
@@ -217,27 +209,12 @@ function confirmDeactivation(): void {
             </div>
         </PageContent>
 
-        <LteModal
-            v-model="confirmOpen"
-            :title="trans('users.actions.deactivate')"
-            theme="danger"
-            centered
-        >
-            <p class="mb-0">
-                {{
-                    trans('users.actions.confirm_deactivate', {
-                        name: userToDeactivate?.name ?? '',
-                    })
-                }}
-            </p>
-            <template #footer="{ close }">
-                <button type="button" class="btn btn-outline-secondary" @click="close">
-                    {{ trans('users.actions.cancel') }}
-                </button>
-                <button type="button" class="btn btn-danger" @click="confirmDeactivation">
-                    {{ trans('users.actions.deactivate') }}
-                </button>
-            </template>
-        </LteModal>
+        <ConfirmModal
+            :open="userToDeactivate !== null"
+            :title="trans('users.confirm.title', { name: userToDeactivate?.name ?? '' })"
+            :text="trans('users.confirm.text')"
+            @close="userToDeactivate = null"
+            @confirm="confirmDeactivation"
+        />
     </div>
 </template>

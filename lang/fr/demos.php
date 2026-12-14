@@ -82,10 +82,8 @@ return [
 
     'delete' => [
         'action' => 'Supprimer',
-        'title' => 'Supprimer la démo',
         'question' => 'Supprimer la démo de :name ?',
-        'consequence' => 'C’est définitif : :host et toutes ses données disparaissent, et le prospect ne peut plus s’y connecter.',
-        'submit' => 'Supprimer la démo',
+        'consequence' => 'C’est définitif : :host et toutes ses données disparaîtront.',
         'in_progress' => 'Cette démo est en cours de suppression. Elle disparaîtra de la liste dès que ce sera terminé.',
     ],
 

@@ -17,6 +17,7 @@ return [
 
     'form' => [
         'cancel' => 'Annuler',
+        'confirm' => 'Confirmer',
         'general_tab' => 'Informations générales',
     ],
 
