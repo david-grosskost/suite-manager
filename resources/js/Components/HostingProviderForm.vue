@@ -23,13 +23,9 @@ const name = defineModel<string>('name', { required: true });
                     :label="trans('hosting_providers.fields.name')"
                     :error="errors.name"
                     autocomplete="off"
-                    aria-describedby="name-help"
-                    fgroup-class="mb-1"
+                    fgroup-class="mb-0"
                     required
                 />
-                <p id="name-help" class="form-text mb-0">
-                    {{ trans('hosting_providers.form.name_help') }}
-                </p>
             </LteCard>
         </div>
     </FormTab>

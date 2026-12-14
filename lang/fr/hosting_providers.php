@@ -21,7 +21,6 @@ return [
 
     'form' => [
         'identity' => 'Identification',
-        'name_help' => 'Le nom proposé dans le formulaire des serveurs.',
     ],
 
     'create' => [
