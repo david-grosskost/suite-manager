@@ -11,9 +11,10 @@ import EditButton from '@/Components/EditButton.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
 import RemoveButton from '@/Components/RemoveButton.vue';
+import ServerUsages from '@/Components/ServerUsages.vue';
 import { home } from '@/routes';
 import serverRoutes from '@/routes/servers';
-import { hostingFlags, type Server } from '@/types/servers';
+import type { Server } from '@/types/servers';
 
 defineProps<{
     counts: Record<StatusFilter, number>;
@@ -127,20 +128,7 @@ function confirmRetirement(): void {
                         </template>
 
                         <template #hosts="{ rowData }: { rowData: Server }">
-                            <template v-for="flag in hostingFlags" :key="flag">
-                                <span
-                                    v-if="rowData[flag]"
-                                    class="badge rounded-pill text-bg-light border me-1"
-                                >
-                                    {{ trans(`servers.fields.${flag}`) }}
-                                </span>
-                            </template>
-                            <span
-                                v-if="!hostingFlags.some((flag) => rowData[flag])"
-                                class="text-body-secondary"
-                            >
-                                {{ trans('servers.index.hosts_nothing') }}
-                            </span>
+                            <ServerUsages :server="rowData" />
                         </template>
 
                         <template #actions="{ rowData }: { rowData: Server }">

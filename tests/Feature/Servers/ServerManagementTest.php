@@ -111,6 +111,28 @@ describe('list', function (): void {
         $search('ovh')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'vps-ovh');
     });
 
+    it('sends the servers of one provider, in service and retired', function (): void {
+        Server::factory()->for($this->ovh)->create(['name' => 'vps-a']);
+        Server::factory()->for($this->ovh)->retired()->create(['name' => 'vps-b']);
+        Server::factory()->for(HostingProvider::factory())->create(['name' => 'vps-c']);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 25, 'hosting_provider_id' => $this->ovh->id]))
+            ->assertOk()
+            ->assertJsonPath('recordsTotal', 2)
+            ->assertJsonPath('data.0.name', 'vps-a')
+            ->assertJsonPath('data.0.is_active', true)
+            ->assertJsonPath('data.1.name', 'vps-b')
+            ->assertJsonPath('data.1.is_active', false);
+    });
+
+    it('refuses a list without a tab or a provider, or with an unknown provider', function (): void {
+        $this->actingAs($this->admin)->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 25]))
+            ->assertJsonValidationErrors('status');
+        $this->actingAs($this->admin)->getJson(route('servers.data', serversPage(['hosting_provider_id' => 999])))
+            ->assertJsonValidationErrors('hosting_provider_id');
+    });
+
     it('sorts on the provider name', function (): void {
         Server::factory()->for(HostingProvider::factory()->state(['name' => 'Zeta']))->create(['name' => 'vps-a']);
         Server::factory()->for(HostingProvider::factory()->state(['name' => 'Alpha']))->create(['name' => 'vps-b']);

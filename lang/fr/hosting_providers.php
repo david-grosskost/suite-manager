@@ -31,6 +31,7 @@ return [
     'edit' => [
         'title' => 'Modifier :name',
         'submit' => 'Enregistrer',
+        'servers_tab' => 'Serveurs (:count)',
     ],
 
     'actions' => [

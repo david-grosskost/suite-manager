@@ -85,7 +85,7 @@ final class HostingProviderController extends Controller
         Gate::authorize('update', $hostingProvider);
 
         return Inertia::render('HostingProviders/Edit', [
-            'provider' => new HostingProviderResource($hostingProvider),
+            'provider' => new HostingProviderResource($hostingProvider->loadCount('servers')),
         ]);
     }
 

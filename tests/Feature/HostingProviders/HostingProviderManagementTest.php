@@ -87,6 +87,15 @@ describe('create and edit', function (): void {
             ->assertSessionHasErrors('name');
     });
 
+    it('gives the edit form the number of servers of the provider', function (): void {
+        $provider = HostingProvider::factory()->create();
+        Server::factory()->for($provider)->create();
+        Server::factory()->for($provider)->retired()->create();
+
+        $this->actingAs($this->admin)->get(route('hosting-providers.edit', $provider))
+            ->assertInertia(fn (Assert $page) => $page->where('provider.servers_count', 2));
+    });
+
     it('renames a provider, keeping its own name allowed', function (): void {
         $provider = HostingProvider::factory()->create(['name' => 'Ovh']);
 

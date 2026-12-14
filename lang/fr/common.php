@@ -24,6 +24,7 @@ return [
 
     'form' => [
         'cancel' => 'Annuler',
+        'back' => 'Retour',
         'confirm' => 'Confirmer',
         'general_tab' => 'Informations générales',
     ],

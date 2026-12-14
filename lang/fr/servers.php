@@ -12,6 +12,7 @@ return [
         'hosts_demos' => 'Démos',
         'hosts_staging' => 'Préproduction',
         'hosts_production' => 'Production',
+        'status' => 'État',
     ],
 
     'index' => [
@@ -25,6 +26,11 @@ return [
         'label' => 'Afficher les serveurs',
         'active' => 'En service',
         'retired' => 'Retirés',
+    ],
+
+    'status' => [
+        'active' => 'En service',
+        'retired' => 'Retiré',
     ],
 
     'form' => [

@@ -50,6 +50,7 @@ final class ServerController extends Controller
             $request->orderings(),
             $request->offset(),
             $request->limit(),
+            $request->hostingProviderId(),
         );
 
         return $request->respond($list['total'], $list['filtered'], ServerResource::collection($list['servers']));

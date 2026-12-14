@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property Carbon|null $deactivated_at
- * @property-read int|null $servers_count only when loaded with withCount('servers')
+ * @property-read int|null $servers_count only when loaded with withCount or loadCount
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
