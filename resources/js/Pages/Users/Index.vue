@@ -42,20 +42,16 @@ function statusOf(user: User): { label: string; theme: string } {
     return { label: trans('users.status.active'), theme: 'success' };
 }
 
-function fullName(user: User): string {
-    return `${user.last_name} ${user.first_name}`;
-}
-
 // `name`: the column's name for sorting on the server (UserListRequest). The
 // search runs on the server too, over names, e-mail address and role.
 // Badges and buttons come from the slots of the same name (rendered by Vue,
 // so escaped); typed-in text goes through DataTablesCore.render.text().
 const columns: ColumnOptions[] = [
     {
-        // Last name then first name, sorted that way, with the role badge.
+        // First name then last name, sorted that way, with the role badge.
         title: trans('users.fields.name'),
         name: 'name',
-        data: 'last_name',
+        data: 'name',
         render: { display: '#name' },
     },
     {
@@ -149,7 +145,7 @@ function confirmDeactivation(): void {
                         :options="{ order: [[0, 'asc']] }"
                     >
                         <template #name="{ rowData }: { rowData: User }">
-                            {{ fullName(rowData) }}
+                            {{ rowData.name }}
                             <span
                                 v-if="rowData.email === currentEmail"
                                 class="text-body-secondary small"

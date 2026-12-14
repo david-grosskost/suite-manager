@@ -12,14 +12,14 @@ use Illuminate\Validation\Rule;
 final class UserListRequest extends DataTableRequest
 {
     /**
-     * Name (last name then first name), e-mail address and last sign-in.
+     * Name (first name then last name), e-mail address and last sign-in.
      *
      * @return array<string, list<string>>
      */
     protected function sortableColumns(): array
     {
         return [
-            'name' => ['last_name', 'first_name'],
+            'name' => ['first_name', 'last_name'],
             'email' => ['email'],
             'last_login_at' => ['last_login_at'],
         ];

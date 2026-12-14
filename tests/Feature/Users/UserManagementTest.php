@@ -111,6 +111,16 @@ describe('list', function (): void {
         $search('100%')->assertJsonPath('recordsFiltered', 0);
     });
 
+    it('sorts the names as they are shown: first name, then last name', function (): void {
+        User::factory()->create(['first_name' => 'Zoé', 'last_name' => 'Aubert']);
+        User::factory()->create(['first_name' => 'Bruno', 'last_name' => 'Zola']);
+        User::factory()->create(['first_name' => 'Bruno', 'last_name' => 'Martin']);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('users.data', usersPage(['order' => [['column' => 'name', 'dir' => 'asc']]])))
+            ->assertJsonPath('data.*.name', ['Alice Admin', 'Bruno Martin', 'Bruno Zola', 'Zoé Aubert']);
+    });
+
     it('sorts by the column asked, never by one it does not know', function (): void {
         User::factory()->create(['first_name' => 'Zoé', 'last_name' => 'Zola', 'email' => 'a@example.com']);
 
