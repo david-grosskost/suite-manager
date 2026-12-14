@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\RoleName;
 use App\Models\HostingProvider;
 use App\Models\Server;
 use App\Models\User;
@@ -43,8 +42,8 @@ function serversPage(array $parameters = []): array
 }
 
 describe('access', function (): void {
-    it('is refused to people without the servers.manage permission', function (RoleName $role): void {
-        $user = User::factory()->withRole($role)->create();
+    it('is refused to people without the servers.manage permission', function (): void {
+        $user = User::factory()->limitedToOwnDemos()->create();
         $server = Server::factory()->create();
 
         $this->actingAs($user)->get(route('servers.index'))->assertForbidden();
@@ -54,17 +53,17 @@ describe('access', function (): void {
         $this->actingAs($user)->post(route('servers.retire', $server))->assertForbidden();
 
         expect(Server::query()->count())->toBe(1);
-    })->with([RoleName::Developer, RoleName::Consultant, RoleName::Salesperson]);
+    });
 
     it('sends guests to the sign-in page', function (): void {
         $this->get(route('servers.index'))->assertRedirect(route('login'));
     });
 
-    it('shows the Serveurs menu item to administrators only', function (): void {
+    it('shows the Serveurs menu item only to the people who may use it', function (): void {
         $this->actingAs($this->admin)->get('/')
             ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_servers', true));
 
-        $this->actingAs(User::factory()->salesperson()->create())->get('/')
+        $this->actingAs(User::factory()->limitedToOwnDemos()->create())->get('/')
             ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_servers', false));
     });
 });
@@ -109,6 +108,28 @@ describe('list', function (): void {
         $search('hostinger')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'vps-two');
         $search('example.org')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'vps-two');
         $search('ovh')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'vps-ovh');
+    });
+
+    it('sends the servers of one provider, in service and retired', function (): void {
+        Server::factory()->for($this->ovh)->create(['name' => 'vps-a']);
+        Server::factory()->for($this->ovh)->retired()->create(['name' => 'vps-b']);
+        Server::factory()->for(HostingProvider::factory())->create(['name' => 'vps-c']);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 25, 'hosting_provider_id' => $this->ovh->id]))
+            ->assertOk()
+            ->assertJsonPath('recordsTotal', 2)
+            ->assertJsonPath('data.0.name', 'vps-a')
+            ->assertJsonPath('data.0.is_active', true)
+            ->assertJsonPath('data.1.name', 'vps-b')
+            ->assertJsonPath('data.1.is_active', false);
+    });
+
+    it('refuses a list without a tab or a provider, or with an unknown provider', function (): void {
+        $this->actingAs($this->admin)->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 25]))
+            ->assertJsonValidationErrors('status');
+        $this->actingAs($this->admin)->getJson(route('servers.data', serversPage(['hosting_provider_id' => 999])))
+            ->assertJsonValidationErrors('hosting_provider_id');
     });
 
     it('sorts on the provider name', function (): void {
@@ -183,14 +204,19 @@ describe('create', function (): void {
     it('keeps only the type and the key from a line of ssh-keyscan', function (): void {
         $this->actingAs($this->admin)->post(route('servers.store'), serverForm([
             'ssh_host_key' => "vps-ovh.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKey+/= root@vps\n",
-            'name' => ' VPS-OVH ',
             'host' => 'VPS-OVH.Example.com',
         ]))->assertSessionHasNoErrors();
 
         expect(Server::query()->sole())
             ->ssh_host_key->toBe('ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKey+/=')
-            ->name->toBe('vps-ovh')
             ->host->toBe('vps-ovh.example.com');
+    });
+
+    it('keeps the name as typed, without surrounding spaces', function (): void {
+        $this->actingAs($this->admin)->post(route('servers.store'), serverForm(['name' => ' VPS OVH n°1 (démos) ']))
+            ->assertSessionHasNoErrors();
+
+        expect(Server::query()->sole()->name)->toBe('VPS OVH n°1 (démos)');
     });
 
     it('refuses an invalid form', function (array $fields, string $field): void {
@@ -200,8 +226,7 @@ describe('create', function (): void {
         expect(Server::query()->count())->toBe(0);
     })->with([
         'no name' => [['name' => ''], 'name'],
-        'name with spaces' => [['name' => 'vps ovh'], 'name'],
-        'name starting with a dash' => [['name' => '-vps'], 'name'],
+        'name too long' => [['name' => str_repeat('a', 64)], 'name'],
         'address with a path' => [['host' => 'https://vps.example.com/'], 'host'],
         'address without a domain' => [['host' => 'localhost'], 'host'],
         'unknown provider' => [['hosting_provider_id' => 999], 'hosting_provider_id'],

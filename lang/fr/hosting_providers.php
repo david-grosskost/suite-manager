@@ -21,7 +21,6 @@ return [
 
     'form' => [
         'identity' => 'Identification',
-        'name_help' => 'Le nom proposé dans le formulaire des serveurs.',
     ],
 
     'create' => [
@@ -32,14 +31,16 @@ return [
     'edit' => [
         'title' => 'Modifier :name',
         'submit' => 'Enregistrer',
+        'servers_tab' => 'Serveurs (:count)',
     ],
 
     'actions' => [
-        'edit' => 'Modifier',
-        'deactivate' => 'Désactiver',
         'reactivate' => 'Réactiver',
-        'cancel' => 'Annuler',
-        'confirm_deactivate' => ':name ne sera plus proposé pour un nouveau serveur. Les serveurs qui l’ont déjà le gardent. Désactiver cet hébergeur ?',
+    ],
+
+    'confirm' => [
+        'title' => 'Désactiver :name ?',
+        'text' => 'Il ne sera plus proposé pour un nouveau serveur.',
     ],
 
     'flash' => [

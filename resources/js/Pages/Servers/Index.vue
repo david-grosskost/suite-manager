@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { LteModal } from '@adminlte/vue';
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
+import EditButton from '@/Components/EditButton.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
+import RemoveButton from '@/Components/RemoveButton.vue';
+import ServerUsages from '@/Components/ServerUsages.vue';
 import { home } from '@/routes';
 import serverRoutes from '@/routes/servers';
-import { hostingFlags, type Server } from '@/types/servers';
+import type { Server } from '@/types/servers';
 
 defineProps<{
     counts: Record<StatusFilter, number>;
@@ -56,10 +59,6 @@ const columns: ColumnOptions[] = [
     },
 ];
 
-function visit(url: string): void {
-    router.visit(url);
-}
-
 // The page's counts come back with the answer; the rows are asked again.
 function post(url: string): void {
     router.post(url, {}, { preserveScroll: true, onSuccess: () => table.value?.reload() });
@@ -67,14 +66,6 @@ function post(url: string): void {
 
 // Retiring is confirmed in a modal first.
 const serverToRetire = ref<Server | null>(null);
-const confirmOpen = computed({
-    get: () => serverToRetire.value !== null,
-    set: (open: boolean) => {
-        if (!open) {
-            serverToRetire.value = null;
-        }
-    },
-});
 
 function confirmRetirement(): void {
     if (serverToRetire.value) {
@@ -137,36 +128,18 @@ function confirmRetirement(): void {
                         </template>
 
                         <template #hosts="{ rowData }: { rowData: Server }">
-                            <template v-for="flag in hostingFlags" :key="flag">
-                                <span
-                                    v-if="rowData[flag]"
-                                    class="badge rounded-pill text-bg-light border me-1"
-                                >
-                                    {{ trans(`servers.fields.${flag}`) }}
-                                </span>
-                            </template>
-                            <span
-                                v-if="!hostingFlags.some((flag) => rowData[flag])"
-                                class="text-body-secondary"
-                            >
-                                {{ trans('servers.index.hosts_nothing') }}
-                            </span>
+                            <ServerUsages :server="rowData" />
                         </template>
 
                         <template #actions="{ rowData }: { rowData: Server }">
                             <div class="d-inline-flex gap-1">
-                                <IconButton
+                                <EditButton
                                     v-if="rowData.can.update"
-                                    icon="bi-pencil"
-                                    theme="primary"
-                                    :label="trans('servers.actions.edit')"
                                     :href="serverRoutes.edit.url(rowData.id)"
-                                    @click="visit(serverRoutes.edit.url(rowData.id))"
                                 />
-                                <IconButton
+                                <RemoveButton
                                     v-if="rowData.can.retire"
-                                    icon="bi-archive"
-                                    theme="danger"
+                                    action="deactivate"
                                     :label="trans('servers.actions.retire')"
                                     @click="serverToRetire = rowData"
                                 />
@@ -184,23 +157,12 @@ function confirmRetirement(): void {
             </div>
         </PageContent>
 
-        <LteModal
-            v-model="confirmOpen"
-            :title="trans('servers.actions.retire')"
-            theme="danger"
-            centered
-        >
-            <p class="mb-0">
-                {{ trans('servers.actions.confirm_retire', { name: serverToRetire?.name ?? '' }) }}
-            </p>
-            <template #footer="{ close }">
-                <button type="button" class="btn btn-outline-secondary" @click="close">
-                    {{ trans('servers.actions.cancel') }}
-                </button>
-                <button type="button" class="btn btn-danger" @click="confirmRetirement">
-                    {{ trans('servers.actions.retire') }}
-                </button>
-            </template>
-        </LteModal>
+        <ConfirmModal
+            :open="serverToRetire !== null"
+            :title="trans('servers.confirm.title', { name: serverToRetire?.name ?? '' })"
+            :text="trans('servers.confirm.text')"
+            @close="serverToRetire = null"
+            @confirm="confirmRetirement"
+        />
     </div>
 </template>

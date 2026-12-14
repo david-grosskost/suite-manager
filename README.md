@@ -46,9 +46,14 @@ Pas d'inscription : un administrateur invite chaque personne depuis **Administra
 Utilisateurs**. La personne reçoit un e-mail et choisit son mot de passe (lien valable
 7 jours, qu'on peut renvoyer). Un compte se désactive, il ne se supprime pas.
 
-En local, `make db@seed` crée un compte par rôle : `administrator@example.com`,
-`developer@example.com`, `consultant@example.com` et `salesperson@example.com`, avec le
-mot de passe `password`.
+Quatre rôles : Administrateur, Commercial, Consultant et Support. Pour le moment, chacun donne accès à
+tout ; les droits seront affinés plus tard.
+
+En local, `make db@seed` crée les comptes de l'équipe (`database/seeders/UserSeeder.php`),
+avec le mot de passe `password` : `david.grosskost@example.com`,
+`raul.bethencourt@example.com` et `simon.ait-sadi@example.com` (administrateurs),
+`ludovic.godbillot@example.com` (commercial), `olivier.poirson@example.com` et
+`lyubka.kapias@example.com` (consultants), `samira.kasem@example.com` (support).
 
 Sur une nouvelle installation, le premier administrateur s'invite en ligne de commande.
 Le lien d'invitation s'affiche aussi, au cas où les e-mails ne partent pas encore :

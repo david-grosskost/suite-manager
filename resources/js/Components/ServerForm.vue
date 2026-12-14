@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { LteCard, LteInput, LteInputSwitch, LteSelect, LteTextarea } from '@adminlte/vue';
-import { Link } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
 import FormTab from '@/Components/FormTab.vue';
-import hostingProviderRoutes from '@/routes/hosting-providers';
 import { hostingFlags, type ProviderOption, type ServerFormFields } from '@/types/servers';
 
 // "Informations générales" tab shared by the creation and edit forms of a
@@ -28,15 +26,9 @@ const fields = defineModel<ServerFormFields>({ required: true });
                             v-model="fields.name"
                             :label="trans('servers.fields.name')"
                             :error="errors.name"
-                            placeholder="vps-…"
                             autocomplete="off"
-                            aria-describedby="name-help"
-                            fgroup-class="mb-1"
                             required
                         />
-                        <p id="name-help" class="form-text mt-0">
-                            {{ trans('servers.form.name_help') }}
-                        </p>
                     </div>
                     <div class="col-md-6">
                         <LteSelect
@@ -45,15 +37,7 @@ const fields = defineModel<ServerFormFields>({ required: true });
                             :label="trans('servers.fields.provider')"
                             :options="providers"
                             :error="errors.hosting_provider_id"
-                            aria-describedby="provider-help"
-                            fgroup-class="mb-1"
                         />
-                        <p id="provider-help" class="form-text mt-0">
-                            {{ trans('servers.form.provider_help') }}
-                            <Link :href="hostingProviderRoutes.index.url()">
-                                {{ trans('common.menu.hosting_providers') }}
-                            </Link>
-                        </p>
                     </div>
                 </div>
 
@@ -62,15 +46,11 @@ const fields = defineModel<ServerFormFields>({ required: true });
                     v-model="fields.host"
                     :label="trans('servers.fields.host')"
                     :error="errors.host"
-                    placeholder="vps-….david-grosskost.fr"
+                    :placeholder="trans('servers.form.host_placeholder')"
                     autocomplete="off"
-                    aria-describedby="host-help"
-                    fgroup-class="mb-1"
+                    fgroup-class="mb-0"
                     required
                 />
-                <p id="host-help" class="form-text mb-0">
-                    {{ trans('servers.form.host_help') }}
-                </p>
             </LteCard>
         </div>
 
@@ -83,7 +63,6 @@ const fields = defineModel<ServerFormFields>({ required: true });
                     v-model="fields[flag]"
                     :label="trans(`servers.fields.${flag}`)"
                 />
-                <p class="form-text mb-0">{{ trans('servers.form.hosts_help') }}</p>
             </LteCard>
         </div>
 
@@ -101,7 +80,15 @@ const fields = defineModel<ServerFormFields>({ required: true });
                     fgroup-class="mb-1"
                 />
                 <p id="ssh-host-key-help" class="form-text mb-0">
-                    {{ trans('servers.form.ssh_host_key_help') }}
+                    {{ trans('servers.form.ssh_host_key_help_before') }}
+                    <code class="user-select-all">{{
+                        trans('servers.form.ssh_host_key_command', {
+                            host:
+                                fields.host.trim() ||
+                                trans('servers.form.ssh_host_key_command_host'),
+                        })
+                    }}</code>
+                    {{ trans('servers.form.ssh_host_key_help_after') }}
                 </p>
             </LteCard>
         </div>
@@ -114,12 +101,8 @@ const fields = defineModel<ServerFormFields>({ required: true });
                     :label="trans('servers.fields.comment')"
                     :error="errors.comment"
                     :rows="4"
-                    aria-describedby="comment-help"
-                    fgroup-class="mb-1"
+                    fgroup-class="mb-0"
                 />
-                <p id="comment-help" class="form-text mb-0">
-                    {{ trans('servers.form.comment_help') }}
-                </p>
             </LteCard>
         </div>
     </FormTab>

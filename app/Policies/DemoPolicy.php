@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\DemoFailure;
+use App\Enums\DemoStatus;
+use App\Enums\PermissionName;
+use App\Models\Demo;
+use App\Models\User;
+
+/**
+ * People see and act on their own demos (demos.view-own) or on all of them
+ * (demos.view-all).
+ */
+final class DemoPolicy
+{
+    /**
+     * See the demos list (Demo::visibleTo() keeps the ones they may see).
+     */
+    public function viewAny(User $actor): bool
+    {
+        return $actor->hasPermission([PermissionName::ViewOwnDemos, PermissionName::ViewAllDemos]);
+    }
+
+    /**
+     * Follow a demo.
+     */
+    public function view(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::ViewAllDemos)
+            || ($actor->hasPermission(PermissionName::ViewOwnDemos) && $demo->user_id === $actor->id);
+    }
+
+    /**
+     * Create a demo for a prospect.
+     */
+    public function create(User $actor): bool
+    {
+        return $actor->hasPermission(PermissionName::CreateDemos);
+    }
+
+    /**
+     * Launch again a creation that failed.
+     */
+    public function retry(User $actor, Demo $demo): bool
+    {
+        return $this->create($actor) && $this->view($actor, $demo)
+            && $demo->status === DemoStatus::Failed && $demo->failure !== DemoFailure::Deletion;
+    }
+
+    /**
+     * Delete a demo and its data, once nothing else is at work on it.
+     */
+    public function delete(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::DeleteDemos) && $this->view($actor, $demo) && ! $demo->isInProgress();
+    }
+
+    /**
+     * Open the run on GitHub: for the people who see every demo.
+     */
+    public function viewRun(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::ViewAllDemos);
+    }
+}

@@ -45,8 +45,6 @@ function submit(): void {
             :processing="form.processing"
             @submit="submit"
         >
-            <template #intro>{{ trans('servers.create.intro') }}</template>
-
             <ServerForm v-model="form" :errors="form.errors" :providers="providers" />
         </FormLayout>
     </div>

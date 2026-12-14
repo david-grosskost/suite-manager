@@ -5,6 +5,7 @@ namespace App\Http\Integrations\GitHub\Requests;
 use App\Http\Integrations\GitHub\Data\Repository;
 use App\Http\Integrations\GitHub\Data\WorkflowJob;
 use App\Http\Integrations\GitHub\Data\WorkflowStep;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Fluent;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -59,6 +60,8 @@ final class ListRunJobs extends Request
                     ),
                     self::items($job, 'steps'),
                 ),
+                startedAt: self::nullableDate($job, 'started_at'),
+                completedAt: self::nullableDate($job, 'completed_at'),
             ),
             self::items($jobs, 'jobs'),
         );
@@ -82,5 +85,15 @@ final class ListRunJobs extends Request
     private static function nullableString(Fluent $data, string $key): ?string
     {
         return $data->filled($key) ? $data->string($key)->toString() : null;
+    }
+
+    /**
+     * @param  Fluent<string, mixed>  $data
+     */
+    private static function nullableDate(Fluent $data, string $key): ?CarbonImmutable
+    {
+        $date = self::nullableString($data, $key);
+
+        return $date === null ? null : CarbonImmutable::parse($date);
     }
 }

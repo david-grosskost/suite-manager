@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Actions\Demos\RefreshDemoProgress;
+use App\Enums\DemoFailure;
+use App\Enums\DemoStatus;
+use App\Models\Demo;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
+
+/**
+ * Follows the GitHub run creating or deleting a demo until its end: reads it,
+ * then goes back to the queue, so that several demos are followed at the same time.
+ */
+final class FollowDemo implements ShouldQueue
+{
+    use Queueable;
+
+    /**
+     * Seconds between two readings.
+     */
+    public const int INTERVAL = 5;
+
+    /**
+     * GitHub may fail to answer now and then.
+     */
+    public int $maxExceptions = 10;
+
+    public int $backoff = 15;
+
+    public bool $deleteWhenMissingModels = true;
+
+    public function __construct(
+        public readonly Demo $demo,
+        public readonly int $runId,
+    ) {}
+
+    /**
+     * A creation takes a few minutes; beyond this, something is stuck.
+     */
+    public function retryUntil(): CarbonImmutable
+    {
+        return CarbonImmutable::now()->addMinutes(45);
+    }
+
+    public function handle(RefreshDemoProgress $refreshProgress): void
+    {
+        if (! $this->isCurrent()) {
+            return;
+        }
+
+        $refreshProgress->handle($this->demo, $this->runId);
+
+        if ($this->isCurrent()) {
+            $this->release(self::INTERVAL);
+        }
+    }
+
+    /**
+     * The run could not be followed to its end.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        if ($this->isCurrent()) {
+            $this->demo->update([
+                'status' => DemoStatus::Failed,
+                'failure' => $this->demo->status === DemoStatus::Deleting ? DemoFailure::Deletion : DemoFailure::Lost,
+            ]);
+        }
+    }
+
+    /**
+     * Whether this run is still at work on the demo (not over, no other run since).
+     *
+     * @phpstan-impure reading the run changes the demo
+     */
+    private function isCurrent(): bool
+    {
+        return $this->demo->exists && $this->demo->run_id === $this->runId && $this->demo->isInProgress();
+    }
+}

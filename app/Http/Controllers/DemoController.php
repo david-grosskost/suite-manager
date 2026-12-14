@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\Demos\CountDemosInProgress;
+use App\Actions\Demos\CreateDemo;
+use App\Actions\Demos\DeleteDemo;
+use App\Actions\Demos\LaunchDemo;
+use App\Actions\Demos\ListDemos;
+use App\Enums\DemoExtension;
+use App\Exceptions\LogoNotPublished;
+use App\Http\Requests\Demos\DemoListRequest;
+use App\Http\Requests\Demos\StoreDemoRequest;
+use App\Http\Resources\DemoResource;
+use App\Models\Demo;
+use App\Models\Server;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * The demos created for prospects.
+ */
+final class DemoController extends Controller
+{
+    /**
+     * The demos list page: its rows come from data(), page by page.
+     */
+    public function index(#[CurrentUser] User $user, CountDemosInProgress $countDemosInProgress): Response
+    {
+        Gate::authorize('viewAny', Demo::class);
+
+        return Inertia::render('Demos/Index', [
+            'inProgress' => $countDemosInProgress->handle($user),
+        ]);
+    }
+
+    /**
+     * One page of the demos list (DataTables, sorted and searched on the server).
+     */
+    public function data(DemoListRequest $request, #[CurrentUser] User $user, ListDemos $listDemos): JsonResponse
+    {
+        Gate::authorize('viewAny', Demo::class);
+
+        $list = $listDemos->handle(
+            $user,
+            $request->searchWords(),
+            $request->orderings(),
+            $request->offset(),
+            $request->limit(),
+        );
+
+        return $request->respond($list['total'], $list['filtered'], DemoResource::collection($list['demos']));
+    }
+
+    /**
+     * The form creating a demo.
+     */
+    public function create(): Response
+    {
+        Gate::authorize('create', Demo::class);
+
+        return Inertia::render('Demos/Create', [
+            'domain' => config()->string('demos.domain'),
+            'servers' => Server::query()
+                ->where('hosts_demos', true)
+                ->whereNull('retired_at')
+                ->with('hostingProvider')
+                ->orderBy('name')
+                ->get()
+                ->map(fn (Server $server): array => [
+                    'id' => $server->id,
+                    'name' => $server->name,
+                    'provider' => $server->hostingProvider->name,
+                ]),
+            'extensions' => array_map(fn (DemoExtension $extension): array => [
+                'value' => $extension->value,
+                'label' => $extension->label(),
+                'description' => $extension->description(),
+                'requires' => $extension->requires()?->value,
+            ], DemoExtension::cases()),
+        ]);
+    }
+
+    /**
+     * Record the demo and launch its creation.
+     */
+    public function store(StoreDemoRequest $request, #[CurrentUser] User $user, CreateDemo $createDemo, LaunchDemo $launchDemo): RedirectResponse
+    {
+        try {
+            $demo = $createDemo->handle($user, $request->details(), $request->logo());
+        } catch (LogoNotPublished $exception) {
+            report($exception);
+
+            throw ValidationException::withMessages(['logo' => __('demos.errors.logo_not_published')]);
+        }
+
+        return $this->launch($demo, $launchDemo);
+    }
+
+    /**
+     * Follow the creation of a demo.
+     */
+    public function show(Demo $demo): Response
+    {
+        Gate::authorize('view', $demo);
+
+        return Inertia::render('Demos/Show', [
+            'demo' => new DemoResource($demo->load('server')),
+        ]);
+    }
+
+    /**
+     * Launch again a creation that failed.
+     */
+    public function retry(Demo $demo, LaunchDemo $launchDemo): RedirectResponse
+    {
+        Gate::authorize('retry', $demo);
+
+        return $this->launch($demo, $launchDemo);
+    }
+
+    /**
+     * Launch the deletion: the demo stays in the list until it is done.
+     */
+    public function destroy(Demo $demo, DeleteDemo $deleteDemo): RedirectResponse
+    {
+        Gate::authorize('delete', $demo);
+
+        if ($deleteDemo->handle($demo)) {
+            Inertia::flash('success', __('demos.flash.deleting', ['name' => $demo->client_name]));
+        } else {
+            Inertia::flash('error', __('demos.flash.deletion_refused', ['name' => $demo->client_name]));
+        }
+
+        return to_route('demos.index');
+    }
+
+    /**
+     * Launch, then show the progress. The password goes with this one answer
+     * (flash data): reloading the page no longer shows it.
+     */
+    private function launch(Demo $demo, LaunchDemo $launchDemo): RedirectResponse
+    {
+        $password = $launchDemo->handle($demo);
+
+        if ($password !== null) {
+            Inertia::flash('prospect_password', $password);
+        }
+
+        return to_route('demos.show', $demo);
+    }
+}

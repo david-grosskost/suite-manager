@@ -6,6 +6,7 @@ return [
 
     'menu' => [
         'home' => 'Accueil',
+        'demos' => 'Démos',
         'administration' => 'Administration',
         'servers' => 'Serveurs',
         'hosting_providers' => 'Hébergeurs',
@@ -14,9 +15,19 @@ return [
 
     'close' => 'Fermer',
 
+    // Buttons of the list rows.
+    'actions' => [
+        'edit' => 'Modifier',
+        'deactivate' => 'Désactiver',
+        'delete' => 'Supprimer',
+    ],
+
     'form' => [
         'cancel' => 'Annuler',
+        'back' => 'Retour',
+        'confirm' => 'Confirmer',
         'general_tab' => 'Informations générales',
+        'technical_tab' => 'Informations techniques',
     ],
 
     // DataTables replaces _START_, _END_, _TOTAL_, _MAX_ and _MENU_ itself.

@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Actions\Demos;
+
+use App\Actions\GitHub\GetWorkflowRunProgress;
+use App\Enums\DemoFailure;
+use App\Enums\DemoStage;
+use App\Enums\DemoStageStatus;
+use App\Enums\DemoStatus;
+use App\Http\Integrations\GitHub\Data\Repository;
+use App\Http\Integrations\GitHub\Data\WorkflowJob;
+use App\Http\Integrations\GitHub\Data\WorkflowRun;
+use App\Models\Demo;
+use Illuminate\Support\Str;
+
+/**
+ * Reads where the creation or the deletion of a demo stands on GitHub and
+ * records it. A demo whose deletion succeeded is forgotten.
+ */
+final class RefreshDemoProgress
+{
+    public function __construct(private readonly GetWorkflowRunProgress $getProgress) {}
+
+    public function handle(Demo $demo, int $runId): void
+    {
+        $progress = $this->getProgress->handle(
+            Repository::ofPlatform(config()->string('demos.repository')),
+            $runId,
+        );
+
+        if ($demo->status === DemoStatus::Deleting) {
+            $this->recordDeletion($demo, $progress->run);
+
+            return;
+        }
+
+        $demo->stages = $this->stages($progress->jobs);
+
+        if ($progress->run->isCompleted()) {
+            $succeeded = $progress->run->succeeded();
+            $demo->status = $succeeded ? DemoStatus::Ready : DemoStatus::Failed;
+            $demo->failure = $succeeded ? null : DemoFailure::Workflow;
+        }
+
+        $demo->save();
+    }
+
+    private function recordDeletion(Demo $demo, WorkflowRun $run): void
+    {
+        if (! $run->isCompleted()) {
+            return;
+        }
+
+        if ($run->succeeded()) {
+            $demo->delete();
+        } else {
+            $demo->update(['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion]);
+        }
+    }
+
+    /**
+     * The state of each stage GitHub has reached. A job that calls a reusable
+     * workflow is named "deploy / deploy": its own name comes first.
+     *
+     * @param  list<WorkflowJob>  $jobs
+     * @return array<string, array{status: string, started_at: string|null, completed_at: string|null}>
+     */
+    private function stages(array $jobs): array
+    {
+        $stages = [];
+
+        foreach ($jobs as $job) {
+            $stage = DemoStage::tryFrom(Str::before($job->name, ' / '));
+
+            if ($stage !== null) {
+                $stages[$stage->value] = [
+                    'status' => DemoStageStatus::ofJob($job)->value,
+                    'started_at' => $job->startedAt?->toIso8601String(),
+                    'completed_at' => $job->completedAt?->toIso8601String(),
+                ];
+            }
+        }
+
+        return $stages;
+    }
+}

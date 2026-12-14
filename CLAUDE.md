@@ -90,8 +90,8 @@ les mêmes.
   unit-tested without HTTP.
 - Controllers stay thin: Form Request validation, call the action, return
   `Inertia::render()` with Laravel resources (never raw models).
-- Authorization: Laratrust roles (`administrator`, `developer`, `consultant`,
-  `salesperson`) and permissions, checked in policies and route middleware; the UI hides
+- Authorization: Laratrust roles (`administrator`, `salesperson`, `consultant`,
+  `support`) and permissions, checked in policies and route middleware; the UI hides
   what a role cannot do, the server refuses it anyway.
 - External APIs go through Saloon 4 connectors in `app/Http/Integrations/`, tested with
   Saloon's MockClient; no raw HTTP calls elsewhere.

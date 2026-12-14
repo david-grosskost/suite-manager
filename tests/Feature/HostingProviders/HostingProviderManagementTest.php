@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\RoleName;
 use App\Models\HostingProvider;
 use App\Models\Server;
 use App\Models\User;
@@ -23,8 +22,8 @@ function providersPage(array $parameters = []): array
 }
 
 describe('access', function (): void {
-    it('is refused to people without the servers.manage permission', function (RoleName $role): void {
-        $user = User::factory()->withRole($role)->create();
+    it('is refused to people without the servers.manage permission', function (): void {
+        $user = User::factory()->limitedToOwnDemos()->create();
         $provider = HostingProvider::factory()->create();
 
         $this->actingAs($user)->get(route('hosting-providers.index'))->assertForbidden();
@@ -34,7 +33,7 @@ describe('access', function (): void {
         $this->actingAs($user)->post(route('hosting-providers.deactivate', $provider))->assertForbidden();
 
         expect(HostingProvider::query()->count())->toBe(1);
-    })->with([RoleName::Developer, RoleName::Consultant, RoleName::Salesperson]);
+    });
 });
 
 describe('list', function (): void {
@@ -85,6 +84,15 @@ describe('create and edit', function (): void {
             ->assertSessionHasErrors('name');
         $this->actingAs($this->admin)->post(route('hosting-providers.store'), ['name' => 'OVH'])
             ->assertSessionHasErrors('name');
+    });
+
+    it('gives the edit form the number of servers of the provider', function (): void {
+        $provider = HostingProvider::factory()->create();
+        Server::factory()->for($provider)->create();
+        Server::factory()->for($provider)->retired()->create();
+
+        $this->actingAs($this->admin)->get(route('hosting-providers.edit', $provider))
+            ->assertInertia(fn (Assert $page) => $page->where('provider.servers_count', 2));
     });
 
     it('renames a provider, keeping its own name allowed', function (): void {

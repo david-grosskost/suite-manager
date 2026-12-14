@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * Why the creation, or the deletion, of a demo failed.
+ */
+enum DemoFailure: string
+{
+    /** GitHub did not accept the request: nothing was started. */
+    case Launch = 'launch';
+
+    /** The creation ran and failed, or was cancelled. */
+    case Workflow = 'workflow';
+
+    /** The creation could not be followed to its end. */
+    case Lost = 'lost';
+
+    /** The deletion did not succeed: what is left of the demo is unknown. */
+    case Deletion = 'deletion';
+}

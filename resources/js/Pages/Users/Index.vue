@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { LteModal } from '@adminlte/vue';
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
+import EditButton from '@/Components/EditButton.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
+import RemoveButton from '@/Components/RemoveButton.vue';
 import { home } from '@/routes';
 import userRoutes from '@/routes/users';
 import type { User } from '@/types/users';
@@ -40,20 +42,16 @@ function statusOf(user: User): { label: string; theme: string } {
     return { label: trans('users.status.active'), theme: 'success' };
 }
 
-function fullName(user: User): string {
-    return `${user.last_name} ${user.first_name}`;
-}
-
 // `name`: the column's name for sorting on the server (UserListRequest). The
 // search runs on the server too, over names, e-mail address and role.
 // Badges and buttons come from the slots of the same name (rendered by Vue,
 // so escaped); typed-in text goes through DataTablesCore.render.text().
 const columns: ColumnOptions[] = [
     {
-        // Last name then first name, sorted that way, with the role badge.
+        // First name then last name, sorted that way, with the role badge.
         title: trans('users.fields.name'),
         name: 'name',
-        data: 'last_name',
+        data: 'name',
         render: { display: '#name' },
     },
     {
@@ -83,10 +81,6 @@ const columns: ColumnOptions[] = [
     },
 ];
 
-function visit(url: string): void {
-    router.visit(url);
-}
-
 // The page's counts come back with the answer; the rows are asked again.
 function post(url: string): void {
     router.post(url, {}, { preserveScroll: true, onSuccess: () => table.value?.reload() });
@@ -94,14 +88,6 @@ function post(url: string): void {
 
 // Deactivation is confirmed in a modal first.
 const userToDeactivate = ref<User | null>(null);
-const confirmOpen = computed({
-    get: () => userToDeactivate.value !== null,
-    set: (open: boolean) => {
-        if (!open) {
-            userToDeactivate.value = null;
-        }
-    },
-});
 
 function confirmDeactivation(): void {
     if (userToDeactivate.value) {
@@ -159,7 +145,7 @@ function confirmDeactivation(): void {
                         :options="{ order: [[0, 'asc']] }"
                     >
                         <template #name="{ rowData }: { rowData: User }">
-                            {{ fullName(rowData) }}
+                            {{ rowData.name }}
                             <span
                                 v-if="rowData.email === currentEmail"
                                 class="text-body-secondary small"
@@ -182,13 +168,9 @@ function confirmDeactivation(): void {
 
                         <template #actions="{ rowData }: { rowData: User }">
                             <div class="d-inline-flex gap-1">
-                                <IconButton
+                                <EditButton
                                     v-if="rowData.can.update"
-                                    icon="bi-pencil"
-                                    theme="primary"
-                                    :label="trans('users.actions.edit')"
                                     :href="userRoutes.edit.url(rowData.id)"
-                                    @click="visit(userRoutes.edit.url(rowData.id))"
                                 />
                                 <IconButton
                                     v-if="rowData.can.resend_invitation"
@@ -196,11 +178,9 @@ function confirmDeactivation(): void {
                                     :label="trans('users.actions.resend_invitation')"
                                     @click="post(userRoutes.invitation.resend.url(rowData.id))"
                                 />
-                                <IconButton
+                                <RemoveButton
                                     v-if="rowData.can.deactivate"
-                                    icon="bi-person-slash"
-                                    theme="danger"
-                                    :label="trans('users.actions.deactivate')"
+                                    action="deactivate"
                                     @click="userToDeactivate = rowData"
                                 />
                                 <IconButton
@@ -217,27 +197,12 @@ function confirmDeactivation(): void {
             </div>
         </PageContent>
 
-        <LteModal
-            v-model="confirmOpen"
-            :title="trans('users.actions.deactivate')"
-            theme="danger"
-            centered
-        >
-            <p class="mb-0">
-                {{
-                    trans('users.actions.confirm_deactivate', {
-                        name: userToDeactivate?.name ?? '',
-                    })
-                }}
-            </p>
-            <template #footer="{ close }">
-                <button type="button" class="btn btn-outline-secondary" @click="close">
-                    {{ trans('users.actions.cancel') }}
-                </button>
-                <button type="button" class="btn btn-danger" @click="confirmDeactivation">
-                    {{ trans('users.actions.deactivate') }}
-                </button>
-            </template>
-        </LteModal>
+        <ConfirmModal
+            :open="userToDeactivate !== null"
+            :title="trans('users.confirm.title', { name: userToDeactivate?.name ?? '' })"
+            :text="trans('users.confirm.text')"
+            @close="userToDeactivate = null"
+            @confirm="confirmDeactivation"
+        />
     </div>
 </template>

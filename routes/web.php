@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServerController;
@@ -24,6 +25,24 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->middleware('throttle:6,1')
         ->name('profile.password.update');
+
+    Route::prefix('demos')->name('demos.')->group(function () {
+        Route::middleware('permission:demos.create')->group(function () {
+            Route::get('/create', [DemoController::class, 'create'])->name('create');
+            Route::post('/', [DemoController::class, 'store'])->name('store');
+            Route::post('/{demo}/retry', [DemoController::class, 'retry'])->name('retry');
+        });
+
+        Route::delete('/{demo}', [DemoController::class, 'destroy'])
+            ->middleware('permission:demos.delete')
+            ->name('destroy');
+
+        Route::middleware('permission:demos.view-own|demos.view-all')->group(function () {
+            Route::get('/', [DemoController::class, 'index'])->name('index');
+            Route::get('/data', [DemoController::class, 'data'])->name('data');
+            Route::get('/{demo}', [DemoController::class, 'show'])->name('show');
+        });
+    });
 
     Route::middleware('permission:users.manage')->prefix('users')->name('users.')->group(function () {
         Route::get('/', [UserController::class, 'index'])->name('index');

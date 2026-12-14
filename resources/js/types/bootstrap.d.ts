@@ -3,7 +3,12 @@ declare module 'bootstrap' {
     export class Tooltip {
         constructor(
             element: Element,
-            options?: { title?: string; trigger?: string; placement?: string },
+            options?: {
+                title?: string;
+                trigger?: string;
+                placement?: string;
+                animation?: boolean;
+            },
         );
         hide(): void;
         dispose(): void;
