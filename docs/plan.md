@@ -11,12 +11,30 @@ transmettre au prospect. Il ne passe jamais par GitHub. Derrière, le suite-mana
 les workflows GitHub qui existent déjà (voir `docs/contexte.md`) : il les pilote, il ne
 les remplace pas.
 
+## Où on en est (14 décembre 2026)
+
+Le suite-manager est en ligne sur https://suite-manager.david-grosskost.fr. Étapes
+1 à 6 faites. La suite, dans l'ordre décidé avant la présentation de janvier 2027 :
+
+1. **Vérifier en prod** la création d'une démo avec un logo, puis sa suppression.
+2. **« Passer en prod »** depuis le suite-manager, puis **« Mes clients »**, réduit à une liste
+   si le temps manque.
+
+Reste aussi, sans date :
+
+- **Étape 7** : nouveau mot de passe pour le prospect (voir d'abord s'il faut un workflow côté
+  core ou devkit), détection d'une démo supprimée ailleurs.
+- **Étape 8** : versions (release-please), scan Trivy, essai de bout en bout avec un compte
+  commercial.
+- **Exploitation** : envoi des e-mails (SMTP), droits affinés par rôle, copie de secours et
+  procédure de restauration du suite-manager.
+
 ## D'abord en local
 
 Le suite-manager ne parle qu'à l'API de GitHub : ce sont les workflows qui agissent sur
-les serveurs. Il tourne donc entièrement sur le PC de développement, avec le jeton GitHub
-dans le `.env` local, et pilote les vraies démos. Le déploiement sur le VPS ne vient
-qu'à la fin (étape 8), quand d'autres personnes doivent s'en servir.
+les serveurs. Il tourne aussi entièrement sur le PC de développement, avec le jeton GitHub
+dans le `.env` local, et pilote les vraies démos. La mise en ligne est venue à la
+fin (étape 8) : voir `docs/production.md`.
 
 Deux conséquences :
 
@@ -51,7 +69,7 @@ Deux conséquences :
    du workflow « Créer une démo » (empreinte du mot de passe du prospect, serveur choisi),
    secrets `OVH_*` dans le core (collés par David).
 7. **Suivre et supprimer les démos (3 à 5 h)** : liste, ouvrir, nouveau mot de passe pour
-   le prospect, supprimer (nom tapé pour confirmer), démo supprimée ailleurs détectée.
+   le prospect, supprimer (simple confirmation), démo supprimée ailleurs détectée.
 8. **Mise en ligne, essai réel et documentation (6 à 9 h)** : image Docker, CI (contrôles,
    versions avec release-please, scan Trivy), déploiement sur le VPS OVH derrière le
    reverse proxy (`suite-manager.david-grosskost.fr`), sauvegardes et copie de secours
@@ -75,7 +93,7 @@ seule (4 à 6 h).
   `vue-tsc`.
 - **Suivi en direct** : rafraîchissement périodique d'Inertia (`usePoll`), pas de Reverb.
 - **Place sur le VPS** : `/srv/suite-manager`, déjà dans les sauvegardes restic de `/srv`.
-  La copie sur Hostinger se décide à l'étape 8.
+  La copie de secours sur Hostinger ne concerne que les prods SuiteCRM : à décider pour lui.
 - **CI** : ses propres workflows, sans dépendre du devkit ; on en recopie ce qui sert
   (hooks Git, gitleaks, shellcheck, contrôle des messages de commit, Dependabot).
   release-please et Trivy à l'étape 8.

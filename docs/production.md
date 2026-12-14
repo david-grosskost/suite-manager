@@ -65,6 +65,10 @@ de vrais e-mails plus tard : `MAIL_MAILER=smtp` et les lignes `MAIL_*` du `.env`
   ouvertes et les liens d'invitation ne sont plus valables.
 - **Logos** : volume Docker, non sauvegardé. Ils ne servent que pendant la création d'une
   démo et sont effacés avec elle.
+- **Limites** : ces sauvegardes sont sur le même disque que le serveur, et le suite-manager
+  n'est pas copié sur le VPS Hostinger. La commande `make backup@restore` du dépôt `server`
+  ne sait restaurer que les instances SuiteCRM : la procédure pour le suite-manager reste à
+  écrire et à essayer.
 
 ## En cas de problème
 
