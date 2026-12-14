@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * install it: it must already follow the "VPS pour les nuls" guide.
  *
  * @property int $id
- * @property string $name short name, as in the server repository (vps-ovh)
+ * @property string $name short free name, shown to people
  * @property string $host address the workflows connect to
  * @property int $hosting_provider_id
  * @property-read HostingProvider $hostingProvider

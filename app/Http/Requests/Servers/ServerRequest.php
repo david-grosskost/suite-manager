@@ -34,8 +34,8 @@ abstract class ServerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Same short names as in the server repository: vps-ovh, vps-hostinger…
-            'name' => ['required', 'string', 'max:63', 'regex:/^[a-z0-9][a-z0-9-]*$/', $this->uniqueRule()],
+            // Free text, only shown to people: the workflows use the address.
+            'name' => ['required', 'string', 'max:63', $this->uniqueRule()],
             'host' => ['required', 'string', 'max:253', $this->hostRule(), $this->uniqueRule()],
             // An active provider, or the one the edited server already has.
             'hosting_provider_id' => [
@@ -58,7 +58,6 @@ abstract class ServerRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.regex' => __('servers.errors.name_format'),
             'ssh_host_key.regex' => __('servers.errors.ssh_host_key_format'),
         ];
     }
@@ -80,16 +79,14 @@ abstract class ServerRequest extends FormRequest
     }
 
     /**
-     * Names and addresses in lower case; the key reduced to "type key", so a
-     * line copied from ssh-keyscan or known_hosts (host first, comment last)
-     * is accepted as it is.
+     * Address in lower case; the key reduced to "type key", so a line copied
+     * from ssh-keyscan or known_hosts (host first, comment last) is accepted
+     * as it is.
      */
     protected function prepareForValidation(): void
     {
-        foreach (['name', 'host'] as $field) {
-            if (is_string($this->input($field))) {
-                $this->merge([$field => Str::lower(trim($this->input($field)))]);
-            }
+        if (is_string($this->input('host'))) {
+            $this->merge(['host' => Str::lower(trim($this->input('host')))]);
         }
 
         $key = $this->input('ssh_host_key');

@@ -183,14 +183,19 @@ describe('create', function (): void {
     it('keeps only the type and the key from a line of ssh-keyscan', function (): void {
         $this->actingAs($this->admin)->post(route('servers.store'), serverForm([
             'ssh_host_key' => "vps-ovh.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKey+/= root@vps\n",
-            'name' => ' VPS-OVH ',
             'host' => 'VPS-OVH.Example.com',
         ]))->assertSessionHasNoErrors();
 
         expect(Server::query()->sole())
             ->ssh_host_key->toBe('ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKey+/=')
-            ->name->toBe('vps-ovh')
             ->host->toBe('vps-ovh.example.com');
+    });
+
+    it('keeps the name as typed, without surrounding spaces', function (): void {
+        $this->actingAs($this->admin)->post(route('servers.store'), serverForm(['name' => ' VPS OVH n°1 (démos) ']))
+            ->assertSessionHasNoErrors();
+
+        expect(Server::query()->sole()->name)->toBe('VPS OVH n°1 (démos)');
     });
 
     it('refuses an invalid form', function (array $fields, string $field): void {
@@ -200,8 +205,7 @@ describe('create', function (): void {
         expect(Server::query()->count())->toBe(0);
     })->with([
         'no name' => [['name' => ''], 'name'],
-        'name with spaces' => [['name' => 'vps ovh'], 'name'],
-        'name starting with a dash' => [['name' => '-vps'], 'name'],
+        'name too long' => [['name' => str_repeat('a', 64)], 'name'],
         'address with a path' => [['host' => 'https://vps.example.com/'], 'host'],
         'address without a domain' => [['host' => 'localhost'], 'host'],
         'unknown provider' => [['hosting_provider_id' => 999], 'hosting_provider_id'],
