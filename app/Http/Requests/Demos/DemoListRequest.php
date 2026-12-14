@@ -10,7 +10,7 @@ use App\Http\Requests\DataTableRequest;
 final class DemoListRequest extends DataTableRequest
 {
     /**
-     * Creation date, client, server, creator and status.
+     * Creation date, client, server and status.
      *
      * @return array<string, list<string>>
      */
@@ -21,7 +21,6 @@ final class DemoListRequest extends DataTableRequest
             'client' => ['client_name'],
             // Selected by ListDemos.
             'server' => ['server_name'],
-            'created_by' => ['creator_name'],
             'status' => ['status'],
         ];
     }

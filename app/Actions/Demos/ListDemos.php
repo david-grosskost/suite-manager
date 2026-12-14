@@ -14,9 +14,9 @@ use Illuminate\Database\Eloquent\Collection;
 final class ListDemos
 {
     /**
-     * Each search word must be found in the client's name, the demo's name,
-     * the server's name or the creator's name. The last two are selected as
-     * server_name and creator_name, so the list can be sorted on them.
+     * Each search word must be found in the client's name, the demo's name
+     * or the server's name. The last one is selected as server_name, so the
+     * list can be sorted on it.
      *
      * @param  list<string>  $searchWords
      * @param  list<array{column: string, direction: 'asc'|'desc'}>  $orderings
@@ -36,20 +36,19 @@ final class ListDemos
 
         $query->select('demos.*')->addSelect([
             'server_name' => Server::query()->select('name')->whereColumn('servers.id', 'demos.server_id'),
-            'creator_name' => User::query()->select('last_name')->whereColumn('users.id', 'demos.user_id'),
         ]);
 
         foreach ($orderings as $ordering) {
             $query->orderBy($ordering['column'], $ordering['direction']);
         }
 
-        $demos = $query->orderByDesc('id')->with(['server', 'creator'])->offset($offset)->limit($limit)->get();
+        $demos = $query->orderByDesc('id')->with('server')->offset($offset)->limit($limit)->get();
 
         return ['total' => $total, 'filtered' => $filtered, 'demos' => $demos];
     }
 
     /**
-     * Keep the demos where the word appears in the client, server or creator.
+     * Keep the demos where the word appears in the client or server.
      *
      * @param  Builder<Demo>  $query
      */
@@ -60,9 +59,6 @@ final class ListDemos
         $query->where(fn (Builder $query) => $query
             ->where('client_name', 'like', $like)
             ->orWhere('slug', 'like', $like)
-            ->orWhereHas('server', fn (Builder $serverQuery) => $serverQuery->where('name', 'like', $like))
-            ->orWhereHas('creator', fn (Builder $userQuery) => $userQuery
-                ->where('first_name', 'like', $like)
-                ->orWhere('last_name', 'like', $like)));
+            ->orWhereHas('server', fn (Builder $serverQuery) => $serverQuery->where('name', 'like', $like)));
     }
 }

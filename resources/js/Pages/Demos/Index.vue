@@ -47,12 +47,6 @@ const columns: ColumnOptions[] = [
         render: DataTablesCore.render.text(),
     },
     {
-        title: trans('demos.show.created_by'),
-        name: 'created_by',
-        data: 'created_by',
-        render: DataTablesCore.render.text(),
-    },
-    {
         title: trans('demos.index.created_at'),
         name: 'created_at',
         data: 'created_at',
@@ -111,7 +105,7 @@ function visit(url: string): void {
                     ref="table"
                     :url="demoRoutes.data.url()"
                     :columns="columns"
-                    :options="{ order: [[3, 'desc']] }"
+                    :options="{ order: [[2, 'desc']] }"
                 >
                     <template #client="{ rowData }: { rowData: Demo }">
                         <a

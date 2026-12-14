@@ -230,6 +230,7 @@ describe('creation', function (): void {
         'address too long' => ['client_name', str_repeat('a', 36)],
         'permanent demo' => ['client_name', 'Core'],
         'demo that exists' => ['client_name', 'Täken'],
+        'no first name' => ['prospect_first_name', ''],
         'no last name' => ['prospect_last_name', ''],
         'line break in a name' => ['prospect_first_name', "Claire\nUSER_NAME=admin"],
         'invalid e-mail' => ['prospect_email', 'claire'],

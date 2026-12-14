@@ -33,7 +33,6 @@ export interface Demo {
     extensions: string[];
     has_logo: boolean;
     prospect: { name: string; email: string; login: string };
-    created_by: string;
     created_at: string;
     launched_at: string | null;
     stages: DemoStage[];

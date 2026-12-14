@@ -58,7 +58,7 @@ it('counts only the demos being created or deleted', function (): void {
         ->assertInertia(fn (Assert $page) => $page->where('inProgress', 2));
 });
 
-it('searches the client, the server and the creator', function (string $words): void {
+it('searches the client and the server', function (string $words): void {
     Demo::factory()->for($this->creator, 'creator')
         ->for(Server::factory()->state(['name' => 'vps-one']))
         ->create(['client_name' => 'Atelier Martin', 'slug' => 'atelier-martin']);
@@ -70,7 +70,7 @@ it('searches the client, the server and the creator', function (string $words): 
         ->assertJsonPath('recordsTotal', 2)
         ->assertJsonPath('recordsFiltered', 1)
         ->assertJsonPath('data.0.client_name', 'Atelier Martin');
-})->with(['martin', 'atelier-martin', 'vps-one', 'julie bernard']);
+})->with(['martin', 'atelier-martin', 'vps-one']);
 
 it('sorts on each column', function (string $column): void {
     Demo::factory()->for($this->creator, 'creator')
@@ -86,4 +86,4 @@ it('sorts on each column', function (string $column): void {
         ->json('data.0.client_name');
 
     expect($first('asc'))->toBe('A')->and($first('desc'))->toBe('B');
-})->with(['created_at', 'client', 'server', 'created_by', 'status']);
+})->with(['created_at', 'client', 'server', 'status']);

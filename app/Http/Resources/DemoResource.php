@@ -27,7 +27,6 @@ final class DemoResource extends JsonResource
      *     extensions: list<string>,
      *     has_logo: bool,
      *     prospect: array{name: string, email: string, login: string},
-     *     created_by: string,
      *     created_at: string,
      *     launched_at: string|null,
      *     stages: list<array{name: string, status: string, started_at: string|null, completed_at: string|null}>,
@@ -54,7 +53,6 @@ final class DemoResource extends JsonResource
                 'email' => $this->prospect_email,
                 'login' => $this->prospectLogin(),
             ],
-            'created_by' => $this->creator->name,
             'created_at' => $this->created_at->toIso8601String(),
             'launched_at' => $this->launched_at?->toIso8601String(),
             'stages' => array_map(fn (DemoStage $stage): array => [

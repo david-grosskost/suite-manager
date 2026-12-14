@@ -2,7 +2,7 @@
 import { LteCard, LteInput, LteInputSwitch } from '@adminlte/vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import FormLayout from '@/Components/FormLayout.vue';
 import FormTab from '@/Components/FormTab.vue';
@@ -57,8 +57,22 @@ function toggle(extension: DemoExtensionOption): void {
         : [...form.extensions, extension.value];
 }
 
+// A refused field must be seen: open the first tab that has one.
+const tab = ref('general');
+const generalFields = [
+    'client_name',
+    'prospect_first_name',
+    'prospect_last_name',
+    'prospect_email',
+];
+
 function submit(): void {
-    form.post(demoRoutes.store.url(), { preserveScroll: 'errors' });
+    form.post(demoRoutes.store.url(), {
+        preserveScroll: 'errors',
+        onError: (errors) => {
+            tab.value = generalFields.some((field) => field in errors) ? 'general' : 'technical';
+        },
+    });
 }
 </script>
 
@@ -67,6 +81,7 @@ function submit(): void {
         <Head :title="trans('demos.create.title')" />
 
         <FormLayout
+            v-model:tab="tab"
             :title="trans('demos.create.title')"
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
@@ -82,8 +97,14 @@ function submit(): void {
             <template #intro>{{ trans('demos.create.intro') }}</template>
 
             <FormTab id="general" :title="trans('common.form.general_tab')" icon="bi-info-circle">
+                <div v-if="servers.length === 0" class="col-12">
+                    <div class="alert alert-warning mb-0" role="alert">
+                        {{ trans('demos.create.no_server') }}
+                    </div>
+                </div>
+
                 <div class="col-lg-6">
-                    <LteCard :title="trans('demos.create.client')" icon="bi-building" class="h-100">
+                    <LteCard :title="trans('demos.show.demo')" icon="bi-window" class="h-100">
                         <LteInput
                             id="client_name"
                             v-model="form.client_name"
@@ -94,25 +115,17 @@ function submit(): void {
                             fgroup-class="mb-1"
                             required
                         />
-                        <p id="client-name-help" class="form-text mt-0 mb-3 text-break">
+                        <p id="client-name-help" class="form-text mt-0 mb-0 text-break">
                             <template v-if="address">
                                 {{ trans('demos.create.address') }} <strong>{{ address }}</strong>
                             </template>
                             <template v-else>{{ trans('demos.create.address_empty') }}</template>
                         </p>
-
-                        <LogoField
-                            id="logo"
-                            v-model="form.logo"
-                            :label="trans('demos.fields.logo')"
-                            :help="trans('demos.create.logo_help')"
-                            :error="form.errors.logo"
-                        />
                     </LteCard>
                 </div>
 
                 <div class="col-lg-6">
-                    <LteCard :title="trans('demos.create.prospect')" icon="bi-person" class="h-100">
+                    <LteCard :title="trans('demos.show.contact')" icon="bi-person" class="h-100">
                         <div class="row">
                             <div class="col-md-6">
                                 <LteInput
@@ -121,6 +134,7 @@ function submit(): void {
                                     :label="trans('demos.fields.prospect_first_name')"
                                     :error="form.errors.prospect_first_name"
                                     autocomplete="off"
+                                    required
                                 />
                             </div>
                             <div class="col-md-6">
@@ -150,62 +164,20 @@ function submit(): void {
                         </p>
                     </LteCard>
                 </div>
+            </FormTab>
 
-                <div class="col-12">
-                    <LteCard :title="trans('demos.fields.extensions')" icon="bi-puzzle">
-                        <p class="form-text mt-0">{{ trans('demos.create.extensions_help') }}</p>
-                        <div class="row g-2">
-                            <div
-                                v-for="extension in extensions"
-                                :key="extension.value"
-                                class="col-md-6 col-xl-4"
-                            >
-                                <div class="border rounded p-2 h-100">
-                                    <div class="form-check mb-0">
-                                        <input
-                                            :id="`extension-${extension.value}`"
-                                            type="checkbox"
-                                            class="form-check-input"
-                                            :checked="
-                                                form.extensions.includes(extension.value) ||
-                                                isRequired(extension)
-                                            "
-                                            :disabled="isRequired(extension)"
-                                            @change="toggle(extension)"
-                                        />
-                                        <label
-                                            :for="`extension-${extension.value}`"
-                                            class="form-check-label w-100"
-                                        >
-                                            <strong>{{ extension.label }}</strong>
-                                            <span class="d-block form-text mt-0">
-                                                {{ extension.description }}
-                                            </span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div v-if="form.errors.extensions" class="invalid-feedback d-block">
-                            {{ form.errors.extensions }}
-                        </div>
-                    </LteCard>
-                </div>
-
+            <FormTab id="technical" :title="trans('common.form.technical_tab')" icon="bi-gear">
                 <div class="col-lg-6">
                     <LteCard
-                        :title="trans('demos.fields.server')"
-                        icon="bi-hdd-stack"
+                        :title="trans('demos.show.configuration')"
+                        icon="bi-sliders"
                         class="h-100"
                     >
-                        <div v-if="servers.length === 0" class="alert alert-warning mb-0">
-                            {{ trans('demos.create.no_server') }}
-                        </div>
-                        <fieldset v-else class="border-0 p-0 m-0">
-                            <legend class="visually-hidden">
+                        <fieldset v-if="servers.length > 0" class="border-0 p-0 mx-0 mt-0 mb-3">
+                            <legend class="form-label fs-6 fw-normal float-none px-0">
                                 {{ trans('demos.fields.server') }}
                             </legend>
-                            <div v-for="server in servers" :key="server.id" class="form-check mb-2">
+                            <div v-for="server in servers" :key="server.id" class="form-check">
                                 <input
                                     :id="`server-${server.id}`"
                                     v-model="form.server_id"
@@ -224,17 +196,64 @@ function submit(): void {
                             </div>
                             <p class="form-text mb-0">{{ trans('demos.create.server_help') }}</p>
                         </fieldset>
-                    </LteCard>
-                </div>
 
-                <div class="col-lg-6">
-                    <LteCard :title="trans('demos.create.data')" icon="bi-database" class="h-100">
+                        <LogoField
+                            id="logo"
+                            v-model="form.logo"
+                            class="mb-3"
+                            :label="trans('demos.fields.logo')"
+                            :help="trans('demos.create.logo_help')"
+                            :error="form.errors.logo"
+                        />
+
                         <LteInputSwitch
                             id="demo_data"
                             v-model="form.demo_data"
                             :label="trans('demos.fields.demo_data')"
+                            fgroup-class="mb-1"
                         />
-                        <p class="form-text mb-0">{{ trans('demos.create.demo_data_help') }}</p>
+                        <p class="form-text mt-0 mb-0">
+                            {{ trans('demos.create.demo_data_help') }}
+                        </p>
+                    </LteCard>
+                </div>
+
+                <div class="col-lg-6">
+                    <LteCard
+                        :title="trans('demos.fields.extensions')"
+                        icon="bi-puzzle"
+                        class="h-100"
+                    >
+                        <p class="form-text mt-0">{{ trans('demos.create.extensions_help') }}</p>
+                        <div
+                            v-for="extension in extensions"
+                            :key="extension.value"
+                            class="form-check mb-2"
+                        >
+                            <input
+                                :id="`extension-${extension.value}`"
+                                type="checkbox"
+                                class="form-check-input"
+                                :checked="
+                                    form.extensions.includes(extension.value) ||
+                                    isRequired(extension)
+                                "
+                                :disabled="isRequired(extension)"
+                                @change="toggle(extension)"
+                            />
+                            <label
+                                :for="`extension-${extension.value}`"
+                                class="form-check-label w-100"
+                            >
+                                {{ extension.label }}
+                                <span class="d-block form-text mt-0">
+                                    {{ extension.description }}
+                                </span>
+                            </label>
+                        </div>
+                        <div v-if="form.errors.extensions" class="invalid-feedback d-block">
+                            {{ form.errors.extensions }}
+                        </div>
                     </LteCard>
                 </div>
             </FormTab>

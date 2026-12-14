@@ -17,7 +17,7 @@ final class CreateDemo
     public function __construct(private readonly PublishLogo $publishLogo) {}
 
     /**
-     * @param  array{client_name: string, server_id: int, prospect_first_name: string|null, prospect_last_name: string, prospect_email: string, extensions: list<DemoExtension>, demo_data: bool}  $details
+     * @param  array{client_name: string, server_id: int, prospect_first_name: string, prospect_last_name: string, prospect_email: string, extensions: list<DemoExtension>, demo_data: bool}  $details
      * @param  UploadedFile|null  $logo  without it, the demo keeps SuiteCRM's logo
      *
      * @throws LogoNotPublished nothing is recorded then

@@ -38,7 +38,7 @@ final class StoreDemoRequest extends FormRequest
         return [
             'client_name' => ['bail', 'required', 'string', 'max:100', $this->clientNameRule()],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,gif', 'max:2048'],
-            'prospect_first_name' => ['nullable', 'string', 'max:60', 'not_regex:/[=[:cntrl:]]/'],
+            'prospect_first_name' => ['required', 'string', 'max:60', 'not_regex:/[=[:cntrl:]]/'],
             // Two letters or digits at least: the login is made from it.
             'prospect_last_name' => ['bail', 'required', 'string', 'max:60', 'not_regex:/[=[:cntrl:]]/', 'regex:/[\p{L}\p{N}]{2}/u'],
             'prospect_email' => ['bail', 'required', 'string', 'max:255', 'email', 'regex:/^[^\s@=]+@[^\s@=]+\.[a-z]{2,}$/'],
@@ -101,14 +101,14 @@ final class StoreDemoRequest extends FormRequest
     /**
      * The fields to save.
      *
-     * @return array{client_name: string, server_id: int, prospect_first_name: string|null, prospect_last_name: string, prospect_email: string, extensions: list<DemoExtension>, demo_data: bool}
+     * @return array{client_name: string, server_id: int, prospect_first_name: string, prospect_last_name: string, prospect_email: string, extensions: list<DemoExtension>, demo_data: bool}
      */
     public function details(): array
     {
         return [
             'client_name' => $this->string('client_name')->toString(),
             'server_id' => $this->integer('server_id'),
-            'prospect_first_name' => $this->filled('prospect_first_name') ? $this->string('prospect_first_name')->toString() : null,
+            'prospect_first_name' => $this->string('prospect_first_name')->toString(),
             'prospect_last_name' => $this->string('prospect_last_name')->toString(),
             'prospect_email' => $this->string('prospect_email')->toString(),
             'extensions' => array_values($this->enums('extensions', DemoExtension::class)),

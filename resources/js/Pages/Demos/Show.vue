@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { LteCard } from '@adminlte/vue';
-import { Head, router, usePage, usePoll } from '@inertiajs/vue3';
+import { LteCard, LteTabs } from '@adminlte/vue';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
+import DetailField from '@/Components/DetailField.vue';
+import FormTab from '@/Components/FormTab.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import demoRoutes from '@/routes/demos';
@@ -26,6 +28,9 @@ const inProgress = computed(() => ['creating', 'deleting'].includes(props.demo.s
 const isDeletion = computed(
     () => props.demo.status === 'deleting' || props.demo.failure === 'deletion',
 );
+
+// No credentials to hand over while the demo failed or goes away.
+const hasCredentials = computed(() => ['creating', 'ready'].includes(props.demo.status));
 
 // The page follows the creation, or the deletion, until its end. A deleted demo
 // is no longer found: back to the list.
@@ -117,13 +122,6 @@ function retry(): void {
         },
     );
 }
-
-const createdAt = computed(() =>
-    new Date(props.demo.created_at).toLocaleString('fr-FR', {
-        dateStyle: 'short',
-        timeStyle: 'short',
-    }),
-);
 </script>
 
 <template>
@@ -139,6 +137,9 @@ const createdAt = computed(() =>
             ]"
         >
             <template #actions>
+                <Link :href="demoRoutes.index.url()" class="btn btn-outline-secondary">
+                    {{ trans('common.form.back') }}
+                </Link>
                 <button
                     v-if="demo.can.delete"
                     type="button"
@@ -197,122 +198,178 @@ const createdAt = computed(() =>
                 </a>
             </div>
 
-            <div class="row g-3">
-                <div v-if="!isDeletion" class="col-lg-7">
-                    <LteCard :title="trans('demos.show.progress')" icon="bi-list-check">
-                        <template #tools>
-                            <span
-                                :class="`badge text-bg-${demoStatusTheme[demo.status]}`"
-                                role="status"
-                            >
-                                {{ trans(`demos.status.${demo.status}`) }}
-                            </span>
-                        </template>
-
-                        <ol class="list-unstyled mb-0">
-                            <li v-for="step in steps" :key="step.key" class="d-flex gap-3 mb-3">
-                                <span class="step-icon">
-                                    <span
-                                        v-if="step.status === 'running'"
-                                        class="spinner-border spinner-border-sm text-primary"
-                                        aria-hidden="true"
-                                    ></span>
-                                    <i
-                                        v-else
-                                        :class="`bi ${stepIcons[step.status]}`"
-                                        aria-hidden="true"
-                                    ></i>
-                                </span>
-                                <div :class="{ 'text-body-secondary': step.status === 'pending' }">
-                                    <strong>{{ trans(`demos.stages.${step.key}`) }}</strong>
-                                    <div v-if="step.detail" class="small text-body-secondary">
-                                        {{ step.detail }}
-                                    </div>
-                                </div>
-                            </li>
-                        </ol>
-
-                        <p v-if="demo.status === 'creating'" class="form-text mb-0">
-                            {{ trans('demos.show.background') }}
-                        </p>
-                        <a v-if="demo.run_url" :href="demo.run_url" target="_blank" rel="noopener">
-                            {{ trans('demos.show.run') }}
-                        </a>
-                    </LteCard>
-
-                    <LteCard
-                        v-if="demo.status === 'creating' || demo.status === 'ready'"
-                        :title="trans('demos.show.credentials')"
-                        icon="bi-key"
-                        theme="success"
-                        variant="outline"
-                        class="mt-3"
+            <LteTabs class="framed-tabs">
+                <FormTab
+                    id="general"
+                    :title="trans('common.form.general_tab')"
+                    icon="bi-info-circle"
+                >
+                    <div
+                        class="d-flex flex-column gap-3"
+                        :class="isDeletion ? 'col-12' : 'col-lg-6'"
                     >
-                        <p v-if="demo.status === 'creating'">
-                            {{ trans('demos.show.credentials_pending') }}
-                        </p>
-                        <dl class="row mb-0">
-                            <dt class="col-sm-5">{{ trans('demos.show.address') }}</dt>
-                            <dd class="col-sm-7 text-break">https://{{ demo.host }}</dd>
-                            <dt class="col-sm-5">{{ trans('demos.show.login') }}</dt>
-                            <dd class="col-sm-7 text-break">{{ demo.prospect.login }}</dd>
-                            <dt class="col-sm-5">{{ trans('demos.show.password') }}</dt>
-                            <dd class="col-sm-7">
-                                <span
-                                    v-if="password"
-                                    class="d-inline-flex align-items-center flex-wrap gap-2"
-                                >
-                                    <code class="fs-6">{{ password }}</code>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-outline-secondary"
-                                        @click="copyPassword"
+                        <LteCard :title="trans('demos.show.demo')" icon="bi-window">
+                            <p v-if="demo.status === 'creating'">
+                                {{ trans('demos.show.credentials_pending') }}
+                            </p>
+                            <dl class="row mb-0">
+                                <DetailField class="col-12" :label="trans('demos.show.address')">
+                                    <a
+                                        v-if="demo.status === 'ready'"
+                                        :href="`https://${demo.host}`"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://{{ demo.host }}</a
                                     >
-                                        {{
-                                            trans(copied ? 'demos.show.copied' : 'demos.show.copy')
-                                        }}
-                                    </button>
-                                </span>
-                                <span v-else class="text-body-secondary">
-                                    {{ trans('demos.show.password_gone') }}
-                                </span>
-                            </dd>
-                        </dl>
-                        <div v-if="password" class="alert alert-warning mb-0 mt-2">
-                            {{ trans('demos.show.password_once') }}
-                        </div>
-                    </LteCard>
-                </div>
+                                    <template v-else>https://{{ demo.host }}</template>
+                                </DetailField>
+                                <template v-if="hasCredentials">
+                                    <DetailField
+                                        class="col-md-6"
+                                        :label="trans('demos.show.login')"
+                                    >
+                                        {{ demo.prospect.login }}
+                                    </DetailField>
+                                    <DetailField
+                                        class="col-md-6"
+                                        :label="trans('demos.show.password')"
+                                    >
+                                        <span
+                                            v-if="password"
+                                            class="d-inline-flex align-items-center flex-wrap gap-2"
+                                        >
+                                            <code class="fs-6">{{ password }}</code>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                @click="copyPassword"
+                                            >
+                                                {{
+                                                    trans(
+                                                        copied
+                                                            ? 'demos.show.copied'
+                                                            : 'demos.show.copy',
+                                                    )
+                                                }}
+                                            </button>
+                                        </span>
+                                        <span v-else class="text-body-secondary">
+                                            {{ trans('demos.show.password_gone') }}
+                                        </span>
+                                    </DetailField>
+                                </template>
+                            </dl>
+                            <div v-if="password" class="alert alert-warning mb-0">
+                                {{ trans('demos.show.password_once') }}
+                            </div>
+                        </LteCard>
 
-                <div class="col-lg-5">
-                    <LteCard :title="trans('demos.show.details')" icon="bi-info-circle">
-                        <dl class="row mb-0">
-                            <dt class="col-sm-4">{{ trans('demos.fields.server') }}</dt>
-                            <dd class="col-sm-8">{{ demo.server }}</dd>
-                            <dt class="col-sm-4">{{ trans('demos.show.prospect') }}</dt>
-                            <dd class="col-sm-8 text-break">
-                                {{ demo.prospect.name }}<br />{{ demo.prospect.email }}
-                            </dd>
-                            <dt class="col-sm-4">{{ trans('demos.fields.extensions') }}</dt>
-                            <dd class="col-sm-8">
-                                {{ demo.extensions.join(', ') || trans('demos.show.no_extension') }}
-                            </dd>
-                            <dt class="col-sm-4">{{ trans('demos.show.logo') }}</dt>
-                            <dd class="col-sm-8">
-                                {{
-                                    demo.has_logo
-                                        ? trans('demos.show.logo_client')
-                                        : trans('demos.show.logo_default')
-                                }}
-                            </dd>
-                            <dt class="col-sm-4">{{ trans('demos.show.created_by') }}</dt>
-                            <dd class="col-sm-8">{{ demo.created_by }}</dd>
-                            <dt class="col-sm-4">{{ trans('demos.show.created_at') }}</dt>
-                            <dd class="col-sm-8 mb-0">{{ createdAt }}</dd>
-                        </dl>
-                    </LteCard>
-                </div>
-            </div>
+                        <LteCard
+                            :title="trans('demos.show.contact')"
+                            icon="bi-person"
+                            class="flex-grow-1"
+                        >
+                            {{ demo.prospect.name }}<br />{{ demo.prospect.email }}
+                        </LteCard>
+                    </div>
+
+                    <div v-if="!isDeletion" class="col-lg-6">
+                        <LteCard
+                            :title="trans('demos.show.installation')"
+                            icon="bi-list-check"
+                            class="h-100"
+                        >
+                            <template #tools>
+                                <span
+                                    :class="`badge text-bg-${demoStatusTheme[demo.status]}`"
+                                    role="status"
+                                >
+                                    {{ trans(`demos.status.${demo.status}`) }}
+                                </span>
+                            </template>
+
+                            <ol class="list-unstyled mb-0">
+                                <li v-for="step in steps" :key="step.key" class="d-flex gap-3 mb-3">
+                                    <span class="step-icon">
+                                        <span
+                                            v-if="step.status === 'running'"
+                                            class="spinner-border spinner-border-sm text-primary"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <i
+                                            v-else
+                                            :class="`bi ${stepIcons[step.status]}`"
+                                            aria-hidden="true"
+                                        ></i>
+                                    </span>
+                                    <div
+                                        :class="{
+                                            'text-body-secondary': step.status === 'pending',
+                                        }"
+                                    >
+                                        <strong>{{ trans(`demos.stages.${step.key}`) }}</strong>
+                                        <div v-if="step.detail" class="small text-body-secondary">
+                                            {{ step.detail }}
+                                        </div>
+                                    </div>
+                                </li>
+                            </ol>
+
+                            <p v-if="demo.status === 'creating'" class="form-text">
+                                {{ trans('demos.show.background') }}
+                            </p>
+                            <a
+                                v-if="demo.run_url"
+                                :href="demo.run_url"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                {{ trans('demos.show.run') }}
+                            </a>
+                        </LteCard>
+                    </div>
+                </FormTab>
+
+                <FormTab id="technical" :title="trans('common.form.technical_tab')" icon="bi-gear">
+                    <div class="col-lg-6">
+                        <LteCard
+                            :title="trans('demos.show.configuration')"
+                            icon="bi-sliders"
+                            class="h-100"
+                        >
+                            <dl class="row mb-n3">
+                                <DetailField class="col-12" :label="trans('demos.fields.server')">
+                                    {{ demo.server }}
+                                </DetailField>
+                                <DetailField class="col-12" :label="trans('demos.show.logo')">
+                                    {{
+                                        trans(
+                                            demo.has_logo
+                                                ? 'demos.show.logo_client'
+                                                : 'demos.show.logo_default',
+                                        )
+                                    }}
+                                </DetailField>
+                            </dl>
+                        </LteCard>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <LteCard
+                            :title="trans('demos.show.extensions')"
+                            icon="bi-puzzle"
+                            class="h-100"
+                        >
+                            <ul v-if="demo.extensions.length" class="mb-0 ps-3">
+                                <li v-for="extension in demo.extensions" :key="extension">
+                                    {{ extension }}
+                                </li>
+                            </ul>
+                            <template v-else>{{ trans('demos.show.no_extension') }}</template>
+                        </LteCard>
+                    </div>
+                </FormTab>
+            </LteTabs>
         </PageContent>
 
         <DeleteDemoModal v-model="demoToDelete" />

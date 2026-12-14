@@ -111,7 +111,7 @@ final class DemoController extends Controller
         Gate::authorize('view', $demo);
 
         return Inertia::render('Demos/Show', [
-            'demo' => new DemoResource($demo->load(['server', 'creator'])),
+            'demo' => new DemoResource($demo->load('server')),
         ]);
     }
 
