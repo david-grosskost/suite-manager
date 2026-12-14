@@ -4,9 +4,9 @@
 return [
     'roles' => [
         'administrator' => 'Administrateur',
-        'developer' => 'Développeur',
-        'consultant' => 'Consultant',
         'salesperson' => 'Commercial',
+        'consultant' => 'Consultant',
+        'support' => 'Support',
     ],
 
     'fields' => [

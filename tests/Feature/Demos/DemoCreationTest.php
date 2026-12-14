@@ -26,7 +26,7 @@ beforeEach(function (): void {
         'services.github.owner' => 'example',
         'demos.domain' => 'example.com',
     ]);
-    $this->salesperson = User::factory()->salesperson()->create();
+    $this->creator = User::factory()->limitedToOwnDemos()->create();
     $this->server = Server::factory()->create(['name' => 'vps-one', 'host' => 'vps-one.example.com']);
 });
 
@@ -96,7 +96,7 @@ describe('form', function (): void {
         Server::factory()->create(['hosts_demos' => false]);
         Server::factory()->retired()->create();
 
-        $this->actingAs($this->salesperson)->get(route('demos.create'))
+        $this->actingAs($this->creator)->get(route('demos.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Demos/Create')
@@ -120,7 +120,7 @@ describe('creation', function (): void {
     it('records the demo, launches the workflow and shows the password once', function (): void {
         $gitHub = fakeGitHub();
 
-        $response = $this->actingAs($this->salesperson)->post(route('demos.store'), demoForm());
+        $response = $this->actingAs($this->creator)->post(route('demos.store'), demoForm());
 
         $demo = Demo::query()->sole();
         $response->assertRedirect(route('demos.show', $demo));
@@ -128,7 +128,7 @@ describe('creation', function (): void {
         expect($demo->slug)->toBe('l-atelier-martin')
             ->and($demo->status)->toBe(DemoStatus::Creating)
             ->and($demo->run_id)->toBe(77)
-            ->and($demo->user_id)->toBe($this->salesperson->id)
+            ->and($demo->user_id)->toBe($this->creator->id)
             ->and($demo->logo_url)->toBeNull()
             ->and($demo->extensions->all())->toBe([DemoExtension::FrenchCompanyFields, DemoExtension::FrenchCompanyValidation]);
 
@@ -170,7 +170,7 @@ describe('creation', function (): void {
     it('publishes the logo with its own token, without naming the client', function (): void {
         $gitHub = fakeGitHub();
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->creator)
             ->post(route('demos.store'), demoForm(['logo' => pngFile('atelier-martin.png')]))
             ->assertSessionHasNoErrors();
 
@@ -193,7 +193,7 @@ describe('creation', function (): void {
     it('records nothing when the logo cannot be published', function (): void {
         $gitHub = fakeGitHub([CreateFile::class => MockResponse::make(['message' => 'Not Found'], 404)]);
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->creator)
             ->post(route('demos.store'), demoForm(['logo' => pngFile('logo.png')]))
             ->assertSessionHasErrors(['logo' => __('demos.errors.logo_not_published')]);
 
@@ -204,7 +204,7 @@ describe('creation', function (): void {
     it('keeps the demo as failed when GitHub refuses the request', function (): void {
         fakeGitHub([DispatchWorkflow::class => MockResponse::make(['message' => 'Forbidden'], 403)]);
 
-        $this->actingAs($this->salesperson)->post(route('demos.store'), demoForm());
+        $this->actingAs($this->creator)->post(route('demos.store'), demoForm());
 
         $demo = Demo::query()->sole();
         expect($demo->status)->toBe(DemoStatus::Failed)->and($demo->failure)->toBe(DemoFailure::Launch);
@@ -218,7 +218,7 @@ describe('creation', function (): void {
         $gitHub = fakeGitHub();
         Demo::factory()->create(['slug' => 'taken']);
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->creator)
             ->post(route('demos.store'), demoForm([$field => value($value)]))
             ->assertSessionHasErrors($field);
 
@@ -241,7 +241,7 @@ describe('creation', function (): void {
     it('refuses a server that does not host demos', function (): void {
         $server = Server::factory()->create(['hosts_demos' => false]);
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->creator)
             ->post(route('demos.store'), demoForm(['server_id' => $server->id]))
             ->assertSessionHasErrors('server_id');
     });
@@ -305,25 +305,25 @@ describe('follow-up', function (): void {
 });
 
 describe('access to a demo', function (): void {
-    it('is for its salesperson and the roles that see every demo', function (): void {
-        $demo = Demo::factory()->for($this->salesperson, 'creator')->create();
+    it('is for its creator and the people who see every demo', function (): void {
+        $demo = Demo::factory()->for($this->creator, 'creator')->create();
 
-        $this->actingAs($this->salesperson)->get(route('demos.show', $demo))->assertOk();
-        $this->actingAs(User::factory()->salesperson()->create())->get(route('demos.show', $demo))->assertForbidden();
+        $this->actingAs($this->creator)->get(route('demos.show', $demo))->assertOk();
+        $this->actingAs(User::factory()->limitedToOwnDemos()->create())->get(route('demos.show', $demo))->assertForbidden();
         $this->actingAs(User::factory()->administrator()->create())->get(route('demos.show', $demo))
             ->assertInertia(fn (Assert $page) => $page->where('demo.run_url', $demo->run_url));
     });
 
     it('lets a failed creation, and only that, be launched again', function (): void {
         $gitHub = fakeGitHub();
-        $failed = Demo::factory()->failed()->for($this->salesperson, 'creator')->create();
-        $creating = Demo::factory()->for($this->salesperson, 'creator')->create();
+        $failed = Demo::factory()->failed()->for($this->creator, 'creator')->create();
+        $creating = Demo::factory()->for($this->creator, 'creator')->create();
 
-        $this->actingAs(User::factory()->salesperson()->create())->post(route('demos.retry', $failed))->assertForbidden();
-        $this->actingAs($this->salesperson)->post(route('demos.retry', $creating))->assertForbidden();
+        $this->actingAs(User::factory()->limitedToOwnDemos()->create())->post(route('demos.retry', $failed))->assertForbidden();
+        $this->actingAs($this->creator)->post(route('demos.retry', $creating))->assertForbidden();
         $gitHub->assertNothingSent();
 
-        $this->actingAs($this->salesperson)->post(route('demos.retry', $failed))->assertRedirect(route('demos.show', $failed));
+        $this->actingAs($this->creator)->post(route('demos.retry', $failed))->assertRedirect(route('demos.show', $failed));
 
         expect($failed->refresh()->status)->toBe(DemoStatus::Creating)
             ->and($failed->failure)->toBeNull()

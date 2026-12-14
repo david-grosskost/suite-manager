@@ -6,7 +6,7 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    $this->salesperson = User::factory()->salesperson()->create(['first_name' => 'Julie', 'last_name' => 'Bernard']);
+    $this->creator = User::factory()->limitedToOwnDemos()->create(['first_name' => 'Julie', 'last_name' => 'Bernard']);
     $this->admin = User::factory()->administrator()->create(['first_name' => 'Alice', 'last_name' => 'Zola']);
 });
 
@@ -29,11 +29,11 @@ it('is closed to guests and to people without a role', function (): void {
     $this->actingAs($user)->getJson(route('demos.data', demosPage()))->assertForbidden();
 });
 
-it('shows salespeople their own demos, and every demo to the other roles', function (): void {
-    Demo::factory()->for($this->salesperson, 'creator')->create(['client_name' => 'Mine']);
+it('shows their own demos to the people limited to them, and every demo to the others', function (): void {
+    Demo::factory()->for($this->creator, 'creator')->create(['client_name' => 'Mine']);
     Demo::factory()->for($this->admin, 'creator')->create(['client_name' => 'Other']);
 
-    $this->actingAs($this->salesperson)->get(route('demos.index'))
+    $this->actingAs($this->creator)->get(route('demos.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('Demos/Index')
             ->where('auth.can.view_demos', true)
@@ -59,7 +59,7 @@ it('counts only the demos being created or deleted', function (): void {
 });
 
 it('searches the client, the server and the creator', function (string $words): void {
-    Demo::factory()->for($this->salesperson, 'creator')
+    Demo::factory()->for($this->creator, 'creator')
         ->for(Server::factory()->state(['name' => 'vps-one']))
         ->create(['client_name' => 'Atelier Martin', 'slug' => 'atelier-martin']);
     Demo::factory()->for($this->admin, 'creator')
@@ -73,7 +73,7 @@ it('searches the client, the server and the creator', function (string $words): 
 })->with(['martin', 'atelier-martin', 'vps-one', 'julie bernard']);
 
 it('sorts on each column', function (string $column): void {
-    Demo::factory()->for($this->salesperson, 'creator')
+    Demo::factory()->for($this->creator, 'creator')
         ->for(Server::factory()->state(['name' => 'vps-a']))
         ->create(['client_name' => 'A', 'created_at' => now()->subDay()]);
     Demo::factory()->failed()->for($this->admin, 'creator')

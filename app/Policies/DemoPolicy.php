@@ -9,7 +9,8 @@ use App\Models\Demo;
 use App\Models\User;
 
 /**
- * A salesperson sees and acts on their own demos; the other roles on all.
+ * People see and act on their own demos (demos.view-own) or on all of them
+ * (demos.view-all).
  */
 final class DemoPolicy
 {
@@ -56,7 +57,7 @@ final class DemoPolicy
     }
 
     /**
-     * Open the run on GitHub: salespeople have no GitHub account.
+     * Open the run on GitHub: for the people who see every demo.
      */
     public function viewRun(User $actor, Demo $demo): bool
     {

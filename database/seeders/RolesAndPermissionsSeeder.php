@@ -28,5 +28,8 @@ class RolesAndPermissionsSeeder extends Seeder
 
             $role->syncPermissions($roleName->permissions());
         }
+
+        // Roles that no longer exist: their accounts stay, without a role.
+        Role::query()->whereNotIn('name', array_column(RoleName::cases(), 'value'))->delete();
     }
 }

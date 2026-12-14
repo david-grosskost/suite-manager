@@ -11,25 +11,25 @@ beforeEach(function (): void {
 });
 
 describe('access', function (): void {
-    it('is refused to people without the users.manage permission', function (RoleName $role): void {
-        $user = User::factory()->withRole($role)->create();
+    it('is refused to people without the users.manage permission', function (): void {
+        $user = User::factory()->limitedToOwnDemos()->create();
 
         $this->actingAs($user)->get(route('users.index'))->assertForbidden();
         $this->actingAs($user)->post(route('users.store'), [
             'first_name' => 'Bob', 'last_name' => 'Martin', 'email' => 'bob@example.com', 'role' => 'administrator',
         ])->assertForbidden();
         $this->actingAs($user)->post(route('users.deactivate', $this->admin))->assertForbidden();
-    })->with([RoleName::Developer, RoleName::Consultant, RoleName::Salesperson]);
+    });
 
     it('sends guests to the sign-in page', function (): void {
         $this->get(route('users.index'))->assertRedirect(route('login'));
     });
 
-    it('shows the Administration menu to administrators only', function (): void {
+    it('shows the Administration menu only to the people who may use it', function (): void {
         $this->actingAs($this->admin)->get('/')
             ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_users', true));
 
-        $this->actingAs(User::factory()->salesperson()->create())->get('/')
+        $this->actingAs(User::factory()->limitedToOwnDemos()->create())->get('/')
             ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_users', false));
     });
 });
@@ -98,7 +98,7 @@ describe('list', function (): void {
 
     it('searches every word in the names, e-mail address and role', function (): void {
         User::factory()->salesperson()->create(['first_name' => 'Anne', 'last_name' => 'Durand', 'email' => 'anne@example.com']);
-        User::factory()->withRole(RoleName::Consultant)->create(['first_name' => 'Anne', 'last_name' => 'Martin', 'email' => 'am@example.com']);
+        User::factory()->withRole(RoleName::Support)->create(['first_name' => 'Anne', 'last_name' => 'Martin', 'email' => 'am@example.com']);
         User::factory()->salesperson()->create(['first_name' => 'Paul', 'last_name' => 'Durand', 'email' => 'pd@example.com']);
 
         $search = fn (string $words) => $this->actingAs($this->admin)
@@ -107,7 +107,7 @@ describe('list', function (): void {
         $search('durand anne')->assertJsonPath('recordsTotal', 4)->assertJsonPath('recordsFiltered', 1)
             ->assertJsonPath('data.0.email', 'anne@example.com');
         $search('commercial')->assertJsonPath('recordsFiltered', 2);
-        $search('anne consultant')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'Anne Martin');
+        $search('anne support')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'Anne Martin');
         $search('100%')->assertJsonPath('recordsFiltered', 0);
     });
 
@@ -131,7 +131,7 @@ describe('list', function (): void {
     });
 
     it('is refused to people without the users.manage permission', function (): void {
-        $this->actingAs(User::factory()->salesperson()->create())
+        $this->actingAs(User::factory()->limitedToOwnDemos()->create())
             ->getJson(route('users.data', usersPage()))
             ->assertForbidden();
     });
@@ -207,7 +207,7 @@ describe('edit', function (): void {
             'first_name' => 'Nouveau',
             'last_name' => 'Nom',
             'email' => 'nouveau@example.com',
-            'role' => 'consultant',
+            'role' => 'support',
         ])->assertRedirect(route('users.index'));
 
         $user->refresh();
@@ -215,7 +215,7 @@ describe('edit', function (): void {
             ->and($user->last_name)->toBe('Nom')
             ->and($user->name)->toBe('Nouveau Nom')
             ->and($user->email)->toBe('nouveau@example.com')
-            ->and($user->role())->toBe(RoleName::Consultant)
+            ->and($user->role())->toBe(RoleName::Support)
             ->and($user->roles)->toHaveCount(1);
     });
 

@@ -37,7 +37,7 @@ Deux conséquences, valables aussi en prod :
    Laratrust, Saloon, Wayfinder, Boost et les fichiers de `.ai/` ; Docker et commandes
    make ; base de données ; contrôles de qualité (lint, analyse statique, tests).
 3. **Connexion, rôles et utilisateurs (4 à 6 h)** : pas d'inscription libre ; rôles
-   administrateur, développeur, consultant, commercial ; écran de gestion des
+   administrateur, commercial, consultant, support (tous les droits pour l'instant) ; écran de gestion des
    utilisateurs (liste, création, rôle, désactivation).
 4. **Serveurs (3 à 5 h)** : nom, adresse, hébergeur, empreinte SSH, cases démos / staging
    / prods ; le formulaire du commercial ne propose que les serveurs « démos » ; ajouter

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\PermissionName;
 use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -54,7 +55,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * An administrator (manages users and servers).
+     * An administrator.
      */
     public function administrator(): static
     {
@@ -62,11 +63,27 @@ class UserFactory extends Factory
     }
 
     /**
-     * A salesperson (creates demos for prospects).
+     * A salesperson.
      */
     public function salesperson(): static
     {
         return $this->withRole(RoleName::Salesperson);
+    }
+
+    /**
+     * Give the user permissions without a role, to test each one apart.
+     */
+    public function withPermissions(PermissionName ...$permissions): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->givePermissions($permissions));
+    }
+
+    /**
+     * Someone who creates demos and only sees their own.
+     */
+    public function limitedToOwnDemos(): static
+    {
+        return $this->withPermissions(PermissionName::ViewOwnDemos, PermissionName::CreateDemos, PermissionName::DeleteDemos);
     }
 
     /**

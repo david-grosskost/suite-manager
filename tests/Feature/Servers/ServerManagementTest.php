@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\RoleName;
 use App\Models\HostingProvider;
 use App\Models\Server;
 use App\Models\User;
@@ -43,8 +42,8 @@ function serversPage(array $parameters = []): array
 }
 
 describe('access', function (): void {
-    it('is refused to people without the servers.manage permission', function (RoleName $role): void {
-        $user = User::factory()->withRole($role)->create();
+    it('is refused to people without the servers.manage permission', function (): void {
+        $user = User::factory()->limitedToOwnDemos()->create();
         $server = Server::factory()->create();
 
         $this->actingAs($user)->get(route('servers.index'))->assertForbidden();
@@ -54,17 +53,17 @@ describe('access', function (): void {
         $this->actingAs($user)->post(route('servers.retire', $server))->assertForbidden();
 
         expect(Server::query()->count())->toBe(1);
-    })->with([RoleName::Developer, RoleName::Consultant, RoleName::Salesperson]);
+    });
 
     it('sends guests to the sign-in page', function (): void {
         $this->get(route('servers.index'))->assertRedirect(route('login'));
     });
 
-    it('shows the Serveurs menu item to administrators only', function (): void {
+    it('shows the Serveurs menu item only to the people who may use it', function (): void {
         $this->actingAs($this->admin)->get('/')
             ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_servers', true));
 
-        $this->actingAs(User::factory()->salesperson()->create())->get('/')
+        $this->actingAs(User::factory()->limitedToOwnDemos()->create())->get('/')
             ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_servers', false));
     });
 });

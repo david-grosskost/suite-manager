@@ -16,8 +16,8 @@ use Saloon\Http\Faking\MockResponse;
 beforeEach(function (): void {
     Queue::fake();
     config(['services.github.token' => 'main-token', 'services.github.owner' => 'example']);
-    $this->salesperson = User::factory()->salesperson()->create();
-    $this->demo = Demo::factory()->ready()->for($this->salesperson, 'creator')->create(['slug' => 'atelier-martin', 'run_id' => 1]);
+    $this->creator = User::factory()->limitedToOwnDemos()->create();
+    $this->demo = Demo::factory()->ready()->for($this->creator, 'creator')->create(['slug' => 'atelier-martin', 'run_id' => 1]);
 });
 
 afterEach(fn () => MockClient::destroyGlobal());
@@ -55,7 +55,7 @@ function followDeletion(Demo $demo, string $status, ?string $conclusion): Follow
 it('launches the deletion with nothing to type', function (): void {
     $gitHub = gitHubDeletion();
 
-    $this->actingAs($this->salesperson)->delete(route('demos.destroy', $this->demo))
+    $this->actingAs($this->creator)->delete(route('demos.destroy', $this->demo))
         ->assertRedirect(route('demos.index'));
 
     expect($this->demo->refresh()->status)->toBe(DemoStatus::Deleting)->and($this->demo->run_id)->toBe(88);
@@ -73,7 +73,7 @@ it('launches the deletion with nothing to type', function (): void {
 it('changes nothing when GitHub refuses the request', function (): void {
     gitHubDeletion(403);
 
-    $this->actingAs($this->salesperson)->delete(route('demos.destroy', $this->demo))->assertRedirect(route('demos.index'));
+    $this->actingAs($this->creator)->delete(route('demos.destroy', $this->demo))->assertRedirect(route('demos.index'));
 
     expect($this->demo->refresh()->status)->toBe(DemoStatus::Ready);
     Queue::assertNothingPushed();
@@ -83,17 +83,17 @@ it('changes nothing when GitHub refuses the request', function (): void {
 it('is refused on the demo of someone else and while a run is at work', function (): void {
     $gitHub = gitHubDeletion();
 
-    $this->actingAs(User::factory()->salesperson()->create())->delete(route('demos.destroy', $this->demo))->assertForbidden();
+    $this->actingAs(User::factory()->limitedToOwnDemos()->create())->delete(route('demos.destroy', $this->demo))->assertForbidden();
 
     foreach ([DemoStatus::Creating, DemoStatus::Deleting] as $status) {
         $this->demo->update(['status' => $status]);
-        $this->actingAs($this->salesperson)->delete(route('demos.destroy', $this->demo))->assertForbidden();
+        $this->actingAs($this->creator)->delete(route('demos.destroy', $this->demo))->assertForbidden();
     }
 
     $gitHub->assertNothingSent();
 });
 
-it('is open to the roles that see every demo', function (): void {
+it('is open to the people who see every demo', function (): void {
     gitHubDeletion();
 
     $this->actingAs(User::factory()->administrator()->create())->delete(route('demos.destroy', $this->demo))
@@ -119,8 +119,8 @@ it('keeps a demo whose deletion failed, to be deleted again but not created agai
 
     expect($this->demo->refresh()->status)->toBe(DemoStatus::Failed)
         ->and($this->demo->failure)->toBe(DemoFailure::Deletion)
-        ->and($this->salesperson->can('delete', $this->demo))->toBeTrue()
-        ->and($this->salesperson->can('retry', $this->demo))->toBeFalse();
+        ->and($this->creator->can('delete', $this->demo))->toBeTrue()
+        ->and($this->creator->can('retry', $this->demo))->toBeFalse();
 });
 
 it('marks as failed a deletion that cannot be followed', function (): void {

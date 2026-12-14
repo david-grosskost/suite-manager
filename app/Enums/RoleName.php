@@ -3,15 +3,15 @@
 namespace App\Enums;
 
 /**
- * The roles of the suite-manager, seeded by RolesAndPermissionsSeeder.
- * The code checks permissions, never role names.
+ * The roles (user groups) of the suite-manager, seeded by
+ * RolesAndPermissionsSeeder. The code checks permissions, never role names.
  */
 enum RoleName: string
 {
     case Administrator = 'administrator';
-    case Developer = 'developer';
-    case Consultant = 'consultant';
     case Salesperson = 'salesperson';
+    case Consultant = 'consultant';
+    case Support = 'support';
 
     /**
      * The role's name shown in the pages.
@@ -22,24 +22,13 @@ enum RoleName: string
     }
 
     /**
-     * What the role may do.
+     * What the role may do: everything for now, whatever the role. The rights
+     * of each one will be narrowed here later.
      *
      * @return list<PermissionName>
      */
     public function permissions(): array
     {
-        return match ($this) {
-            self::Administrator => PermissionName::cases(),
-            self::Developer, self::Consultant => [
-                PermissionName::ViewAllDemos,
-                PermissionName::CreateDemos,
-                PermissionName::DeleteDemos,
-            ],
-            self::Salesperson => [
-                PermissionName::ViewOwnDemos,
-                PermissionName::CreateDemos,
-                PermissionName::DeleteDemos,
-            ],
-        };
+        return PermissionName::cases();
     }
 }
