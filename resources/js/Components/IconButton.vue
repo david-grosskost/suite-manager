@@ -20,7 +20,13 @@ let tooltip: Tooltip | null = null;
 
 onMounted(() => {
     if (element.value) {
-        tooltip = new Tooltip(element.value, { title: props.label, trigger: 'hover focus' });
+        tooltip = new Tooltip(element.value, {
+            title: props.label,
+            trigger: 'hover focus',
+            // No fade: Bootstrap would fail at its end when the button is gone
+            // by then (click leading to another page, list reloaded).
+            animation: false,
+        });
     }
 });
 
