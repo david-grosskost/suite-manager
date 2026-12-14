@@ -9,6 +9,7 @@ return [
 
     'repository' => env('DEMO_REPOSITORY', 'suitecrm-core'),
 
-    // Public repository where the clients' logos are published for the workflow.
-    'assets_repository' => env('DEMO_ASSETS_REPOSITORY', 'suite-manager-assets'),
+    // The workflow downloads the client's logo from the suite-manager: GitHub
+    // must reach it, which is not the case of a development machine.
+    'logos' => env('DEMO_LOGOS', env('APP_ENV') !== 'local'),
 ];

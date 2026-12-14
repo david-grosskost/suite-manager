@@ -19,7 +19,10 @@ use Illuminate\Support\Str;
  */
 final class RefreshDemoProgress
 {
-    public function __construct(private readonly GetWorkflowRunProgress $getProgress) {}
+    public function __construct(
+        private readonly GetWorkflowRunProgress $getProgress,
+        private readonly RemoveLogo $removeLogo,
+    ) {}
 
     public function handle(Demo $demo, int $runId): void
     {
@@ -53,6 +56,7 @@ final class RefreshDemoProgress
 
         if ($run->succeeded()) {
             $demo->delete();
+            $this->removeLogo->handle($demo);
         } else {
             $demo->update(['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion]);
         }

@@ -29,6 +29,7 @@ return [
         'address' => 'Adresse de la démo :',
         'address_empty' => 'L’adresse de la démo s’affiche ici.',
         'logo_help' => 'PNG, JPEG ou GIF, 2 Mo au plus. Sans logo, la démo garde celui de SuiteCRM.',
+        'logo_local' => 'Le logo ne s’ajoute qu’en production : GitHub ne peut pas le télécharger depuis un poste de développement.',
         'logo_preview' => 'Aperçu du logo',
         'logo_remove' => 'Retirer le logo',
         'prospect_help' => 'Son compte est créé avec un mot de passe à usage unique, qu’il change à la première connexion.',

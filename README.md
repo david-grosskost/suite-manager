@@ -11,7 +11,7 @@ Tout tourne dans Docker, derrière le [reverse-proxy](https://github.com/david-g
 | Environnement | Adresse |
 |---|---|
 | local | https://suite-manager.dev.localhost |
-| prod | https://suite-manager.david-grosskost.fr (étape 8 du plan) |
+| prod | https://suite-manager.david-grosskost.fr ([mise en production](docs/production.md)) |
 
 ## Prérequis
 
@@ -82,12 +82,12 @@ make app@artisan ARGS='users:create-administrator prenom.nom@exemple.fr Prénom 
 
 | Fichier ou dossier | Contenu |
 |---|---|
-| `.docker/Dockerfile` | image FrankenPHP (PHP 8.4), étape `dev` avec Composer et Node.js |
-| `compose.yaml`, `compose.local.yaml` | conteneurs `app`, `queue`, `db` ; en local `vite` et `mailpit` |
+| `.docker/Dockerfile` | image FrankenPHP (PHP 8.4), étape `dev` avec Composer et Node.js, étape `production` avec le code et les fichiers JS et CSS |
+| `compose.yaml`, `compose.local.yaml`, `compose.production.yaml` | conteneurs `app`, `queue`, `db` ; en local `vite` et `mailpit` |
 | `.make/` | commandes make : `<domaine>.mk` déclare, `scripts/<domaine>/<action>.sh` fait |
 | `.githooks/` | messages de commit, scripts, fichiers sensibles, secrets (gitleaks) |
 | `.ai/` | règles et skills du projet pour Laravel Boost (et Claude Code) |
-| `docs/` | plan du chantier 7 et plateforme SuiteCRM autour |
+| `docs/` | mise en production, plan du chantier 7 et plateforme SuiteCRM autour |
 
 En local, `vendor/` et `node_modules/` sont dans des volumes Docker, pas dans le dossier
 du projet : lus depuis le disque Windows, ils rendaient chaque page lente (6 à 13 s).
