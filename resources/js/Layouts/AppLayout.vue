@@ -7,6 +7,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
+import autoMergeRoutes from '@/routes/auto-merge';
 import demoRoutes from '@/routes/demos';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import profileRoutes from '@/routes/profile';
@@ -65,6 +66,12 @@ const menu = computed<MenuNode[]>(() => {
             text: trans('common.menu.repositories'),
             href: repositoryRoutes.index.url(),
             icon: 'bi-github',
+        });
+        administration.push({
+            type: 'item',
+            text: trans('common.menu.auto_merge'),
+            href: autoMergeRoutes.index.url(),
+            icon: 'bi-sign-merge-right',
         });
     }
 

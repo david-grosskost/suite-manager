@@ -12,6 +12,7 @@ return [
         'hosting_providers' => 'Hébergeurs',
         'users' => 'Utilisateurs',
         'repositories' => 'Dépôts GitHub',
+        'auto_merge' => 'Fusions automatiques',
     ],
 
     'close' => 'Fermer',

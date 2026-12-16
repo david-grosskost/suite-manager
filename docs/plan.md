@@ -119,3 +119,11 @@ l'App, CI lancée seule). Le suite-manager pose dans chaque dépôt `suitecrm-*`
 `github:sync-repository-settings` (avec `--dry-run`), lancée chaque nuit par le planificateur
 (nouveau conteneur `suite-manager-scheduler`), et page **Administration > Dépôts GitHub**
 (administrateurs, nouvelle permission `repositories.manage`).
+
+Dernière pièce de l'étape D : la **fusion automatique des correctifs**. Toutes les
+15 minutes (production seulement), `github:merge-fixes` fusionne en squash, au nom de l'App,
+les PR de Dependabot qui ne montent que le devkit ou des extensions d'un correctif (seul le
+dernier chiffre monte), une fois `clean` et tous leurs contrôles réussis ; le reste attend une
+relecture. Historique en base (table `auto_merge_decisions`) et page **Administration >
+Fusions automatiques**. Les PR fusionnées par l'App déclenchent la CI et release-please, et
+la règle de `main` n'a plus de dérogation.
