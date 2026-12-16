@@ -28,6 +28,9 @@ services:
     # listen instead of work: reloads the code for each job.
     command: ["php", "artisan", "queue:listen", "--tries=1"]
 
+  scheduler:
+    <<: *laravel-local
+
   # Vite dev server: the pages load their JS and CSS from https://vite-<APP_HOST>,
   # and the browser keeps a websocket open to reload a page as soon as a file
   # changes. Same image as app: the Wayfinder plugin runs php artisan.
