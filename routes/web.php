@@ -83,8 +83,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [HostingProviderController::class, 'store'])->name('store');
         Route::get('/{hosting_provider}/edit', [HostingProviderController::class, 'edit'])->name('edit');
         Route::put('/{hosting_provider}', [HostingProviderController::class, 'update'])->name('update');
-        Route::post('/{hosting_provider}/deactivate', [HostingProviderController::class, 'deactivate'])->name('deactivate');
-        Route::post('/{hosting_provider}/reactivate', [HostingProviderController::class, 'reactivate'])->name('reactivate');
     });
 
     Route::middleware('permission:repositories.manage')->prefix('repositories')->name('repositories.')->group(function () {

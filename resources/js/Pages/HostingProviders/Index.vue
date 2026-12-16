@@ -1,31 +1,16 @@
 <script setup lang="ts">
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { LteCard } from '@adminlte/vue';
+import { Head, Link } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
 
-import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
 import EditButton from '@/Components/EditButton.vue';
-import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
-import RemoveButton from '@/Components/RemoveButton.vue';
 import { home } from '@/routes';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import type { HostingProvider } from '@/types/hosting-providers';
-
-defineProps<{
-    counts: Record<StatusFilter, number>;
-}>();
-
-// Active providers by default; deactivated ones on demand. The server
-// filters: the tab is a parameter of the list.
-type StatusFilter = 'active' | 'deactivated';
-const statusFilter = ref<StatusFilter>('active');
-const listParams = computed(() => ({ status: statusFilter.value }));
-
-const table = ref<{ reload: (resetPaging?: boolean) => void } | null>(null);
 
 // `name`: the column's name for sorting on the server (HostingProviderListRequest).
 const columns: ColumnOptions[] = [
@@ -49,21 +34,6 @@ const columns: ColumnOptions[] = [
         render: { display: '#actions' },
     },
 ];
-
-// The page's counts come back with the answer; the rows are asked again.
-function post(url: string): void {
-    router.post(url, {}, { preserveScroll: true, onSuccess: () => table.value?.reload() });
-}
-
-// Deactivation is confirmed in a modal first.
-const providerToDeactivate = ref<HostingProvider | null>(null);
-
-function confirmDeactivation(): void {
-    if (providerToDeactivate.value) {
-        post(hostingProviderRoutes.deactivate.url(providerToDeactivate.value.id));
-        providerToDeactivate.value = null;
-    }
-}
 </script>
 
 <template>
@@ -84,72 +54,20 @@ function confirmDeactivation(): void {
                 </Link>
             </template>
 
-            <div class="framed-tabs">
-                <ul
-                    class="nav nav-tabs"
-                    role="tablist"
-                    :aria-label="trans('hosting_providers.filter.label')"
+            <LteCard>
+                <DataTable
+                    :url="hostingProviderRoutes.data.url()"
+                    :columns="columns"
+                    :options="{ order: [[0, 'asc']] }"
                 >
-                    <li
-                        v-for="status in ['active', 'deactivated'] as const"
-                        :key="status"
-                        class="nav-item"
-                        role="presentation"
-                    >
-                        <button
-                            type="button"
-                            class="nav-link"
-                            :class="{ active: statusFilter === status }"
-                            role="tab"
-                            :aria-selected="statusFilter === status"
-                            @click="statusFilter = status"
-                        >
-                            {{ trans(`hosting_providers.filter.${status}`) }} ({{ counts[status] }})
-                        </button>
-                    </li>
-                </ul>
-
-                <div class="tab-content" role="tabpanel">
-                    <DataTable
-                        ref="table"
-                        :url="hostingProviderRoutes.data.url()"
-                        :columns="columns"
-                        :params="listParams"
-                        :options="{ order: [[0, 'asc']] }"
-                    >
-                        <template #actions="{ rowData }: { rowData: HostingProvider }">
-                            <div class="d-inline-flex gap-1">
-                                <EditButton
-                                    v-if="rowData.can.update"
-                                    :href="hostingProviderRoutes.edit.url(rowData.id)"
-                                />
-                                <RemoveButton
-                                    v-if="rowData.can.deactivate"
-                                    action="deactivate"
-                                    @click="providerToDeactivate = rowData"
-                                />
-                                <IconButton
-                                    v-if="rowData.can.reactivate"
-                                    icon="bi-arrow-counterclockwise"
-                                    theme="success"
-                                    :label="trans('hosting_providers.actions.reactivate')"
-                                    @click="post(hostingProviderRoutes.reactivate.url(rowData.id))"
-                                />
-                            </div>
-                        </template>
-                    </DataTable>
-                </div>
-            </div>
+                    <template #actions="{ rowData }: { rowData: HostingProvider }">
+                        <EditButton
+                            v-if="rowData.can.update"
+                            :href="hostingProviderRoutes.edit.url(rowData.id)"
+                        />
+                    </template>
+                </DataTable>
+            </LteCard>
         </PageContent>
-
-        <ConfirmModal
-            :open="providerToDeactivate !== null"
-            :title="
-                trans('hosting_providers.confirm.title', { name: providerToDeactivate?.name ?? '' })
-            "
-            :text="trans('hosting_providers.confirm.text')"
-            @close="providerToDeactivate = null"
-            @confirm="confirmDeactivation"
-        />
     </div>
 </template>

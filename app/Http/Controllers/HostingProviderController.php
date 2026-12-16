@@ -2,11 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\HostingProviders\CountHostingProvidersByStatus;
 use App\Actions\HostingProviders\CreateHostingProvider;
-use App\Actions\HostingProviders\DeactivateHostingProvider;
 use App\Actions\HostingProviders\ListHostingProviders;
-use App\Actions\HostingProviders\ReactivateHostingProvider;
 use App\Actions\HostingProviders\UpdateHostingProvider;
 use App\Http\Requests\HostingProviders\HostingProviderListRequest;
 use App\Http\Requests\HostingProviders\StoreHostingProviderRequest;
@@ -28,13 +25,11 @@ final class HostingProviderController extends Controller
     /**
      * The providers list page: its rows come from data(), page by page.
      */
-    public function index(CountHostingProvidersByStatus $countProviders): Response
+    public function index(): Response
     {
         Gate::authorize('viewAny', HostingProvider::class);
 
-        return Inertia::render('HostingProviders/Index', [
-            'counts' => $countProviders->handle(),
-        ]);
+        return Inertia::render('HostingProviders/Index');
     }
 
     /**
@@ -45,7 +40,6 @@ final class HostingProviderController extends Controller
         Gate::authorize('viewAny', HostingProvider::class);
 
         $list = $listProviders->handle(
-            $request->status(),
             $request->searchWords(),
             $request->orderings(),
             $request->offset(),
@@ -99,33 +93,5 @@ final class HostingProviderController extends Controller
         Inertia::flash('success', __('hosting_providers.flash.updated', ['name' => $hostingProvider->name]));
 
         return to_route('hosting-providers.index');
-    }
-
-    /**
-     * Stop offering the provider.
-     */
-    public function deactivate(HostingProvider $hostingProvider, DeactivateHostingProvider $deactivateProvider): RedirectResponse
-    {
-        Gate::authorize('deactivate', $hostingProvider);
-
-        $deactivateProvider->handle($hostingProvider);
-
-        Inertia::flash('success', __('hosting_providers.flash.deactivated', ['name' => $hostingProvider->name]));
-
-        return back();
-    }
-
-    /**
-     * Offer the provider again.
-     */
-    public function reactivate(HostingProvider $hostingProvider, ReactivateHostingProvider $reactivateProvider): RedirectResponse
-    {
-        Gate::authorize('reactivate', $hostingProvider);
-
-        $reactivateProvider->handle($hostingProvider);
-
-        Inertia::flash('success', __('hosting_providers.flash.reactivated', ['name' => $hostingProvider->name]));
-
-        return back();
     }
 }

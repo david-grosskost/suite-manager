@@ -18,8 +18,7 @@ final class HostingProviderResource extends JsonResource
      *     id: int,
      *     name: string,
      *     servers_count: int|null,
-     *     is_active: bool,
-     *     can: array{update: bool, deactivate: bool, reactivate: bool},
+     *     can: array{update: bool},
      * }
      */
     public function toArray(Request $request): array
@@ -30,11 +29,8 @@ final class HostingProviderResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'servers_count' => $this->servers_count,
-            'is_active' => $this->isActive(),
             'can' => [
                 'update' => $actor?->can('update', $this->resource) ?? false,
-                'deactivate' => $actor?->can('deactivate', $this->resource) ?? false,
-                'reactivate' => $actor?->can('reactivate', $this->resource) ?? false,
             ],
         ];
     }
