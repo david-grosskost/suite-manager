@@ -1,8 +1,8 @@
-# suite-manager
+# Suite Manager
 
 L'application d'où l'équipe pilote la plateforme SuiteCRM (démos, serveurs, puis clients)
 sans passer par GitHub : un commercial crée une démo pour un prospect en remplissant un
-formulaire, le suite-manager lance les workflows GitHub de la plateforme et suit leur
+formulaire, le Suite Manager lance les workflows GitHub de la plateforme et suit leur
 exécution.
 
 Laravel 13, Inertia 3 et Vue 3 (TypeScript), AdminLTE 4, Laratrust, Saloon, Wayfinder.

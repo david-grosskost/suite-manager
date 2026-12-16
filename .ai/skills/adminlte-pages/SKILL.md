@@ -1,6 +1,6 @@
 ---
 name: adminlte-pages
-description: Use when creating or changing an Inertia page or a shared Vue component of the suite-manager with AdminLTE 4 for Vue (@adminlte/vue, Bootstrap 5.3).
+description: Use when creating or changing an Inertia page or a shared Vue component of the Suite Manager with AdminLTE 4 for Vue (@adminlte/vue, Bootstrap 5.3).
 ---
 
 # AdminLTE pages
