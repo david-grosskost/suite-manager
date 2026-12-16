@@ -10,7 +10,9 @@ load_env app@update
 require_env_file app@update
 
 compose pull --ignore-buildable
-compose build --pull
+# A new value each day: the Dockerfile layer that applies the Debian security
+# updates is rebuilt (compose.production.yaml passes it to the build).
+SECURITY_REFRESH="$(date +%F)" compose build --pull
 
 if [ "$APP_ENV" = local ]; then
   # In production, the dependencies and the assets are built into the image.

@@ -11,6 +11,8 @@ export interface AuthUser {
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
+            // The released version, null before the first release.
+            version: string | null;
             auth: {
                 user: AuthUser | null;
                 can: {

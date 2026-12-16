@@ -77,6 +77,7 @@ make app@artisan ARGS='users:create-administrator prenom.nom@exemple.fr Prénom 
 | `make quality@lint` / `quality@fix` / `quality@stan` | contrôles du code (la CI refait les mêmes) |
 | `make test@unit` | tests (Pest) |
 | `make security@deps` | failles connues des dépendances |
+| `make security@image` | failles connues de l'image de production (Trivy), à construire d'abord |
 
 ## Organisation
 

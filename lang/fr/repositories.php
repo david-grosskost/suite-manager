@@ -12,10 +12,10 @@ return [
 
     'index' => [
         'title' => 'Dépôts GitHub',
-        'intro' => 'Chaque dépôt SuiteCRM reçoit la variable :variable (Client ID de l’App) et le secret :secret (clé de l’App) : la publication de ses versions passe alors par la GitHub App. Il reçoit aussi la variable :signon_variable, la clé publique qui permet d’ouvrir le phpMyAdmin d’une démo depuis le suite-manager. La synchronisation a aussi lieu chaque nuit.',
+        'intro' => 'Chaque dépôt SuiteCRM, et celui du suite-manager, reçoit la variable :variable (Client ID de l’App) et le secret :secret (clé de l’App) : la publication de ses versions passe alors par la GitHub App. Il reçoit aussi la variable :signon_variable, la clé publique qui permet d’ouvrir le phpMyAdmin d’une démo depuis le suite-manager. La synchronisation a aussi lieu chaque nuit.',
         'sync' => 'Synchroniser',
         'repositories' => 'Dépôts',
-        'none' => 'Aucun dépôt suitecrm-* n’est accessible à la GitHub App.',
+        'none' => 'Aucun dépôt suitecrm-* ni suite-manager n’est accessible à la GitHub App.',
         'load_error' => 'Impossible de lire les dépôts : :reason',
         'open' => 'Ouvrir :name sur GitHub',
     ],

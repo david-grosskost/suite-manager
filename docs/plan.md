@@ -11,23 +11,33 @@ transmettre au prospect. Il ne passe jamais par GitHub. Derrière, le suite-mana
 les workflows GitHub qui existent déjà (voir `docs/contexte.md`) : il les pilote, il ne
 les remplace pas.
 
-## Où on en est (14 décembre 2026)
+## Où on en est (16 décembre 2026)
 
 Le suite-manager est en ligne sur https://suite-manager.david-grosskost.fr. Étapes
-1 à 6 faites. La suite, dans l'ordre décidé avant la présentation de janvier 2027 :
+1 à 6 faites, la fin du chantier 7 aussi en code (lots 1 à 3, à essayer en prod) :
 
-1. **Vérifier en prod** la création d'une démo avec un logo, puis sa suppression.
+- **Étape 7 (lot 1)** : nouveau mot de passe pour le prospect (workflow « Reconfigurer une
+  démo » du core) et démo supprimée ailleurs (vérification chaque heure, état « Introuvable »,
+  « Retirer de la liste »).
+- **Étape 8 (lot 2)** : versions avec release-please (à partir de 0.1.0, PR de version au nom
+  de la GitHub App), scan Trivy de l'image (chaque PR et chaque lundi), version en bas du menu.
+- **E-mails (lot 3)** : invitation et mot de passe oublié en français, envoyés par la file
+  d'attente seule, reliée en prod au réseau `smtp-out` ; reste à remplir les lignes `MAIL_*`
+  du `.env` du VPS.
+
+La suite, dans l'ordre décidé avant la présentation de janvier 2027 :
+
+1. **Vérifier en prod** la création d'une démo avec un logo, puis sa suppression ; puis le
+   nouveau mot de passe du prospect, l'envoi des e-mails (« Mot de passe oublié ? ») et la
+   première PR de version.
 2. **« Passer en prod »** depuis le suite-manager, puis **« Mes clients »**, réduit à une liste
    si le temps manque.
 
 Reste aussi, sans date :
 
-- **Étape 7** : faite en code (nouveau mot de passe pour le prospect, démo supprimée ailleurs),
-  à essayer en prod.
-- **Étape 8** : versions (release-please), scan Trivy, essai de bout en bout avec un compte
-  commercial.
-- **Exploitation** : envoi des e-mails (SMTP), droits affinés par rôle, copie de secours et
-  procédure de restauration du suite-manager.
+- **Essai de bout en bout** avec un compte commercial (étape 8).
+- **Exploitation** : droits affinés par rôle, copie de secours et procédure de restauration du
+  suite-manager (décisions à prendre avec David).
 
 ## D'abord en local
 
@@ -110,6 +120,20 @@ seule (4 à 6 h).
   sur https://vite-suite-manager.dev.localhost, Mailpit sur
   https://mail-suite-manager.dev.localhost.
 - **Textes dans Vue** : laravel-vue-i18n, qui lit `lang/fr/*.php`.
+
+## Étape 8 : versions et scan (16 décembre 2026)
+
+**Versions** : release-please comme les projets SuiteCRM (`release-please-config.json`,
+`.release-please-manifest.json`, `CHANGELOG.md`, workflow `release.yml`), à partir de 0.1.0.
+La PR de version est ouverte au nom de la GitHub App : la synchronisation des réglages pose
+`SUITE_MANAGER_APP_CLIENT_ID` et `SUITE_MANAGER_APP_PRIVATE_KEY` dans le dépôt `suite-manager`
+en plus des `suitecrm-*` (nommé explicitement : la fusion automatique, elle, ne le regarde
+pas). La version, lue dans le manifeste, s'affiche en bas du menu.
+
+**Scan Trivy** de l'image de production : dans la CI de chaque PR (`make security@image`), et
+chaque lundi sur la dernière version (`scan.yml`, qui reconstruit l'image : elle n'est pas
+publiée). Bloquant pour une faille critique corrigeable des paquets du système, comme le
+devkit.
 
 ## GitHub App (16 décembre 2026)
 

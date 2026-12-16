@@ -82,6 +82,13 @@ const menu = computed<MenuNode[]>(() => {
         );
     }
 
+    if (page.props.version) {
+        items.push({
+            type: 'header',
+            text: trans('common.menu.version', { version: page.props.version }),
+        });
+    }
+
     return items;
 });
 

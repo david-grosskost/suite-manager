@@ -109,6 +109,41 @@ comme ci-dessus, `make app@start`, puis lancer la synchronisation des dépôts (
 suivante) pour qu'ils reçoivent la nouvelle clé, et seulement ensuite supprimer l'ancienne
 clé dans GitHub.
 
+## Versions du suite-manager
+
+Comme les projets SuiteCRM, le suite-manager a ses versions, tenues par release-please
+(`.github/workflows/release.yml`, `release-please-config.json`, `.release-please-manifest.json`,
+`CHANGELOG.md`), à partir de 0.1.0. À chaque fusion sur `main`, une PR de version
+(« chore(main): release x.y.z ») est tenue à jour ; la fusionner crée le tag et la version
+GitHub. La version s'affiche en bas du menu (rien avant la première).
+
+La PR de version est ouverte au nom de la GitHub App dès que la variable
+`SUITE_MANAGER_APP_CLIENT_ID` et le secret `SUITE_MANAGER_APP_PRIVATE_KEY` sont dans le dépôt
+`suite-manager` : la synchronisation des réglages (nuit, ou **Synchroniser**) les y pose.
+Avant, elle part au nom de `github-actions` et sa CI ne se lance pas toute seule.
+
+Aucune image n'est publiée : le VPS construit la sienne (`make app@update`). Pour installer une
+version précise plutôt que `main` : `git checkout v0.1.0 && make app@update`.
+
+**Scan de l'image** (Trivy, même règle que le devkit) : la CI construit l'image de production
+et la scanne à chaque PR ; `.github/workflows/scan.yml` refait l'image de la dernière version
+chaque lundi et la scanne, avec la même règle. Seule une faille **critique corrigeable des
+paquets du système** fait échouer, et GitHub prévient par e-mail. Les failles élevées, et
+celles des bibliothèques (PHP, JavaScript, et Go dans le binaire `frankenphp`), sont affichées
+dans le journal et le résumé du job, sans bloquer.
+
+L'image applique les mises à jour de sécurité Debian à sa construction (`apt-get upgrade`,
+comme les images SuiteCRM) : `make app@update` les reprend une fois par jour au plus. Une
+faille critique du système se corrige donc en reconstruisant l'image (`make app@update` sur le
+VPS ; dans la CI, chaque construction part de zéro). À la main : `make security@image` (après
+`docker build -f .docker/Dockerfile --target production -t suite-manager:production .`).
+
+**L'image de base** `dunglas/frankenphp` est montée par Dependabot (`.github/dependabot.yml`,
+dossier `.docker`) : une PR arrive à chaque nouvelle version. Au 16 décembre 2026, deux failles
+élevées de `golang.org/x/net` (CVE-2026-97044 et CVE-2026-97047), compilé dans le binaire
+`frankenphp`, sont affichées par le scan : on ne peut pas les corriger nous-mêmes, elles
+partiront avec la prochaine version de l'image FrankenPHP.
+
 ## Les réglages GitHub des dépôts SuiteCRM
 
 Le workflow de version des dépôts SuiteCRM (`release.yml`, devkit 0.39) passe lui aussi par
@@ -122,7 +157,9 @@ dans chaque dépôt (réglages **Actions**, au niveau du dépôt) :
 | `SUITE_MANAGER_PUBLIC_KEY` | variable | la clé publique des liens « Ouvrir la base » (voir plus bas), une fois la paire créée |
 
 Le suite-manager les pose lui-même dans tous les dépôts `suitecrm-*` que l'installation de
-l'App atteint (core, clients, extensions, modèles ; pas les dépôts archivés). La variable
+l'App atteint (core, clients, extensions, modèles ; pas les dépôts archivés), et dans le
+sien, `suite-manager`, nommé à part : son propre `release.yml` passe aussi par l'App (voir
+« Versions du suite-manager » plus haut). La variable
 est créée ou corrigée ; le secret est réécrit à chaque passage, puisque GitHub ne permet pas
 de le relire. Un dépôt en erreur n'empêche pas les autres.
 
