@@ -538,15 +538,6 @@ function retry(): void {
                                 <DetailField class="col-12" :label="trans('demos.fields.server')">
                                     {{ demo.server }}
                                 </DetailField>
-                                <DetailField class="col-12" :label="trans('demos.show.logo')">
-                                    {{
-                                        trans(
-                                            demo.has_logo
-                                                ? 'demos.show.logo_client'
-                                                : 'demos.show.logo_default',
-                                        )
-                                    }}
-                                </DetailField>
                             </dl>
                             <div v-if="demo.can.open_database" class="mt-3">
                                 <a

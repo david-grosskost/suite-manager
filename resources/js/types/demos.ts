@@ -31,7 +31,6 @@ export interface Demo {
     failure: 'launch' | 'workflow' | 'lost' | 'configuration' | 'deletion' | null;
     server: string;
     extensions: string[];
-    has_logo: boolean;
     prospect: { name: string; email: string; login: string };
     // The password is asked for apart (demos.mailbox-password), never sent here.
     mailbox: { url: string; login: string; password_known: boolean };

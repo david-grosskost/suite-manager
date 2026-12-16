@@ -23,6 +23,7 @@ return [
     ],
 
     'create' => [
+        'client' => 'Client',
         'title' => 'Créer une démo',
         'intro' => 'Vous suivez chaque étape de la création, puis transmettez ses identifiants au prospect.',
         'submit' => 'Créer la démo',
@@ -83,9 +84,6 @@ return [
         'contact' => 'Contact',
         'extensions' => 'Extensions installées',
         'no_extension' => 'Aucune en plus',
-        'logo' => 'Logo',
-        'logo_client' => 'Celui du client',
-        'logo_default' => 'Logo par défaut',
         'background' => 'La page se met à jour toute seule. Vous pouvez la quitter : la démo continue de se créer, et vous la retrouvez dans la liste des démos.',
     ],
 

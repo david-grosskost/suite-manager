@@ -105,7 +105,7 @@ function submit(): void {
                 </div>
 
                 <div class="col-lg-6">
-                    <LteCard :title="trans('demos.show.demo')" icon="bi-window" class="h-100">
+                    <LteCard :title="trans('demos.create.client')" icon="bi-building" class="h-100">
                         <LteInput
                             id="client_name"
                             v-model="form.client_name"
@@ -122,6 +122,22 @@ function submit(): void {
                             </template>
                             <template v-else>{{ trans('demos.create.address_empty') }}</template>
                         </p>
+
+                        <LogoField
+                            v-if="acceptsLogo"
+                            id="logo"
+                            v-model="form.logo"
+                            class="mt-3"
+                            :label="trans('demos.fields.logo')"
+                            :help="trans('demos.create.logo_help')"
+                            :error="form.errors.logo"
+                        />
+                        <div v-else class="mt-3">
+                            <div class="form-label">{{ trans('demos.fields.logo') }}</div>
+                            <p class="form-text mt-0 mb-0">
+                                {{ trans('demos.create.logo_local') }}
+                            </p>
+                        </div>
                     </LteCard>
                 </div>
 
@@ -197,22 +213,6 @@ function submit(): void {
                             </div>
                             <p class="form-text mb-0">{{ trans('demos.create.server_help') }}</p>
                         </fieldset>
-
-                        <LogoField
-                            v-if="acceptsLogo"
-                            id="logo"
-                            v-model="form.logo"
-                            class="mb-3"
-                            :label="trans('demos.fields.logo')"
-                            :help="trans('demos.create.logo_help')"
-                            :error="form.errors.logo"
-                        />
-                        <div v-else class="mb-3">
-                            <div class="form-label">{{ trans('demos.fields.logo') }}</div>
-                            <p class="form-text mt-0 mb-0">
-                                {{ trans('demos.create.logo_local') }}
-                            </p>
-                        </div>
 
                         <LteInputSwitch
                             id="demo_data"
