@@ -111,6 +111,20 @@ seule (4 à 6 h).
   https://mail-suite-manager.dev.localhost.
 - **Textes dans Vue** : laravel-vue-i18n, qui lit `lang/fr/*.php`.
 
+## Étape 8 : versions et scan (16 décembre 2026)
+
+**Versions** : release-please comme les projets SuiteCRM (`release-please-config.json`,
+`.release-please-manifest.json`, `CHANGELOG.md`, workflow `release.yml`), à partir de 0.1.0.
+La PR de version est ouverte au nom de la GitHub App : la synchronisation des réglages pose
+`SUITE_MANAGER_APP_CLIENT_ID` et `SUITE_MANAGER_APP_PRIVATE_KEY` dans le dépôt `suite-manager`
+en plus des `suitecrm-*` (nommé explicitement : la fusion automatique, elle, ne le regarde
+pas). La version, lue dans le manifeste, s'affiche en bas du menu.
+
+**Scan Trivy** de l'image de production : dans la CI de chaque PR (`make security@image`), et
+chaque lundi sur la dernière version (`scan.yml`, qui reconstruit l'image : elle n'est pas
+publiée). Bloquant pour une faille critique corrigeable des paquets du système, comme le
+devkit.
+
 ## GitHub App (16 décembre 2026)
 
 Le suite-manager parle à GitHub au nom de la GitHub App `suite-manager-david-grosskost`
