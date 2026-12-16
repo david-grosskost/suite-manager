@@ -110,6 +110,55 @@ async function copyPassword(): Promise<void> {
     }
 }
 
+// The mailbox's password is asked for each time it is shown or copied (each
+// time is written in the log), and forgotten once hidden.
+const mailboxPassword = ref<string | null>(null);
+const mailboxBusy = ref(false);
+const mailboxError = ref(false);
+const mailboxCopied = ref(false);
+
+async function fetchMailboxPassword(): Promise<string | null> {
+    mailboxBusy.value = true;
+    mailboxError.value = false;
+
+    try {
+        const response = await fetch(demoRoutes.mailboxPassword.url(props.demo.id), {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+
+        // Session over: the reload leads to the sign-in page.
+        if (response.status === 401 || response.status === 419) {
+            window.location.reload();
+            return null;
+        }
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        return ((await response.json()) as { password: string }).password;
+    } catch {
+        mailboxError.value = true;
+        return null;
+    } finally {
+        mailboxBusy.value = false;
+    }
+}
+
+async function toggleMailboxPassword(): Promise<void> {
+    mailboxPassword.value = mailboxPassword.value === null ? await fetchMailboxPassword() : null;
+}
+
+async function copyMailboxPassword(): Promise<void> {
+    const value = await fetchMailboxPassword();
+
+    if (value !== null) {
+        await navigator.clipboard.writeText(value);
+        mailboxCopied.value = true;
+        setTimeout(() => (mailboxCopied.value = false), 2000);
+    }
+}
+
 const retrying = ref(false);
 
 function retry(): void {
@@ -331,6 +380,91 @@ function retry(): void {
                 </FormTab>
 
                 <FormTab id="technical" :title="trans('common.form.technical_tab')" icon="bi-gear">
+                    <div v-if="demo.status === 'ready'" class="col-12">
+                        <LteCard :title="trans('demos.show.mailbox')" icon="bi-envelope">
+                            <p class="text-body-secondary">
+                                {{ trans('demos.show.mailbox_intro') }}
+                            </p>
+                            <dl class="row">
+                                <DetailField
+                                    class="col-md-5"
+                                    :label="trans('demos.show.mailbox_address')"
+                                >
+                                    <a :href="demo.mailbox.url" target="_blank" rel="noopener">{{
+                                        demo.mailbox.url
+                                    }}</a>
+                                </DetailField>
+                                <DetailField
+                                    class="col-md-2"
+                                    :label="trans('demos.show.mailbox_login')"
+                                >
+                                    <code class="fs-6">{{ demo.mailbox.login }}</code>
+                                </DetailField>
+                                <DetailField
+                                    class="col-md-5"
+                                    :label="trans('demos.show.mailbox_password')"
+                                >
+                                    <span
+                                        v-if="demo.mailbox.password_known"
+                                        class="d-inline-flex align-items-center flex-wrap gap-2"
+                                    >
+                                        <code class="fs-6">{{
+                                            mailboxPassword ?? '••••-••••-••••-••••'
+                                        }}</code>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-secondary"
+                                            :disabled="mailboxBusy"
+                                            @click="toggleMailboxPassword"
+                                        >
+                                            <i
+                                                :class="`bi ${mailboxPassword === null ? 'bi-eye' : 'bi-eye-slash'} me-1`"
+                                                aria-hidden="true"
+                                            ></i>
+                                            {{
+                                                trans(
+                                                    mailboxPassword === null
+                                                        ? 'demos.show.mailbox_show'
+                                                        : 'demos.show.mailbox_hide',
+                                                )
+                                            }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-secondary"
+                                            :disabled="mailboxBusy"
+                                            @click="copyMailboxPassword"
+                                        >
+                                            <i class="bi bi-clipboard me-1" aria-hidden="true"></i>
+                                            {{
+                                                trans(
+                                                    mailboxCopied
+                                                        ? 'demos.show.mailbox_copied'
+                                                        : 'demos.show.mailbox_copy',
+                                                )
+                                            }}
+                                        </button>
+                                    </span>
+                                    <span v-else class="text-body-secondary">
+                                        {{ trans('demos.show.mailbox_password_on_server') }}
+                                    </span>
+                                    <div v-if="mailboxError" class="text-danger small mt-1">
+                                        {{ trans('demos.show.mailbox_error') }}
+                                    </div>
+                                </DetailField>
+                            </dl>
+                            <a
+                                :href="demo.mailbox.url"
+                                target="_blank"
+                                rel="noopener"
+                                class="btn btn-outline-primary"
+                            >
+                                <i class="bi bi-envelope-open me-1" aria-hidden="true"></i>
+                                {{ trans('demos.show.mailbox_open') }}
+                            </a>
+                        </LteCard>
+                    </div>
+
                     <div class="col-lg-6">
                         <LteCard
                             :title="trans('demos.show.configuration')"

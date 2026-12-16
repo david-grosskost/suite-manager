@@ -135,3 +135,14 @@ unique) que vérifie le `signon.php` du devkit 0.38. La paire est créée une fo
 (`signon:generate-key`), la clé privée gardée chiffrée en base ; la synchronisation des dépôts
 publie la clé publique (`SUITE_MANAGER_PUBLIC_KEY`), que `deploy.yml` écrit dans chaque
 instance à son déploiement. Chaque ouverture est tracée dans le journal.
+
+**Boîte des e-mails** d'une démo (Mailpit, `https://mail-<adresse>`, identifiant `demo`) : à
+la création, le suite-manager choisit le mot de passe (4 groupes de 4 caractères, sans
+caractères ambigus), le garde chiffré en base et n'envoie à `create-demo.yml` (core 0.34 et
+plus) que son empreinte bcrypt (`mailpit_password_hash`) ; une relance renvoie le même. La
+fiche d'une démo prête (onglet Informations techniques) montre l'adresse, l'identifiant, le
+mot de passe masqué (« Afficher », « Copier ») et un bouton qui ouvre la boîte : le navigateur
+demande l'identifiant et le mot de passe. Visible par tous ceux qui voient la démo (le
+commercial le transmet au prospect) ; chaque affichage du mot de passe est tracé dans le
+journal. Les e-mails ne sont pas affichés dans le suite-manager. Les démos créées avant n'ont
+pas de mot de passe connu : la fiche dit « mot de passe défini sur le serveur ».

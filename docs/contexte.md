@@ -85,6 +85,11 @@ Toujours installées (pas de case) : `upstream-fixes` (correctifs de SuiteCRM),
   suite-manager garde la clé privée, chaque instance reçoit la clé publique
   (`SUITE_MANAGER_PUBLIC_KEY` → `PHPMYADMIN_SIGNON_KEY`) à son déploiement. Les identifiants
   de la base ne quittent pas le serveur de la démo.
+- La boîte des e-mails d'une démo (Mailpit, `https://mail-<adresse>`, identifiant `demo`)
+  reçoit tous les e-mails de SuiteCRM. Le suite-manager choisit son mot de passe, le garde
+  chiffré et n'envoie au workflow que son empreinte bcrypt (`mailpit_password_hash`) ; la
+  fiche de la démo le redonne au commercial et au prospect. Les e-mails eux-mêmes ne sont
+  lus que dans Mailpit.
 - Plus tard (chantier 9) : rôles par client, « Passer en
   prod », « Mes clients », sauvegardes, supervision, catalogue d'extensions avec Satis,
   tickets dans Wrike.

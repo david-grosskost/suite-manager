@@ -10,6 +10,7 @@ use App\Enums\PermissionName;
 use App\Support\KebabCase;
 use Database\Factories\DemoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
@@ -35,6 +36,7 @@ use Illuminate\Support\Collection;
  * @property Collection<int, DemoExtension> $extensions
  * @property bool $demo_data
  * @property string|null $logo_url
+ * @property string|null $mailpit_password the mailbox's password (decrypted), null: chosen on the server
  * @property DemoStatus $status
  * @property DemoFailure|null $failure
  * @property int|null $run_id the GitHub run creating, or deleting, the demo
@@ -46,8 +48,9 @@ use Illuminate\Support\Collection;
  */
 #[Fillable([
     'client_name', 'slug', 'server_id', 'user_id', 'prospect_first_name', 'prospect_last_name', 'prospect_email',
-    'extensions', 'demo_data', 'logo_url', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at',
+    'extensions', 'demo_data', 'logo_url', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at',
 ])]
+#[Hidden(['mailpit_password'])]
 class Demo extends Model
 {
     /** @use HasFactory<DemoFactory> */
@@ -59,6 +62,11 @@ class Demo extends Model
     public const int MAX_SLUG_LENGTH = 35;
 
     /**
+     * The user name of every demo's mailbox (Mailpit).
+     */
+    public const string MAILBOX_LOGIN = 'demo';
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -68,6 +76,7 @@ class Demo extends Model
         return [
             'extensions' => AsEnumCollection::of(DemoExtension::class),
             'demo_data' => 'boolean',
+            'mailpit_password' => 'encrypted',
             'status' => DemoStatus::class,
             'failure' => DemoFailure::class,
             'run_id' => 'integer',
@@ -141,6 +150,14 @@ class Demo extends Model
     public function host(): string
     {
         return "{$this->name()}.".config()->string('demos.domain');
+    }
+
+    /**
+     * Its mailbox (Mailpit), which receives every e-mail SuiteCRM sends.
+     */
+    public function mailboxUrl(): string
+    {
+        return "https://mail-{$this->host()}";
     }
 
     /**

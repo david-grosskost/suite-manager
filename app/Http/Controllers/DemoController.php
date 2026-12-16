@@ -8,6 +8,7 @@ use App\Actions\Demos\DeleteDemo;
 use App\Actions\Demos\LaunchDemo;
 use App\Actions\Demos\ListDemos;
 use App\Actions\Demos\OpenDemoDatabase;
+use App\Actions\Demos\RevealMailboxPassword;
 use App\Enums\DemoExtension;
 use App\Exceptions\LogoNotPublished;
 use App\Http\Requests\Demos\DemoListRequest;
@@ -126,6 +127,22 @@ final class DemoController extends Controller
         Gate::authorize('retry', $demo);
 
         return $this->launch($demo, $launchDemo);
+    }
+
+    /**
+     * The password of the demo's mailbox, asked by the page when someone
+     * shows or copies it: never sent with the page itself.
+     */
+    public function mailboxPassword(Demo $demo, #[CurrentUser] User $user, RevealMailboxPassword $revealPassword): JsonResponse
+    {
+        Gate::authorize('viewMailbox', $demo);
+
+        $password = $revealPassword->handle($demo, $user);
+
+        abort_if($password === null, 404);
+
+        return response()->json(['password' => $password])
+            ->header('Cache-Control', 'no-store');
     }
 
     /**

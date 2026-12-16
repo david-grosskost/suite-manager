@@ -9,6 +9,7 @@ use App\Enums\DemoStatus;
 use App\Http\Integrations\GitHub\Data\Repository;
 use App\Jobs\FollowDemo;
 use App\Models\Demo;
+use App\Support\MailpitPassword;
 use App\Support\SuiteCrmPassword;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -26,16 +27,23 @@ final class LaunchDemo
      * Returns the prospect's single-use password, to show once: only its hash
      * leaves the suite-manager, and it is recorded nowhere. Null when GitHub
      * refused the request (the demo is then marked as failed).
+     *
+     * The mailbox's password is chosen here once, kept encrypted, and only its
+     * bcrypt hash is sent: a retry sends the same password again.
      */
     public function handle(Demo $demo): ?string
     {
         $password = Str::password(16, symbols: false);
 
+        if ($demo->mailpit_password === null) {
+            $demo->update(['mailpit_password' => MailpitPassword::generate()]);
+        }
+
         try {
             $run = $this->launchWorkflow->handle(
                 Repository::ofPlatform(config()->string('demos.repository')),
                 'create-demo.yml',
-                inputs: $this->inputs($demo, SuiteCrmPassword::hash($password)),
+                inputs: $this->inputs($demo, SuiteCrmPassword::hash($password), MailpitPassword::hash((string) $demo->mailpit_password)),
             );
         } catch (SaloonException|RuntimeException $exception) {
             report($exception);
@@ -65,7 +73,7 @@ final class LaunchDemo
      *
      * @return array<string, string>
      */
-    private function inputs(Demo $demo, string $passwordHash): array
+    private function inputs(Demo $demo, string $passwordHash, string $mailpitPasswordHash): array
     {
         return [
             'client' => $demo->slug,
@@ -74,6 +82,7 @@ final class LaunchDemo
             'prospect_last_name' => $demo->prospect_last_name,
             'prospect_email' => $demo->prospect_email,
             'prospect_password_hash' => $passwordHash,
+            'mailpit_password_hash' => $mailpitPasswordHash,
             'logo_url' => (string) $demo->logo_url,
             'demo_data' => $demo->demo_data ? 'true' : 'false',
             'server_host' => $demo->server->host,
