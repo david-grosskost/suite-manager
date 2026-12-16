@@ -36,10 +36,14 @@ describe('access', function (): void {
 });
 
 describe('list', function (): void {
-    it('shows the list page', function (): void {
+    it('gives the page the number of providers', function (): void {
+        HostingProvider::factory()->count(2)->create();
+
         $this->actingAs($this->admin)->get(route('hosting-providers.index'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('HostingProviders/Index'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('HostingProviders/Index')
+                ->where('count', 2));
     });
 
     it('sends the providers, with their number of servers', function (): void {
