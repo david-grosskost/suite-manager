@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { LteAlert, LteButton, LteInput } from '@adminlte/vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, setLayoutProps, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
 import { request as passwordRequest } from '@/routes/password';
@@ -10,6 +10,10 @@ defineProps<{
     canResetPassword: boolean;
     status: string | null;
 }>();
+
+setLayoutProps({
+    heading: trans('authentication.login.title'),
+});
 
 const form = useForm({
     email: '',
@@ -27,8 +31,6 @@ function submit(): void {
 <template>
     <div>
         <Head :title="trans('authentication.login.title')" />
-
-        <h2 class="h5 mb-3">{{ trans('authentication.login.title') }}</h2>
 
         <LteAlert v-if="status" theme="success">{{ status }}</LteAlert>
 

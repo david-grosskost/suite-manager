@@ -22,7 +22,7 @@ return [
 
     'forgot_password' => [
         'title' => 'Mot de passe oublié',
-        'intro' => 'Indiquez votre adresse e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe.',
+        'heading' => 'Mot de passe oublié ?',
         'submit' => 'Envoyer le lien',
         'back' => 'Retour à la connexion',
     ],
