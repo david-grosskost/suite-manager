@@ -53,7 +53,7 @@ services:
       traefik.http.services.suite-manager-vite.loadbalancer.server.port: "5173"
 
   mailpit:
-    image: axllent/mailpit:v1.34.1
+    image: axllent/mailpit:v1.35.0
     container_name: suite-manager-mailpit
     restart: unless-stopped
     networks:
