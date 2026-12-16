@@ -32,7 +32,7 @@ final class DemoResource extends JsonResource
      *     launched_at: string|null,
      *     stages: list<array{name: string, status: string, started_at: string|null, completed_at: string|null}>,
      *     run_url: string|null,
-     *     can: array{retry: bool, delete: bool, open_database: bool},
+     *     can: array{retry: bool, renew_prospect_password: bool, delete: bool, forget: bool, open_database: bool},
      * }
      */
     public function toArray(Request $request): array
@@ -72,7 +72,9 @@ final class DemoResource extends JsonResource
             'run_url' => $actor?->can('viewRun', $this->resource) ? $this->run_url : null,
             'can' => [
                 'retry' => $actor?->can('retry', $this->resource) ?? false,
+                'renew_prospect_password' => $actor?->can('renewProspectPassword', $this->resource) ?? false,
                 'delete' => $actor?->can('delete', $this->resource) ?? false,
+                'forget' => $actor?->can('forget', $this->resource) ?? false,
                 'open_database' => $actor?->can('openDatabase', $this->resource) ?? false,
             ],
         ];

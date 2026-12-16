@@ -3,7 +3,6 @@
 namespace App\Actions\Demos;
 
 use App\Actions\GitHub\LaunchWorkflow;
-use App\Enums\DemoExtension;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
 use App\Http\Integrations\GitHub\Data\Repository;
@@ -77,7 +76,7 @@ final class LaunchDemo
     {
         return [
             'client' => $demo->slug,
-            'extensions' => $demo->extensions->map(fn (DemoExtension $extension): string => $extension->value)->implode(' '),
+            'extensions' => $demo->extensionList(),
             'prospect_first_name' => (string) $demo->prospect_first_name,
             'prospect_last_name' => $demo->prospect_last_name,
             'prospect_email' => $demo->prospect_email,

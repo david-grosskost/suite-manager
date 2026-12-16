@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Actions\Demos\CountDemosInProgress;
 use App\Actions\Demos\CreateDemo;
 use App\Actions\Demos\DeleteDemo;
+use App\Actions\Demos\ForgetDemo;
 use App\Actions\Demos\LaunchDemo;
 use App\Actions\Demos\ListDemos;
 use App\Actions\Demos\OpenDemoDatabase;
+use App\Actions\Demos\RenewProspectPassword;
 use App\Actions\Demos\RevealMailboxPassword;
 use App\Enums\DemoExtension;
 use App\Exceptions\LogoNotPublished;
@@ -130,6 +132,25 @@ final class DemoController extends Controller
     }
 
     /**
+     * Give the prospect a new single-use password: shown once, like at the
+     * creation, while configure-demo.yml sets it on the demo.
+     */
+    public function renewProspectPassword(Demo $demo, RenewProspectPassword $renewPassword): RedirectResponse
+    {
+        Gate::authorize('renewProspectPassword', $demo);
+
+        $password = $renewPassword->handle($demo);
+
+        if ($password === null) {
+            Inertia::flash('error', __('demos.flash.configuration_refused'));
+        } else {
+            Inertia::flash('prospect_password', $password);
+        }
+
+        return to_route('demos.show', $demo);
+    }
+
+    /**
      * The password of the demo's mailbox, asked by the page when someone
      * shows or copies it: never sent with the page itself.
      */
@@ -174,6 +195,20 @@ final class DemoController extends Controller
         } else {
             Inertia::flash('error', __('demos.flash.deletion_refused', ['name' => $demo->client_name]));
         }
+
+        return to_route('demos.index');
+    }
+
+    /**
+     * Take a missing demo off the list: it no longer exists anywhere.
+     */
+    public function forget(Demo $demo, ForgetDemo $forgetDemo): RedirectResponse
+    {
+        Gate::authorize('forget', $demo);
+
+        $forgetDemo->handle($demo);
+
+        Inertia::flash('success', __('demos.flash.forgotten', ['name' => $demo->client_name]));
 
         return to_route('demos.index');
     }

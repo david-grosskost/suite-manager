@@ -62,6 +62,27 @@ class DemoFactory extends Factory
     }
 
     /**
+     * A demo configured again (new password for the prospect).
+     */
+    public function configuring(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => DemoStatus::Configuring,
+        ]);
+    }
+
+    /**
+     * A demo whose address no longer answers: deleted elsewhere.
+     */
+    public function missing(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => DemoStatus::Missing,
+            'missed_checks' => 3,
+        ]);
+    }
+
+    /**
      * A demo being deleted.
      */
     public function deleting(): static

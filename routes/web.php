@@ -33,15 +33,17 @@ Route::middleware('auth')->group(function () {
             Route::get('/create', [DemoController::class, 'create'])->name('create');
             Route::post('/', [DemoController::class, 'store'])->name('store');
             Route::post('/{demo}/retry', [DemoController::class, 'retry'])->name('retry');
+            Route::post('/{demo}/prospect-password', [DemoController::class, 'renewProspectPassword'])->name('prospect-password');
         });
 
         Route::get('/{demo}/database', [DemoController::class, 'openDatabase'])
             ->middleware('permission:demos.open-database')
             ->name('database');
 
-        Route::delete('/{demo}', [DemoController::class, 'destroy'])
-            ->middleware('permission:demos.delete')
-            ->name('destroy');
+        Route::middleware('permission:demos.delete')->group(function () {
+            Route::delete('/{demo}', [DemoController::class, 'destroy'])->name('destroy');
+            Route::delete('/{demo}/listing', [DemoController::class, 'forget'])->name('forget');
+        });
 
         Route::middleware('permission:demos.view-own|demos.view-all')->group(function () {
             Route::get('/', [DemoController::class, 'index'])->name('index');

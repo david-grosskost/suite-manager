@@ -12,7 +12,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
 /**
- * Follows the GitHub run creating or deleting a demo until its end: reads it,
+ * Follows the GitHub run creating, configuring or deleting a demo until its end: reads it,
  * then goes back to the queue, so that several demos are followed at the same time.
  */
 final class FollowDemo implements ShouldQueue
@@ -65,10 +65,11 @@ final class FollowDemo implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         if ($this->isCurrent()) {
-            $this->demo->update([
-                'status' => DemoStatus::Failed,
-                'failure' => $this->demo->status === DemoStatus::Deleting ? DemoFailure::Deletion : DemoFailure::Lost,
-            ]);
+            $this->demo->update(match ($this->demo->status) {
+                DemoStatus::Deleting => ['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion],
+                DemoStatus::Configuring => ['status' => DemoStatus::Ready, 'failure' => DemoFailure::Configuration],
+                default => ['status' => DemoStatus::Failed, 'failure' => DemoFailure::Lost],
+            });
         }
     }
 
