@@ -68,6 +68,11 @@ Toujours installées (pas de case) : `upstream-fixes` (correctifs de SuiteCRM),
 - Les commerciaux n'ont pas de compte GitHub : tout passe par le suite-manager.
 - Une prod de client n'est jamais déployée, restaurée ou supprimée sans l'accord explicite
   de David ; les déploiements en prod gardent l'approbation d'une personne dans GitHub.
-- Plus tard (chantier 9) : GitHub App de l'entreprise, rôles par client, « Passer en
+- Le suite-manager agit sur GitHub par sa GitHub App (`suite-manager-david-grosskost`,
+  installée sur le compte david-grosskost, tous les dépôts) : Actions, Administration,
+  Contents, Deployments, Environments, Pull requests, Secrets, Variables et Workflows en
+  écriture ; Checks et Metadata en lecture. Le jeton personnel reste en secours jusqu'à
+  sa vérification en prod.
+- Plus tard (chantier 9) : rôles par client, « Passer en
   prod », « Mes clients », sauvegardes, supervision, catalogue d'extensions avec Satis,
   tickets dans Wrike.

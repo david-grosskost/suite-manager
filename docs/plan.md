@@ -84,3 +84,13 @@ seule (4 à 6 h).
   sur https://vite-suite-manager.dev.localhost, Mailpit sur
   https://mail-suite-manager.dev.localhost.
 - **Textes dans Vue** : laravel-vue-i18n, qui lit `lang/fr/*.php`.
+
+## GitHub App (16 décembre 2026)
+
+Le suite-manager parle à GitHub au nom de la GitHub App `suite-manager-david-grosskost`
+(installée sur le compte david-grosskost, tous les dépôts) au lieu du jeton personnel :
+JWT RS256 signé avec la clé de l'App (`firebase/php-jwt`), échangé contre un jeton
+d'installation gardé en cache, chiffré, jusqu'à 5 minutes avant son expiration. Il choisit
+l'App quand `GITHUB_APP_ID` est renseigné, sinon le jeton personnel. Une fois l'App
+vérifiée en prod, une pull request suivante retire le jeton personnel. Pose de la clé sur
+le VPS : `docs/production.md`.
