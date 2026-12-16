@@ -11,6 +11,7 @@ import demoRoutes from '@/routes/demos';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import profileRoutes from '@/routes/profile';
 import serverRoutes from '@/routes/servers';
+import repositoryRoutes from '@/routes/repositories';
 import userRoutes from '@/routes/users';
 
 const page = usePage();
@@ -55,6 +56,15 @@ const menu = computed<MenuNode[]>(() => {
             text: trans('common.menu.users'),
             href: userRoutes.index.url(),
             icon: 'bi-people',
+        });
+    }
+
+    if (page.props.auth.can.manage_repositories) {
+        administration.push({
+            type: 'item',
+            text: trans('common.menu.repositories'),
+            href: repositoryRoutes.index.url(),
+            icon: 'bi-github',
         });
     }
 

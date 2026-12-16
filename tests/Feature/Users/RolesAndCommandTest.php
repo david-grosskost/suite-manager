@@ -16,7 +16,14 @@ it('seeds every role with its permissions, again without duplicates', function (
     expect(Role::query()->count())->toBe(count(RoleName::cases()));
 
     foreach (RoleName::cases() as $role) {
-        expect(User::factory()->withRole($role)->create()->hasPermission(PermissionName::cases(), requireAll: true))->toBeTrue();
+        expect(User::factory()->withRole($role)->create()->hasPermission($role->permissions(), requireAll: true))->toBeTrue();
+    }
+});
+
+it('keeps the GitHub settings of the repositories to administrators', function (): void {
+    foreach (RoleName::cases() as $role) {
+        expect(User::factory()->withRole($role)->create()->hasPermission(PermissionName::ManageRepositories))
+            ->toBe($role === RoleName::Administrator);
     }
 });
 

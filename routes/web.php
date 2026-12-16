@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RepositorySettingsController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -76,5 +77,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/{hosting_provider}', [HostingProviderController::class, 'update'])->name('update');
         Route::post('/{hosting_provider}/deactivate', [HostingProviderController::class, 'deactivate'])->name('deactivate');
         Route::post('/{hosting_provider}/reactivate', [HostingProviderController::class, 'reactivate'])->name('reactivate');
+    });
+
+    Route::middleware('permission:repositories.manage')->prefix('repositories')->name('repositories.')->group(function () {
+        Route::get('/', [RepositorySettingsController::class, 'index'])->name('index');
+        Route::post('/sync', [RepositorySettingsController::class, 'sync'])->name('sync');
     });
 });

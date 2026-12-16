@@ -111,3 +111,11 @@ de l'App (`firebase/php-jwt`), échangé contre un jeton d'installation gardé e
 chiffré, jusqu'à 5 minutes avant son expiration. Vérifiée en prod le 16 décembre 2026 ; le
 jeton personnel (`GITHUB_TOKEN`) est retiré depuis. Pose de la clé sur le VPS :
 `docs/production.md`.
+
+Le workflow de version des dépôts SuiteCRM (`release.yml`, devkit 0.39) passe aussi par
+l'App (essai réussi à la main sur `suitecrm-ext-upstream-fixes` : PR de version ouverte par
+l'App, CI lancée seule). Le suite-manager pose dans chaque dépôt `suitecrm-*` la variable
+`SUITE_MANAGER_APP_CLIENT_ID` et le secret `SUITE_MANAGER_APP_PRIVATE_KEY` : commande
+`github:sync-repository-settings` (avec `--dry-run`), lancée chaque nuit par le planificateur
+(nouveau conteneur `suite-manager-scheduler`), et page **Administration > Dépôts GitHub**
+(administrateurs, nouvelle permission `repositories.manage`).

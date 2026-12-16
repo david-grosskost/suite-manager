@@ -13,4 +13,5 @@ enum PermissionName: string
     case DeleteDemos = 'demos.delete';
     case ManageServers = 'servers.manage';
     case ManageUsers = 'users.manage';
+    case ManageRepositories = 'repositories.manage';
 }

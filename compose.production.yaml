@@ -26,5 +26,8 @@ services:
   queue:
     <<: *laravel-production
 
+  scheduler:
+    <<: *laravel-production
+
 volumes:
   logos:

@@ -48,8 +48,8 @@ conversation. Sur le VPS, elle se pose ici :
 | Propriétaire | `33:33` : l'utilisateur `www-data` des conteneurs, qui doit pouvoir la lire |
 | Droits | `600` : lisible par ce seul utilisateur |
 
-Le dossier `storage/app/private` est monté en lecture seule dans les conteneurs `app` et
-`queue` (`compose.production.yaml`), au même chemin qu'en local. D'abord, mettre le code à
+Le dossier `storage/app/private` est monté en lecture seule dans les conteneurs `app`,
+`queue` et `scheduler` (`compose.production.yaml`), au même chemin qu'en local. D'abord, mettre le code à
 jour sur le VPS (voir « Mettre à jour ») pour que ce montage existe.
 
 1. Depuis le PC (PowerShell ou Git Bash), copier la clé dans le dossier personnel du VPS :
@@ -79,6 +79,7 @@ jour sur le VPS (voir « Mettre à jour ») pour que ce montage existe.
 
    ```dotenv
    GITHUB_APP_ID=6233861
+   GITHUB_APP_CLIENT_ID=Iv23lid5jwQAbrWazEUQ
    GITHUB_APP_INSTALLATION_ID=193282552
    GITHUB_APP_PRIVATE_KEY_PATH=storage/app/private/github-app.pem
    ```
@@ -89,8 +90,8 @@ jour sur le VPS (voir « Mettre à jour ») pour que ce montage existe.
 
 4. Vérifier : ouvrir une démo en cours ou en créer une. En cas d'erreur, le journal
    (`make app@logs SERVICE=queue`) dit ce qui manque : clé introuvable, illisible
-   (propriétaire ou droits) ou invalide, `GITHUB_APP_ID` ou `GITHUB_APP_INSTALLATION_ID`
-   vides.
+   (propriétaire ou droits) ou invalide, `GITHUB_APP_ID`, `GITHUB_APP_CLIENT_ID` ou
+   `GITHUB_APP_INSTALLATION_ID` vides.
 
 **L'ancien jeton personnel** ne sert plus. Si le `.env` du VPS a encore une ligne
 `GITHUB_TOKEN=`, la retirer, puis appliquer :
@@ -104,7 +105,45 @@ Puis le révoquer dans GitHub : **Settings > Developer settings > Personal acces
 Fine-grained tokens**, le jeton du suite-manager, **Delete**.
 
 **Changer de clé** : en générer une nouvelle dans les réglages de l'App sur GitHub, la poser
-comme ci-dessus, `make app@start`, puis supprimer l'ancienne clé dans GitHub.
+comme ci-dessus, `make app@start`, puis lancer la synchronisation des dépôts (section
+suivante) pour qu'ils reçoivent la nouvelle clé, et seulement ensuite supprimer l'ancienne
+clé dans GitHub.
+
+## Les réglages GitHub des dépôts SuiteCRM
+
+Le workflow de version des dépôts SuiteCRM (`release.yml`, devkit 0.39) passe lui aussi par
+la GitHub App : ses PR de version sont ouvertes par l'App, et leur CI se lance seule. Il lit
+dans chaque dépôt (réglages **Actions**, au niveau du dépôt) :
+
+| Réglage | Type | Valeur |
+|---|---|---|
+| `SUITE_MANAGER_APP_CLIENT_ID` | variable | le Client ID de l'App (`GITHUB_APP_CLIENT_ID`) |
+| `SUITE_MANAGER_APP_PRIVATE_KEY` | secret | le contenu de `github-app.pem`, chiffré pour le dépôt |
+
+Le suite-manager les pose lui-même dans tous les dépôts `suitecrm-*` que l'installation de
+l'App atteint (core, clients, extensions, modèles ; pas les dépôts archivés). La variable
+est créée ou corrigée ; le secret est réécrit à chaque passage, puisque GitHub ne permet pas
+de le relire. Un dépôt en erreur n'empêche pas les autres.
+
+**Chaque nuit à 5 h 17**, le conteneur `suite-manager-scheduler` (planificateur Laravel) lance
+la synchronisation : un nouveau dépôt client reçoit ses réglages tout seul. Seulement en
+production : en local, rien ne part tout seul.
+
+**À la main**, sur le VPS :
+
+```bash
+cd /srv/suite-manager
+make app@artisan ARGS='github:sync-repository-settings --dry-run'   # montre ce qui serait fait, n'écrit rien
+make app@artisan ARGS='github:sync-repository-settings'             # pose les réglages
+```
+
+La commande affiche un tableau (dépôt, variable, secret, résultat ou erreur) sans aucune
+valeur secrète, et finit en erreur si un dépôt a échoué.
+
+**Dans le suite-manager** : **Administration > Dépôts GitHub** (administrateurs seulement)
+montre chaque dépôt avec l'état de ses réglages (variable à jour, différente ou absente ;
+secret présent et sa date), et la dernière synchronisation, de la nuit ou de la page. Le
+bouton **Synchroniser** la lance en arrière-plan ; le résultat s'affiche dans la page.
 
 ## Mettre à jour
 
@@ -147,5 +186,5 @@ de vrais e-mails plus tard : `MAIL_MAILER=smtp` et les lignes `MAIL_*` du `.env`
 ```bash
 cd /srv/suite-manager
 make app@status
-make app@logs SERVICE=app      # ou queue
+make app@logs SERVICE=app      # ou queue, scheduler
 ```

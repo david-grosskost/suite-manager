@@ -2,6 +2,7 @@
 
 use App\Http\Integrations\GitHub\Auth\GitHubAppInstallation;
 use App\Http\Integrations\GitHub\Auth\GitHubAppJwt;
+use App\Http\Integrations\GitHub\Auth\GitHubAppPrivateKey;
 use App\Http\Integrations\GitHub\GitHubConnector;
 use App\Http\Integrations\GitHub\Requests\CreateInstallationAccessToken;
 use Carbon\CarbonImmutable;
@@ -39,7 +40,7 @@ function githubAppKey(): array
 function installation(MockClient $mockClient, Repository $cache, Encrypter $encrypter, string $keyPath): GitHubAppInstallation
 {
     return new GitHubAppInstallation(
-        app: (new GitHubConnector(new GitHubAppJwt(6233861, $keyPath)))->withMockClient($mockClient),
+        app: (new GitHubConnector(new GitHubAppJwt(6233861, new GitHubAppPrivateKey($keyPath))))->withMockClient($mockClient),
         installationId: 193282552,
         cache: $cache,
         encrypter: $encrypter,
@@ -64,7 +65,7 @@ afterEach(function () {
 });
 
 it('signs a JWT for the App with RS256, issued a minute ago, valid 9 minutes', function () {
-    $jwt = (new GitHubAppJwt(6233861, $this->key['path']))->token();
+    $jwt = (new GitHubAppJwt(6233861, new GitHubAppPrivateKey($this->key['path'])))->token();
 
     [$header] = explode('.', $jwt);
     expect(json_decode(JWT::urlsafeB64Decode($header), true))->toBe(['typ' => 'JWT', 'alg' => 'RS256']);
@@ -149,13 +150,13 @@ it('throws when GitHub refuses the JWT', function () {
 })->throws(RequestException::class);
 
 it('says where the missing key was expected', function () {
-    (new GitHubAppJwt(6233861, '/nowhere/github-app.pem'))->token();
+    (new GitHubAppJwt(6233861, new GitHubAppPrivateKey('/nowhere/github-app.pem')))->token();
 })->throws(RuntimeException::class, 'The GitHub App private key was not found at /nowhere/github-app.pem');
 
 it('says when the key file is not a private key', function () {
     file_put_contents($this->key['path'], 'not a key');
 
-    (new GitHubAppJwt(6233861, $this->key['path']))->token();
+    (new GitHubAppJwt(6233861, new GitHubAppPrivateKey($this->key['path'])))->token();
 })->throws(RuntimeException::class, 'is not a valid private key');
 
 it('never puts the key in its error messages', function () {
@@ -163,7 +164,7 @@ it('never puts the key in its error messages', function () {
     file_put_contents($this->key['path'], $pem);
 
     try {
-        (new GitHubAppJwt(6233861, $this->key['path']))->token();
+        (new GitHubAppJwt(6233861, new GitHubAppPrivateKey($this->key['path'])))->token();
     } catch (RuntimeException $exception) {
         expect($exception->getMessage())->not->toContain('broken-secret-material');
 
@@ -174,12 +175,12 @@ it('never puts the key in its error messages', function () {
 });
 
 it('refuses to sign without an App id', function () {
-    (new GitHubAppJwt(0, $this->key['path']))->token();
+    (new GitHubAppJwt(0, new GitHubAppPrivateKey($this->key['path'])))->token();
 })->throws(RuntimeException::class, 'GITHUB_APP_ID');
 
 it('refuses to ask for a token without an installation id', function () {
     (new GitHubAppInstallation(
-        app: new GitHubConnector(new GitHubAppJwt(6233861, $this->key['path'])),
+        app: new GitHubConnector(new GitHubAppJwt(6233861, new GitHubAppPrivateKey($this->key['path']))),
         installationId: 0,
         cache: $this->cache,
         encrypter: $this->encrypter,

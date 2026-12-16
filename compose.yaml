@@ -4,7 +4,7 @@
 # Variables come from .env (make app@install).
 name: suite-manager
 
-# Shared by app and queue: same image, same code.
+# Shared by app, queue and scheduler: same image, same code.
 x-laravel: &laravel
   image: ${APP_IMAGE:-suite-manager:dev}
   restart: unless-stopped
@@ -37,6 +37,17 @@ services:
     container_name: suite-manager-queue
     command: ["php", "artisan", "queue:work", "--tries=1", "--max-time=3600"]
     # The image's healthcheck asks the web server, which does not run here.
+    healthcheck:
+      disable: true
+    networks:
+      - default
+
+  # Runs the scheduled tasks (routes/console.php): the daily synchronisation of
+  # the repositories' GitHub settings, in production only. Not exposed.
+  scheduler:
+    <<: *laravel
+    container_name: suite-manager-scheduler
+    command: ["php", "artisan", "schedule:work"]
     healthcheck:
       disable: true
     networks:

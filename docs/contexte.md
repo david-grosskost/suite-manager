@@ -72,6 +72,10 @@ Toujours installées (pas de case) : `upstream-fixes` (correctifs de SuiteCRM),
   installée sur le compte david-grosskost, tous les dépôts) : Actions, Administration,
   Contents, Deployments, Environments, Pull requests, Secrets, Variables et Workflows en
   écriture ; Checks et Metadata en lecture. Plus de jeton personnel.
+- Le workflow de version des dépôts SuiteCRM (`release.yml`, devkit 0.39) agit aussi par
+  l'App : il lit dans chaque dépôt la variable `SUITE_MANAGER_APP_CLIENT_ID` et le secret
+  `SUITE_MANAGER_APP_PRIVATE_KEY`, que le suite-manager pose lui-même chaque nuit dans tous
+  les dépôts `suitecrm-*` (voir `docs/production.md`).
 - Plus tard (chantier 9) : rôles par client, « Passer en
   prod », « Mes clients », sauvegardes, supervision, catalogue d'extensions avec Satis,
   tickets dans Wrike.
