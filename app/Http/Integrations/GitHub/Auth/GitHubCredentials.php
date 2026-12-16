@@ -3,9 +3,10 @@
 namespace App\Http\Integrations\GitHub\Auth;
 
 /**
- * Where the GitHub token comes from. Today a fine-grained personal token;
- * later an installation token of the company's GitHub App, without touching
- * the connector or the requests.
+ * Where the GitHub token comes from: the installation token of the GitHub App
+ * (GitHubAppInstallation) when GITHUB_APP_ID is set, otherwise a fine-grained
+ * personal token (PersonalAccessToken). The connector and the requests do not
+ * change.
  */
 interface GitHubCredentials
 {

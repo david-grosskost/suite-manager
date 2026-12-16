@@ -32,6 +32,14 @@ return [
     'github' => [
         'token' => env('GITHUB_TOKEN'),
         'owner' => env('GITHUB_OWNER', 'david-grosskost'),
+
+        // The GitHub App, used instead of the token when its id is set.
+        'app' => [
+            'id' => env('GITHUB_APP_ID'),
+            'installation_id' => env('GITHUB_APP_INSTALLATION_ID'),
+            // Relative to the project's root, or absolute.
+            'private_key_path' => env('GITHUB_APP_PRIVATE_KEY_PATH', 'storage/app/private/github-app.pem'),
+        ],
     ],
 
     'slack' => [
