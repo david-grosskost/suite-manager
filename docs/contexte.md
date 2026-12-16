@@ -76,6 +76,10 @@ Toujours installées (pas de case) : `upstream-fixes` (correctifs de SuiteCRM),
   l'App : il lit dans chaque dépôt la variable `SUITE_MANAGER_APP_CLIENT_ID` et le secret
   `SUITE_MANAGER_APP_PRIVATE_KEY`, que le suite-manager pose lui-même chaque nuit dans tous
   les dépôts `suitecrm-*` (voir `docs/production.md`).
+- Les correctifs de Dependabot (devkit ou extension, seul le dernier chiffre de la version
+  monte) sont fusionnés par le suite-manager, au nom de l'App, dès que tous leurs contrôles
+  sont passés ; les autres montées attendent une relecture. La règle de `main` n'a pas de
+  dérogation : une PR rouge ne peut pas être fusionnée.
 - Plus tard (chantier 9) : rôles par client, « Passer en
   prod », « Mes clients », sauvegardes, supervision, catalogue d'extensions avec Satis,
   tickets dans Wrike.

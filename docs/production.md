@@ -145,6 +145,44 @@ montre chaque dépôt avec l'état de ses réglages (variable à jour, différen
 secret présent et sa date), et la dernière synchronisation, de la nuit ou de la page. Le
 bouton **Synchroniser** la lance en arrière-plan ; le résultat s'affiche dans la page.
 
+## La fusion automatique des correctifs
+
+Toutes les 15 minutes, le conteneur `suite-manager-scheduler` lance `github:merge-fixes` (en
+production seulement, jamais deux à la fois). Dans chaque dépôt `suitecrm-*`, le
+suite-manager regarde les pull requests ouvertes par Dependabot et fusionne, en squash et
+au nom de la GitHub App, celles qui remplissent **toutes** ces conditions :
+
+- elles ne changent que des fichiers de dépendances : `composer.json`, `composer.lock`,
+  `.github/workflows/`, et `.docker/Dockerfile` pour `suitecrm-core` ;
+- elles ne montent que `david-grosskost/suitecrm-devkit` ou `david-grosskost/suitecrm-ext-*`,
+  et chacun d'un correctif seulement : même majeure, même mineure, seul le dernier chiffre
+  monte (0.3.3 → 0.3.4 oui, 0.3.4 → 0.4.0 non). Les versions sont lues dans le titre et
+  le corps de la PR ; dans le doute (changement de contrainte, version illisible), la PR
+  est laissée ;
+- GitHub la dit prête (`mergeable_state` à `clean`) et tous les contrôles du dernier
+  commit sont terminés et réussis (aucun en cours, en échec ni ignoré).
+
+La fusion nomme le commit vérifié : si un commit plus récent arrive entre-temps, GitHub la
+refuse. Comme la fusion vient de l'App, elle déclenche la CI et release-please comme une
+fusion faite à la main, et la règle de `main` s'applique sans dérogation : une PR rouge ne
+peut pas être fusionnée.
+
+Tout le reste (mineures, majeures, autres paquets) attend une relecture humaine. Pour un
+dépôt client, la fusion ne déploie rien : le déploiement en prod garde son approbation dans
+GitHub.
+
+**Historique** : chaque décision (fusionnée, ou laissée et pourquoi) est gardée en base, une
+fois par commit. **Administration > Fusions automatiques** (administrateurs) montre les 50
+dernières ; le bouton **Vérifier maintenant** lance une vérification en arrière-plan.
+
+**À la main**, sur le VPS :
+
+```bash
+cd /srv/suite-manager
+make app@artisan ARGS='github:merge-fixes --dry-run'   # dit ce qui serait fusionné, ne fusionne ni n'enregistre rien
+make app@artisan ARGS='github:merge-fixes'             # fusionne et enregistre
+```
+
 ## Mettre à jour
 
 ```bash
