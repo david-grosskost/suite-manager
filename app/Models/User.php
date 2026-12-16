@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RoleName;
+use App\Notifications\ResetPasswordLink;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -84,6 +85,16 @@ class User extends Authenticatable implements LaratrustUser
         $roleName = $this->roles->first()?->getAttribute('name');
 
         return is_string($roleName) ? RoleName::tryFrom($roleName) : null;
+    }
+
+    /**
+     * Send the « forgotten password » e-mail: in French, and queued.
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordLink($token));
     }
 
     /**

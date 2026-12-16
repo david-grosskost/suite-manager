@@ -23,11 +23,26 @@ services:
   app:
     <<: *laravel-production
 
+  # The only container that sends e-mails (invitations, forgotten passwords:
+  # every notification is queued). The server's firewall lets SMTP out of the
+  # smtp-out network only (server repo, make firewall@install): its gateway
+  # becomes the default route, hence the one the SMTP connections take.
   queue:
     <<: *laravel-production
+    networks:
+      default:
+      smtp-out:
+        gw_priority: 1
 
   scheduler:
     <<: *laravel-production
+
+networks:
+  # Created by the server repo (make firewall@install), shared with the
+  # SuiteCRM productions.
+  smtp-out:
+    name: smtp-out
+    external: true
 
 volumes:
   logos:

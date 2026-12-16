@@ -34,6 +34,17 @@ return [
         'submit' => 'Enregistrer le mot de passe',
     ],
 
+    // The e-mail sent from « Mot de passe oublié ? » (ResetPasswordLink).
+    'reset_mail' => [
+        'subject' => 'Nouveau mot de passe pour le :app',
+        'greeting' => 'Bonjour :name,',
+        'intro' => 'Vous avez demandé à changer le mot de passe de votre compte sur le :app.',
+        'action' => 'Choisir un nouveau mot de passe',
+        'expiry' => 'Ce lien est valable :minutes minute.|Ce lien est valable :minutes minutes.',
+        'ignore' => 'Si vous n’avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.',
+        'salutation' => 'L’équipe du :app',
+    ],
+
     'invitation' => [
         'title' => 'Bienvenue',
         'intro' => 'Bonjour :name, choisissez le mot de passe de votre compte (:email).',
