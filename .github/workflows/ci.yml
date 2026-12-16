@@ -98,3 +98,7 @@ jobs:
 
       - name: Production image
         run: docker build -f .docker/Dockerfile --target production -t suite-manager:production .
+
+      # Fails on a critical, fixable vulnerability of the system packages.
+      - name: Scan the production image (Trivy)
+        run: make security@image

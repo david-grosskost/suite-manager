@@ -1,0 +1,59 @@
+# Weekly scan of the suite-manager's production image for known
+# vulnerabilities, like the devkit's scan.yml: Mondays at 06:47 UTC, or by
+# hand (Actions → Scan → Run workflow). The image is not published (it is
+# built on the VPS): it is built here from the latest release's tag (main
+# before the first release), then scanned with make security@image.
+#
+# A critical, fixable vulnerability of the system fails the run: GitHub
+# e-mails whoever last changed this file. Fix: rebuild the image on the VPS
+# (make app@update pulls the updated Debian packages), then a new release
+# if the Dockerfile has to change. Libraries are listed, never blocking (make
+# security@deps, in the CI, watches them).
+# GitHub pauses schedules after 60 days without activity in the repository:
+# re-enable it in Actions if that happens.
+name: Scan
+
+on:
+  schedule:
+    - cron: "47 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      version: { description: "Version (vide : la dernière publiée)", type: string, default: "" }
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version || '' }}
+    steps:
+      - name: Find the version
+        run: |
+          tag="${VERSION:+v${VERSION#v}}"
+          if [ -z "$tag" ]; then
+            tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)"
+          fi
+          if [ -z "$tag" ]; then
+            echo "::notice::aucune version publiée : scan de main"
+            tag=main
+          fi
+          echo "REF=$tag" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.REF }}
+
+      # Built from scratch, as on the VPS: the Debian updates of the day.
+      - name: Production image
+        run: docker build --pull --no-cache -f .docker/Dockerfile --target production -t suite-manager:production .
+
+      - name: Scan the image (Trivy)
+        run: make security@image

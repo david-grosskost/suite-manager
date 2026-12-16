@@ -15,6 +15,10 @@ SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Lints the Dockerfile (make quality@lint). Pinned: same version everywhere.
 HADOLINT_IMAGE="hadolint/hadolint:v2.14.0"
 
+# Scans the production image (make security@image). Same version as the
+# devkit's, pinned by digest.
+TRIVY_IMAGE="aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
+
 # Git Bash would turn the /app of docker commands into a Windows path.
 export MSYS_NO_PATHCONV=1
 
