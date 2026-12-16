@@ -1,0 +1,74 @@
+<?php
+
+// The GitHub settings of the SuiteCRM repositories (administrators).
+return [
+    'fields' => [
+        'repository' => 'Dépôt',
+        'variable' => 'Client ID de l’App',
+        'secret' => 'Clé de l’App',
+        'result' => 'Résultat',
+    ],
+
+    'index' => [
+        'title' => 'Dépôts GitHub',
+        'intro' => 'Chaque dépôt SuiteCRM reçoit la variable :variable (Client ID de l’App) et le secret :secret (clé de l’App) : la publication de ses versions passe alors par la GitHub App. La synchronisation a aussi lieu chaque nuit.',
+        'sync' => 'Synchroniser',
+        'repositories' => 'Dépôts',
+        'none' => 'Aucun dépôt suitecrm-* n’est accessible à la GitHub App.',
+        'load_error' => 'Impossible de lire les dépôts : :reason',
+        'open' => 'Ouvrir :name sur GitHub',
+    ],
+
+    'state' => [
+        'variable_up_to_date' => 'À jour',
+        'variable_outdated' => 'Différente',
+        'missing' => 'Absente',
+        'secret_missing' => 'Absent',
+        'secret_written' => 'Posé le :date',
+    ],
+
+    'last_sync' => [
+        'title' => 'Dernière synchronisation',
+        'never' => 'Aucune synchronisation depuis le démarrage du suite-manager.',
+        'running' => 'Synchronisation en cours depuis :date…',
+        'done' => 'Terminée le :date : :count dépôt(s), :failures en erreur.',
+        'failed' => 'Échec le :date : :reason',
+    ],
+
+    // What was done to a setting.
+    'changes' => [
+        'created' => 'Créée',
+        'updated' => 'Mise à jour',
+        'unchanged' => 'Déjà à jour',
+        'written' => 'Réécrit',
+    ],
+
+    // What a dry run would do.
+    'planned' => [
+        'created' => 'À créer',
+        'updated' => 'À mettre à jour',
+        'unchanged' => 'Déjà à jour',
+        'written' => 'À réécrire',
+    ],
+
+    'results' => [
+        'done' => 'Posé',
+        'planned' => 'Simulation',
+    ],
+
+    'errors' => [
+        'github' => 'GitHub a répondu :status : :message',
+        'other' => ':message',
+        'unknown' => 'Erreur inconnue.',
+    ],
+
+    'flash' => [
+        'queued' => 'Synchronisation lancée : le résultat s’affiche ici dans un instant.',
+        'already_running' => 'Une synchronisation est déjà en cours.',
+    ],
+
+    'command' => [
+        'summary' => ':count dépôt(s) traités, :failures en erreur.',
+        'dry_run_summary' => 'Simulation : :count dépôt(s), :failures en erreur. Rien n’a été écrit.',
+    ],
+];

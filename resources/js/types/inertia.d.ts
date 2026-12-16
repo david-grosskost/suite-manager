@@ -18,6 +18,7 @@ declare module '@inertiajs/core' {
                     create_demos: boolean;
                     manage_users: boolean;
                     manage_servers: boolean;
+                    manage_repositories: boolean;
                 };
             };
         };

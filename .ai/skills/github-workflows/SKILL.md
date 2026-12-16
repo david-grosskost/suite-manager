@@ -34,3 +34,14 @@ description: "Use when the suite-manager launches or follows a GitHub Actions wo
 - Rate limits: read `X-RateLimit-Remaining`; back off instead of failing the page.
 - Tests: Saloon `MockClient` with recorded fixtures; one test per request and one for the
   run matching.
+- Repository settings for the release workflow (devkit 0.39): `SyncRepositorySettings`
+  gives every non-archived `suitecrm-*` repository of the installation
+  (`ListPlatformRepositories`, `GET /installation/repositories`, every page) the Actions
+  variable `SUITE_MANAGER_APP_CLIENT_ID` (created, updated or left) and the secret
+  `SUITE_MANAGER_APP_PRIVATE_KEY` (the App's key, sealed with the repository's public key,
+  `sodium_crypto_box_seal`, rewritten each time). One result per repository, a failure
+  never stops the others; `--dry-run` reads only. Command
+  `github:sync-repository-settings` (daily in production, `routes/console.php`), page
+  `Repositories/Index` (`repositories.manage`). Never put the key or an encrypted value in
+  a log, an exception, an output or a test (`GitHubFailure::reason()` keeps only status and
+  GitHub's message).

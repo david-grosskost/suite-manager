@@ -22,13 +22,21 @@ enum RoleName: string
     }
 
     /**
-     * What the role may do: everything for now, whatever the role. The rights
-     * of each one will be narrowed here later.
+     * What the role may do: everything for now, except the GitHub settings of
+     * the repositories (administrators only). The rights of each one will be
+     * narrowed here later.
      *
      * @return list<PermissionName>
      */
     public function permissions(): array
     {
-        return PermissionName::cases();
+        if ($this === self::Administrator) {
+            return PermissionName::cases();
+        }
+
+        return array_filter(
+            PermissionName::cases(),
+            fn (PermissionName $permission): bool => $permission !== PermissionName::ManageRepositories,
+        );
     }
 }

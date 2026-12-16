@@ -11,6 +11,7 @@ return [
         'servers' => 'Serveurs',
         'hosting_providers' => 'Hébergeurs',
         'users' => 'Utilisateurs',
+        'repositories' => 'Dépôts GitHub',
     ],
 
     'close' => 'Fermer',

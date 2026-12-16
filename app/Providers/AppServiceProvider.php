@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Integrations\GitHub\Auth\GitHubAppInstallation;
 use App\Http\Integrations\GitHub\Auth\GitHubAppJwt;
+use App\Http\Integrations\GitHub\Auth\GitHubAppPrivateKey;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\GitHubConnector;
 use Illuminate\Contracts\Cache\Repository as Cache;
@@ -20,16 +21,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // The suite-manager acts on GitHub as its GitHub App. A missing setting
-        // is reported when a token is first needed, not when the app boots.
-        $this->app->bind(GitHubCredentials::class, function (Application $app): GitHubCredentials {
+        // The App's private key file, relative to the project's root or absolute.
+        $this->app->bind(GitHubAppPrivateKey::class, function (): GitHubAppPrivateKey {
             $keyPath = config('services.github.app.private_key_path');
             $keyPath = is_string($keyPath) ? $keyPath : '';
 
+            return new GitHubAppPrivateKey(str_starts_with($keyPath, '/') ? $keyPath : base_path($keyPath));
+        });
+
+        // The suite-manager acts on GitHub as its GitHub App. A missing setting
+        // is reported when a token is first needed, not when the app boots.
+        $this->app->bind(GitHubCredentials::class, function (Application $app): GitHubCredentials {
             return new GitHubAppInstallation(
                 app: new GitHubConnector(new GitHubAppJwt(
                     self::integerConfig('services.github.app.id') ?? 0,
-                    str_starts_with($keyPath, '/') ? $keyPath : base_path($keyPath),
+                    $app->make(GitHubAppPrivateKey::class),
                 )),
                 installationId: self::integerConfig('services.github.app.installation_id') ?? 0,
                 cache: $app->make(Cache::class),

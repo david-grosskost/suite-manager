@@ -35,6 +35,8 @@ return [
         // The GitHub App the suite-manager acts as (installation on the owner).
         'app' => [
             'id' => env('GITHUB_APP_ID'),
+            // Its Client ID, given to the SuiteCRM repositories (not secret).
+            'client_id' => env('GITHUB_APP_CLIENT_ID'),
             'installation_id' => env('GITHUB_APP_INSTALLATION_ID'),
             // Relative to the project's root, or absolute.
             'private_key_path' => env('GITHUB_APP_PRIVATE_KEY_PATH', 'storage/app/private/github-app.pem'),
