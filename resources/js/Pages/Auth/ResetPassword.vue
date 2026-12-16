@@ -29,7 +29,7 @@ function submit(): void {
     <div>
         <Head :title="trans('authentication.reset_password.title')" />
 
-        <p class="login-box-msg">{{ trans('authentication.reset_password.title') }}</p>
+        <h2 class="h5 mb-3">{{ trans('authentication.reset_password.title') }}</h2>
 
         <form novalidate @submit.prevent="submit">
             <LteInput

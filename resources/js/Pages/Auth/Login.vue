@@ -28,7 +28,7 @@ function submit(): void {
     <div>
         <Head :title="trans('authentication.login.title')" />
 
-        <p class="login-box-msg">{{ trans('authentication.login.title') }}</p>
+        <h2 class="h5 mb-3">{{ trans('authentication.login.title') }}</h2>
 
         <LteAlert v-if="status" theme="success">{{ status }}</LteAlert>
 
