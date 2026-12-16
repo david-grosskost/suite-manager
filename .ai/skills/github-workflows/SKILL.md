@@ -7,10 +7,12 @@ description: "Use when the suite-manager launches or follows a GitHub Actions wo
 
 - One connector `app/Http/Integrations/GitHub/GitHubConnector.php`, base URL
   `https://api.github.com`, headers `Accept: application/vnd.github+json` and
-  `X-GitHub-Api-Version`. Authentication behind an interface (`GitHubCredentials`): today
-  a fine-grained token from `config('services.github.token')` (env `GITHUB_TOKEN`, set by
-  David on the server, limited to the platform's repositories, Actions read and write);
-  later a GitHub App installation token, without touching the requests.
+  `X-GitHub-Api-Version`. Authentication behind an interface (`GitHubCredentials`),
+  chosen in `AppServiceProvider`: `GitHubAppInstallation` when `GITHUB_APP_ID` is set (a
+  `GitHubAppJwt` signed with the App's key at `GITHUB_APP_PRIVATE_KEY_PATH`, exchanged by
+  `CreateInstallationAccessToken` for an installation token, cached encrypted until 5
+  minutes before it expires), otherwise `PersonalAccessToken` (`GITHUB_TOKEN`). The key
+  file is never read, logged or shown anywhere else.
 - Requests, one class each: `DispatchWorkflow` (POST
   `/repos/{owner}/{repo}/actions/workflows/{file}/dispatches`, `ref` + `inputs`),
   `ListWorkflowRuns` (GET `.../actions/workflows/{file}/runs?event=workflow_dispatch`),
