@@ -8,11 +8,15 @@ description: "Use when the suite-manager launches or follows a GitHub Actions wo
 - One connector `app/Http/Integrations/GitHub/GitHubConnector.php`, base URL
   `https://api.github.com`, headers `Accept: application/vnd.github+json` and
   `X-GitHub-Api-Version`. Authentication behind an interface (`GitHubCredentials`),
-  chosen in `AppServiceProvider`: `GitHubAppInstallation` when `GITHUB_APP_ID` is set (a
-  `GitHubAppJwt` signed with the App's key at `GITHUB_APP_PRIVATE_KEY_PATH`, exchanged by
-  `CreateInstallationAccessToken` for an installation token, cached encrypted until 5
-  minutes before it expires), otherwise `PersonalAccessToken` (`GITHUB_TOKEN`). The key
-  file is never read, logged or shown anywhere else.
+  bound in `AppServiceProvider` to `GitHubAppInstallation`, the only one: a `GitHubAppJwt`
+  (`GITHUB_APP_ID`, key at `GITHUB_APP_PRIVATE_KEY_PATH`) exchanged by
+  `CreateInstallationAccessToken` for a token of the installation
+  (`GITHUB_APP_INSTALLATION_ID`), cached encrypted until 5 minutes before it expires. No
+  personal token. The key file is never read, logged or shown anywhere else.
+- Tests never use the App of the `.env` (`GITHUB_APP_ID` is empty in `phpunit.xml`): bind
+  `Tests\Fakes\FakeGitHubCredentials` (`$this->app->instance(GitHubCredentials::class, …)`)
+  or pass it to `new GitHubConnector(…)`; the App itself is tested with a key generated in
+  the test (`tests/Unit/GitHub/GitHubAppTest.php`).
 - Requests, one class each: `DispatchWorkflow` (POST
   `/repos/{owner}/{repo}/actions/workflows/{file}/dispatches`, `ref` + `inputs`),
   `ListWorkflowRuns` (GET `.../actions/workflows/{file}/runs?event=workflow_dispatch`),

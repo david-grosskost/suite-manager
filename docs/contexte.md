@@ -71,8 +71,7 @@ Toujours installées (pas de case) : `upstream-fixes` (correctifs de SuiteCRM),
 - Le suite-manager agit sur GitHub par sa GitHub App (`suite-manager-david-grosskost`,
   installée sur le compte david-grosskost, tous les dépôts) : Actions, Administration,
   Contents, Deployments, Environments, Pull requests, Secrets, Variables et Workflows en
-  écriture ; Checks et Metadata en lecture. Le jeton personnel reste en secours jusqu'à
-  sa vérification en prod.
+  écriture ; Checks et Metadata en lecture. Plus de jeton personnel.
 - Plus tard (chantier 9) : rôles par client, « Passer en
   prod », « Mes clients », sauvegardes, supervision, catalogue d'extensions avec Satis,
   tickets dans Wrike.

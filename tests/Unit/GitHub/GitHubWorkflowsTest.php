@@ -2,7 +2,6 @@
 
 use App\Actions\GitHub\GetWorkflowRunProgress;
 use App\Actions\GitHub\LaunchWorkflow;
-use App\Http\Integrations\GitHub\Auth\PersonalAccessToken;
 use App\Http\Integrations\GitHub\Data\Repository;
 use App\Http\Integrations\GitHub\GitHubConnector;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
@@ -11,6 +10,7 @@ use App\Http\Integrations\GitHub\Requests\ListRunJobs;
 use Saloon\Exceptions\Request\RequestException;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Fakes\FakeGitHubCredentials;
 
 /*
  * The GitHub connector and the actions that launch and follow a workflow,
@@ -19,7 +19,7 @@ use Saloon\Http\Faking\MockResponse;
 
 function github(MockClient $mockClient): GitHubConnector
 {
-    return (new GitHubConnector(new PersonalAccessToken('test-token')))->withMockClient($mockClient);
+    return (new GitHubConnector(new FakeGitHubCredentials('test-token')))->withMockClient($mockClient);
 }
 
 function core(): Repository
@@ -129,12 +129,8 @@ it('tells a finished run that succeeded', function () {
 
 it('throws when GitHub refuses the request', function () {
     $mockClient = new MockClient([
-        DispatchWorkflow::class => MockResponse::make(['message' => 'Resource not accessible by personal access token'], 403),
+        DispatchWorkflow::class => MockResponse::make(['message' => 'Resource not accessible by integration'], 403),
     ]);
 
     (new LaunchWorkflow(github($mockClient)))->handle(core(), 'create-demo.yml');
 })->throws(RequestException::class);
-
-it('refuses to call GitHub without a token', function () {
-    (new PersonalAccessToken(null))->token();
-})->throws(RuntimeException::class, 'GITHUB_TOKEN');

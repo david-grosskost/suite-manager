@@ -2,6 +2,7 @@
 
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
+use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListRunJobs;
@@ -13,10 +14,12 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Fakes\FakeGitHubCredentials;
 
 beforeEach(function (): void {
     Queue::fake();
-    config(['services.github.token' => 'main-token', 'services.github.owner' => 'example']);
+    $this->app->instance(GitHubCredentials::class, new FakeGitHubCredentials);
+    config(['services.github.owner' => 'example']);
     $this->creator = User::factory()->limitedToOwnDemos()->create();
     $this->demo = Demo::factory()->ready()->for($this->creator, 'creator')->create(['slug' => 'atelier-martin', 'run_id' => 1]);
 });

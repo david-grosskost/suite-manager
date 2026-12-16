@@ -3,6 +3,7 @@
 use App\Enums\DemoExtension;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
+use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListRunJobs;
@@ -17,11 +18,12 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Fakes\FakeGitHubCredentials;
 
 beforeEach(function (): void {
     Queue::fake();
+    $this->app->instance(GitHubCredentials::class, new FakeGitHubCredentials);
     config([
-        'services.github.token' => 'main-token',
         'services.github.owner' => 'example',
         'demos.domain' => 'example.com',
     ]);
