@@ -7,6 +7,7 @@ use App\Actions\Demos\CreateDemo;
 use App\Actions\Demos\DeleteDemo;
 use App\Actions\Demos\LaunchDemo;
 use App\Actions\Demos\ListDemos;
+use App\Actions\Demos\OpenDemoDatabase;
 use App\Enums\DemoExtension;
 use App\Exceptions\LogoNotPublished;
 use App\Http\Requests\Demos\DemoListRequest;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 /**
  * The demos created for prospects.
@@ -124,6 +126,23 @@ final class DemoController extends Controller
         Gate::authorize('retry', $demo);
 
         return $this->launch($demo, $launchDemo);
+    }
+
+    /**
+     * Open the demo's phpMyAdmin, signed in: a link signed now, valid one
+     * minute and once. The page opens this route in a new tab.
+     */
+    public function openDatabase(Demo $demo, #[CurrentUser] User $user, OpenDemoDatabase $openDatabase): RedirectResponse
+    {
+        Gate::authorize('openDatabase', $demo);
+
+        try {
+            return redirect()->away($openDatabase->handle($demo, $user));
+        } catch (RuntimeException $exception) {
+            Inertia::flash('error', $exception->getMessage());
+
+            return to_route('demos.show', $demo);
+        }
     }
 
     /**

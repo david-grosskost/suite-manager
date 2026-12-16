@@ -351,6 +351,20 @@ function retry(): void {
                                     }}
                                 </DetailField>
                             </dl>
+                            <div v-if="demo.can.open_database" class="mt-3">
+                                <a
+                                    :href="demoRoutes.database.url(demo.id)"
+                                    class="btn btn-outline-secondary"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <i class="bi bi-database me-1" aria-hidden="true"></i>
+                                    {{ trans('demos.show.open_database') }}
+                                </a>
+                                <p class="form-text mb-0">
+                                    {{ trans('demos.show.open_database_help') }}
+                                </p>
+                            </div>
                         </LteCard>
                     </div>
 

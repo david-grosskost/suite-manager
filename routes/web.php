@@ -35,6 +35,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/{demo}/retry', [DemoController::class, 'retry'])->name('retry');
         });
 
+        Route::get('/{demo}/database', [DemoController::class, 'openDatabase'])
+            ->middleware('permission:demos.open-database')
+            ->name('database');
+
         Route::delete('/{demo}', [DemoController::class, 'destroy'])
             ->middleware('permission:demos.delete')
             ->name('destroy');

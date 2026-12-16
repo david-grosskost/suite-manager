@@ -150,8 +150,8 @@ it('queues a synchronisation and shows its result', function (): void {
             ->where('lastSync.status', 'done')
             ->where('lastSync.running', false)
             ->where('lastSync.failures', 0)
-            ->where('lastSync.results.0', ['repository' => 'suitecrm-client-acme', 'variable' => 'Créée', 'secret' => 'Réécrit', 'error' => null])
-            ->where('lastSync.results.1', ['repository' => 'suitecrm-core', 'variable' => 'Déjà à jour', 'secret' => 'Réécrit', 'error' => null]));
+            ->where('lastSync.results.0', ['repository' => 'suitecrm-client-acme', 'variable' => 'Créée', 'secret' => 'Réécrit', 'signon_key' => 'Pas encore de paire', 'error' => null])
+            ->where('lastSync.results.1', ['repository' => 'suitecrm-core', 'variable' => 'Déjà à jour', 'secret' => 'Réécrit', 'signon_key' => 'Pas encore de paire', 'error' => null]));
 });
 
 it('does not queue a second synchronisation while one runs', function (): void {
@@ -184,9 +184,9 @@ describe('command', function (): void {
         $mockClient = fakeRepositories();
 
         $this->artisan('github:sync-repository-settings', ['--dry-run' => true])
-            ->expectsTable(['Dépôt', 'Client ID de l’App', 'Clé de l’App', 'Résultat'], [
-                ['suitecrm-client-acme', 'À créer', 'À réécrire', 'Simulation'],
-                ['suitecrm-core', 'Déjà à jour', 'À réécrire', 'Simulation'],
+            ->expectsTable(['Dépôt', 'Client ID de l’App', 'Clé de l’App', 'Clé publique phpMyAdmin', 'Résultat'], [
+                ['suitecrm-client-acme', 'À créer', 'À réécrire', 'Pas encore de paire', 'Simulation'],
+                ['suitecrm-core', 'Déjà à jour', 'À réécrire', 'Pas encore de paire', 'Simulation'],
             ])
             ->expectsOutputToContain('Rien n’a été écrit')
             ->doesntExpectOutputToContain('PRIVATE KEY')

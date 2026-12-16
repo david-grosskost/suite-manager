@@ -39,6 +39,10 @@ return [
         'demo_data_help' => 'Des comptes, contacts et affaires d’exemple, en français. Sans eux, la démo est vide.',
     ],
 
+    'database' => [
+        'no_key' => 'La base ne peut pas être ouverte : la paire de clés n’existe pas encore (php artisan signon:generate-key).',
+    ],
+
     'show' => [
         'installation' => 'Installation',
         'demo' => 'Démo',
@@ -54,6 +58,8 @@ return [
         'open' => 'Ouvrir la démo',
         'retry' => 'Relancer la création',
         'run' => 'Voir le détail sur GitHub',
+        'open_database' => 'Ouvrir la base',
+        'open_database_help' => 'phpMyAdmin de la démo, déjà connecté, dans un nouvel onglet.',
         'contact' => 'Contact',
         'extensions' => 'Extensions installées',
         'no_extension' => 'Aucune en plus',

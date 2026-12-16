@@ -51,11 +51,12 @@ final class SyncRepositorySettingsCommand extends Command
         }
 
         $this->table(
-            [__('repositories.fields.repository'), __('repositories.fields.variable'), __('repositories.fields.secret'), __('repositories.fields.result')],
+            [__('repositories.fields.repository'), __('repositories.fields.variable'), __('repositories.fields.secret'), __('repositories.fields.signon_key'), __('repositories.fields.result')],
             array_map(fn (RepositorySyncResult $result): array => [
                 $result->repository,
                 $result->variable?->label($dryRun) ?? '–',
                 $result->secret?->label($dryRun) ?? '–',
+                $result->signOnKeyLabel() ?? '–',
                 $result->error ?? __($dryRun ? 'repositories.results.planned' : 'repositories.results.done'),
             ], $results),
         );
@@ -68,6 +69,10 @@ final class SyncRepositorySettingsCommand extends Command
         ]);
 
         $failures === 0 ? $this->components->info($summary) : $this->components->warn($summary);
+
+        if ($results !== [] && $results[0]->signOnKeyMissing) {
+            $this->components->warn(__('repositories.command.signon_key_missing'));
+        }
 
         return $failures === 0 ? self::SUCCESS : self::FAILURE;
     }

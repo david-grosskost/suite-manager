@@ -38,7 +38,7 @@ export interface Demo {
     stages: DemoStage[];
     // Only for the people who follow the workflows on GitHub.
     run_url: string | null;
-    can: { retry: boolean; delete: boolean };
+    can: { retry: boolean; delete: boolean; open_database: boolean };
 }
 
 // Colour of each status badge.

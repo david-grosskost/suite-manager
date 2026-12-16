@@ -14,7 +14,7 @@ final class RepositorySyncResultResource extends JsonResource
     /**
      * Transform the resource into an array: labels ready to show.
      *
-     * @return array{repository: string, variable: string|null, secret: string|null, error: string|null}
+     * @return array{repository: string, variable: string|null, secret: string|null, signon_key: string|null, error: string|null}
      */
     public function toArray(Request $request): array
     {
@@ -24,6 +24,7 @@ final class RepositorySyncResultResource extends JsonResource
             'repository' => $result->repository,
             'variable' => $result->variable?->label($result->dryRun),
             'secret' => $result->secret?->label($result->dryRun),
+            'signon_key' => $result->signOnKeyLabel(),
             'error' => $result->error,
         ];
     }

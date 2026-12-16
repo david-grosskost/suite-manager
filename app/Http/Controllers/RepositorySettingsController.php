@@ -29,6 +29,7 @@ final class RepositorySettingsController extends Controller
         return Inertia::render('Repositories/Index', [
             'variable' => SyncRepositorySettings::VARIABLE,
             'secret' => SyncRepositorySettings::SECRET,
+            'signonVariable' => SyncRepositorySettings::SIGNON_VARIABLE,
             'lastSync' => fn (): ?array => $this->lastSync($report),
             'repositories' => Inertia::defer(function () use ($readSettings): array {
                 try {

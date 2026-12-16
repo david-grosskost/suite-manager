@@ -12,6 +12,7 @@ import type { LastSync, RepositorySettings } from '@/types/repositories';
 const props = defineProps<{
     variable: string;
     secret: string;
+    signonVariable: string;
     lastSync: LastSync | null;
     repositories?: { items: RepositorySettings[]; error: string | null };
 }>();
@@ -79,7 +80,13 @@ function dateTime(date: string): string {
             </template>
 
             <p class="text-body-secondary">
-                {{ trans('repositories.index.intro', { variable, secret }) }}
+                {{
+                    trans('repositories.index.intro', {
+                        variable,
+                        secret,
+                        signon_variable: signonVariable,
+                    })
+                }}
             </p>
 
             <div class="row">
@@ -130,6 +137,9 @@ function dateTime(date: string): string {
                                                     {{ trans('repositories.fields.secret') }}
                                                 </th>
                                                 <th scope="col">
+                                                    {{ trans('repositories.fields.signon_key') }}
+                                                </th>
+                                                <th scope="col">
                                                     {{ trans('repositories.fields.result') }}
                                                 </th>
                                             </tr>
@@ -142,6 +152,7 @@ function dateTime(date: string): string {
                                                 <td>{{ result.repository }}</td>
                                                 <td>{{ result.variable ?? '–' }}</td>
                                                 <td>{{ result.secret ?? '–' }}</td>
+                                                <td>{{ result.signon_key ?? '–' }}</td>
                                                 <td>
                                                     <span v-if="result.error" class="text-danger">
                                                         {{ result.error }}
