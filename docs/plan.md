@@ -127,3 +127,11 @@ dernier chiffre monte), une fois `clean` et tous leurs contrôles réussis ; le 
 relecture. Historique en base (table `auto_merge_decisions`) et page **Administration >
 Fusions automatiques**. Les PR fusionnées par l'App déclenchent la CI et release-please, et
 la règle de `main` n'a plus de dérogation.
+
+**Ouvrir la base** d'une démo : bouton sur la fiche d'une démo prête (onglet Informations
+techniques), pour les administrateurs et le support (permission `demos.open-database`). Il
+ouvre le phpMyAdmin de la démo déjà connecté, par un lien signé Ed25519 (une minute, usage
+unique) que vérifie le `signon.php` du devkit 0.38. La paire est créée une fois
+(`signon:generate-key`), la clé privée gardée chiffrée en base ; la synchronisation des dépôts
+publie la clé publique (`SUITE_MANAGER_PUBLIC_KEY`), que `deploy.yml` écrit dans chaque
+instance à son déploiement. Chaque ouverture est tracée dans le journal.

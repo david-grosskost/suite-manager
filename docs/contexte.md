@@ -80,6 +80,11 @@ Toujours installées (pas de case) : `upstream-fixes` (correctifs de SuiteCRM),
   monte) sont fusionnés par le suite-manager, au nom de l'App, dès que tous leurs contrôles
   sont passés ; les autres montées attendent une relecture. La règle de `main` n'a pas de
   dérogation : une PR rouge ne peut pas être fusionnée.
+- Le phpMyAdmin d'une démo (`https://db-<adresse>`) s'ouvre depuis le suite-manager
+  (bouton « Ouvrir la base », administrateurs et support) par un lien signé : le
+  suite-manager garde la clé privée, chaque instance reçoit la clé publique
+  (`SUITE_MANAGER_PUBLIC_KEY` → `PHPMYADMIN_SIGNON_KEY`) à son déploiement. Les identifiants
+  de la base ne quittent pas le serveur de la démo.
 - Plus tard (chantier 9) : rôles par client, « Passer en
   prod », « Mes clients », sauvegardes, supervision, catalogue d'extensions avec Satis,
   tickets dans Wrike.
