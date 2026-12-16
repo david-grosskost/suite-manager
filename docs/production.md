@@ -259,16 +259,60 @@ L'application est coupée quelques secondes, le temps de recréer les conteneurs
 
 ## E-mails
 
-Aucun e-mail ne part pour l'instant : chacun est écrit dans les journaux. Pour transmettre
-à la main le lien d'une personne invitée depuis la page Utilisateurs :
+Le suite-manager envoie deux e-mails, en français : l'**invitation** (choisir son mot de
+passe) et le **mot de passe oublié** (lien « Mot de passe oublié ? » de la page de
+connexion). Les deux passent par la file d'attente : seul le conteneur
+`suite-manager-queue` les envoie.
+
+**Le pare-feu SMTP du serveur** (dépôt `server`, `docs/pare-feu.md`) refuse le SMTP sortant
+à tous les conteneurs, sauf à ceux du réseau Docker `smtp-out`. `compose.production.yaml`
+y relie `queue`, et lui seul. Le réseau est créé par `make firewall@install` du dépôt
+`server` ; vérifier qu'il existe avant la mise à jour qui l'apporte, sinon `queue` ne démarre
+pas :
+
+```bash
+docker network ls --filter name=smtp-out        # une ligne smtp-out attendue
+make -C /srv/server firewall@status              # sinon : make -C /srv/server firewall@install
+```
+
+**Le compte d'envoi**, dans le `.env` du VPS (c'est David qui colle le mot de passe ; aucune
+valeur ici) :
+
+| Ligne | Valeur |
+|---|---|
+| `MAIL_MAILER` | `smtp` (`log` tant qu'aucun compte n'est prêt : les e-mails vont dans les journaux) |
+| `MAIL_SCHEME` | `smtps` pour le port 465, vide (`null`) pour le port 587 (STARTTLS) |
+| `MAIL_HOST` | le serveur d'envoi du fournisseur |
+| `MAIL_PORT` | `587` ou `465`, selon le fournisseur |
+| `MAIL_USERNAME` | l'identifiant du compte d'envoi |
+| `MAIL_PASSWORD` | son mot de passe |
+| `MAIL_FROM_ADDRESS` | l'expéditeur, une adresse du domaine autorisée par le fournisseur (SPF, DKIM) |
+| `MAIL_FROM_NAME` | `Suite-manager` |
+
+Puis appliquer le `.env` et essayer :
+
+```bash
+cd /srv/suite-manager
+nano .env                  # les lignes MAIL_* ci-dessus
+make app@start             # recrée les conteneurs avec le nouveau .env
+```
+
+**Essai** : se déconnecter, cliquer **Mot de passe oublié ?**, donner son adresse. L'e-mail
+« Nouveau mot de passe pour le Suite-manager » arrive en une minute ; son lien est valable
+60 minutes (le mot de passe ne change que si on s'en sert). S'il n'arrive pas :
+
+```bash
+cd /srv/suite-manager && make app@logs SERVICE=queue    # erreur d'envoi (connexion refusée : pare-feu ou réseau smtp-out ; 535 : identifiants)
+```
+
+Tant que `MAIL_MAILER=log`, les e-mails sont écrits dans les journaux de la file. Pour
+transmettre à la main le lien d'une personne invitée :
 
 ```bash
 cd /srv/suite-manager && docker logs --since 10m suite-manager-queue 2>&1 | grep 'https://.*/invitation/'
 ```
 
-Ces liens donnent accès au compte : ne les envoyer qu'à la personne concernée. Pour envoyer
-de vrais e-mails plus tard : `MAIL_MAILER=smtp` et les lignes `MAIL_*` du `.env`,
-`LOG_LEVEL=info`, `make app@start`, et ouvrir le pare-feu SMTP (dépôt `server`).
+Ces liens donnent accès au compte : ne les envoyer qu'à la personne concernée.
 
 ## Données et sauvegardes
 

@@ -45,6 +45,14 @@ Deux conséquences :
 - **Vérifier un serveur** : par un petit workflow GitHub (connexion SSH avec la clé de
   déploiement), pas depuis le suite-manager, qui n'a pas les clés.
 
+## Les e-mails du suite-manager (16 décembre 2026)
+
+Invitation et mot de passe oublié, en français, tous deux par la file d'attente : seul
+`suite-manager-queue` envoie, relié en prod au réseau `smtp-out` que le pare-feu du serveur
+laisse sortir en SMTP. En local, vers le Mailpit du projet (`MAIL_HOST=suite-manager-mailpit` :
+le nom `mailpit` désigne aussi ceux des autres projets sur le réseau `proxy`). Le compte
+d'envoi de la prod (lignes `MAIL_*` du `.env`) et l'essai : `docs/production.md`.
+
 ## Les étapes
 
 1. **Cadrage et maquettes (fait)** : menu toujours à gauche ; DataTables pour les
