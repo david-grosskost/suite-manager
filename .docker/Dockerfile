@@ -13,6 +13,16 @@ FROM dunglas/frankenphp:1.14-php8.4-trixie AS base
 # install-php-extensions ships with the FrankenPHP image.
 RUN install-php-extensions bcmath intl opcache pcntl pdo_mysql zip
 
+# Debian security updates, including those not yet in the FrankenPHP base
+# image (fixed by Debian after its last rebuild), as in the SuiteCRM images.
+# make app@update sets SECURITY_REFRESH to the day's date: this layer is then
+# rebuilt once a day at most, never taken from an older cache.
+ARG SECURITY_REFRESH=
+RUN echo "Mises à jour de sécurité : ${SECURITY_REFRESH:-cache local}" \
+  && apt-get update \
+  && apt-get upgrade -y \
+  && rm -rf /var/lib/apt/lists/*
+
 # HTTP only, on port 80: no certificate inside the container.
 ENV SERVER_NAME=:80
 

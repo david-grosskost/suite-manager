@@ -8,6 +8,9 @@ x-laravel-production: &laravel-production
     context: .
     dockerfile: .docker/Dockerfile
     target: production
+    args:
+      # The day's date, from make app@update: the Debian security updates.
+      SECURITY_REFRESH: ${SECURITY_REFRESH:-}
   env_file: .env
   volumes:
     # The clients' logos, downloaded by the workflow that creates a demo.
