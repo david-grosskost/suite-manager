@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPasswordLink;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -19,7 +19,7 @@ it('sends a reset link', function (): void {
     $this->post(route('password.email'), ['email' => $user->email])
         ->assertSessionHas('status');
 
-    Notification::assertSentTo($user, ResetPassword::class);
+    Notification::assertSentTo($user, ResetPasswordLink::class);
 });
 
 it('resets the password with the link', function (): void {
@@ -27,7 +27,7 @@ it('resets the password with the link', function (): void {
     $user = User::factory()->create();
     $this->post(route('password.email'), ['email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user): bool {
+    Notification::assertSentTo($user, ResetPasswordLink::class, function (ResetPasswordLink $notification) use ($user): bool {
         $this->get(route('password.reset', ['token' => $notification->token, 'email' => $user->email]))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Auth/ResetPassword')
@@ -51,7 +51,7 @@ it('refuses a weak password', function (): void {
     $user = User::factory()->create();
     $this->post(route('password.email'), ['email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user): bool {
+    Notification::assertSentTo($user, ResetPasswordLink::class, function (ResetPasswordLink $notification) use ($user): bool {
         $this->post(route('password.update'), [
             'token' => $notification->token,
             'email' => $user->email,
