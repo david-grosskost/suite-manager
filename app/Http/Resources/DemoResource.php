@@ -27,6 +27,7 @@ final class DemoResource extends JsonResource
      *     extensions: list<string>,
      *     has_logo: bool,
      *     prospect: array{name: string, email: string, login: string},
+     *     mailbox: array{url: string, login: string, password_known: bool},
      *     created_at: string,
      *     launched_at: string|null,
      *     stages: list<array{name: string, status: string, started_at: string|null, completed_at: string|null}>,
@@ -52,6 +53,13 @@ final class DemoResource extends JsonResource
                 'name' => trim("{$this->prospect_first_name} {$this->prospect_last_name}"),
                 'email' => $this->prospect_email,
                 'login' => $this->prospectLogin(),
+            ],
+            // The password itself is never here: the page asks for it
+            // (demos.mailbox-password), and each time is written in the log.
+            'mailbox' => [
+                'url' => $this->mailboxUrl(),
+                'login' => Demo::MAILBOX_LOGIN,
+                'password_known' => $this->mailpit_password !== null,
             ],
             'created_at' => $this->created_at->toIso8601String(),
             'launched_at' => $this->launched_at?->toIso8601String(),

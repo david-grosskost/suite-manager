@@ -57,6 +57,15 @@ final class DemoPolicy
     }
 
     /**
+     * The mailbox of a ready demo they see, with its password: the
+     * salesperson hands it to the prospect.
+     */
+    public function viewMailbox(User $actor, Demo $demo): bool
+    {
+        return $this->view($actor, $demo) && $demo->status === DemoStatus::Ready;
+    }
+
+    /**
      * Open the phpMyAdmin of a ready demo they see (demos.open-database).
      */
     public function openDatabase(User $actor, Demo $demo): bool
