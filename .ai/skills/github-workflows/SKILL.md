@@ -45,3 +45,10 @@ description: "Use when the suite-manager launches or follows a GitHub Actions wo
   `Repositories/Index` (`repositories.manage`). Never put the key or an encrypted value in
   a log, an exception, an output or a test (`GitHubFailure::reason()` keeps only status and
   GitHub's message).
+- Automatic merge (`MergeFixes`, command `github:merge-fixes`, every 15 minutes in
+  production, page `AutoMerge/Index`): Dependabot pull requests only, kept when they change
+  only dependency files, move only `david-grosskost/suitecrm-devkit` or
+  `david-grosskost/suitecrm-ext-*` by a patch (`DependabotUpdates` reads title and body,
+  ignores `<details>`, gives up in doubt), are `clean` and every check run of the head
+  commit succeeded; squash-merged with that `sha`. Decisions go to `auto_merge_decisions`
+  once per commit and outcome; a dry run merges and records nothing.

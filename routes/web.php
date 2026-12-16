@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\AutoMergeController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
@@ -82,5 +83,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:repositories.manage')->prefix('repositories')->name('repositories.')->group(function () {
         Route::get('/', [RepositorySettingsController::class, 'index'])->name('index');
         Route::post('/sync', [RepositorySettingsController::class, 'sync'])->name('sync');
+    });
+
+    Route::middleware('permission:repositories.manage')->prefix('auto-merge')->name('auto-merge.')->group(function () {
+        Route::get('/', [AutoMergeController::class, 'index'])->name('index');
+        Route::post('/check', [AutoMergeController::class, 'check'])->name('check');
     });
 });

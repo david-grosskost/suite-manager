@@ -15,3 +15,10 @@ Schedule::command('github:sync-repository-settings')
     ->dailyAt('05:17')
     ->environments(['production'])
     ->withoutOverlapping();
+
+// Dependabot's fixes of the devkit and the extensions are merged as soon as
+// their checks pass. In production only, like the settings above.
+Schedule::command('github:merge-fixes')
+    ->everyFifteenMinutes()
+    ->environments(['production'])
+    ->withoutOverlapping();
