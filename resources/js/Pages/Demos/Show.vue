@@ -5,7 +5,9 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DetailField from '@/Components/DetailField.vue';
+import ForgetDemoModal from '@/Components/ForgetDemoModal.vue';
 import FormTab from '@/Components/FormTab.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
@@ -18,11 +20,25 @@ const props = defineProps<{
 
 // Received once, when the demo is launched: kept in this page only, so that the
 // refreshes below do not erase it. Reloading the page loses it, on purpose.
-const password = ref(usePage().flash.prospect_password ?? null);
+const page = usePage();
+const password = ref(page.flash.prospect_password ?? null);
+
+// A new password asked from this page arrives the same way.
+watch(
+    () => page.flash.prospect_password,
+    (newPassword) => {
+        if (newPassword) {
+            password.value = newPassword;
+        }
+    },
+);
 
 const demoToDelete = ref<Demo | null>(null);
+const demoToForget = ref<Demo | null>(null);
 
-const inProgress = computed(() => ['creating', 'deleting'].includes(props.demo.status));
+const inProgress = computed(() =>
+    ['creating', 'configuring', 'deleting'].includes(props.demo.status),
+);
 
 // The steps of the creation mean nothing once the deletion is asked.
 const isDeletion = computed(
@@ -30,7 +46,9 @@ const isDeletion = computed(
 );
 
 // No credentials to hand over while the demo failed or goes away.
-const hasCredentials = computed(() => ['creating', 'ready'].includes(props.demo.status));
+const hasCredentials = computed(() =>
+    ['creating', 'configuring', 'ready'].includes(props.demo.status),
+);
 
 // The page follows the creation, or the deletion, until its end. A deleted demo
 // is no longer found: back to the list.
@@ -159,6 +177,24 @@ async function copyMailboxPassword(): Promise<void> {
     }
 }
 
+// A new single-use password for the prospect, confirmed first.
+const confirmingRenewal = ref(false);
+const renewing = ref(false);
+
+function renewPassword(): void {
+    router.post(
+        demoRoutes.prospectPassword.url(props.demo.id),
+        {},
+        {
+            onStart: () => (renewing.value = true),
+            onFinish: () => {
+                renewing.value = false;
+                confirmingRenewal.value = false;
+            },
+        },
+    );
+}
+
 const retrying = ref(false);
 
 function retry(): void {
@@ -199,6 +235,24 @@ function retry(): void {
                     {{ trans('demos.delete.action') }}
                 </button>
                 <button
+                    v-if="demo.can.forget"
+                    type="button"
+                    class="btn btn-outline-danger"
+                    @click="demoToForget = demo"
+                >
+                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>
+                    {{ trans('demos.show.forget') }}
+                </button>
+                <button
+                    v-if="demo.can.renew_prospect_password"
+                    type="button"
+                    class="btn btn-outline-primary"
+                    @click="confirmingRenewal = true"
+                >
+                    <i class="bi bi-key me-1" aria-hidden="true"></i>
+                    {{ trans('demos.show.renew_password') }}
+                </button>
+                <button
                     v-if="demo.can.retry"
                     type="button"
                     class="btn btn-primary"
@@ -231,6 +285,15 @@ function retry(): void {
                 >
                     {{ trans('demos.show.run') }}
                 </a>
+            </div>
+
+            <div v-if="demo.status === 'configuring'" class="alert alert-info" role="status">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                {{ trans('demos.show.configuring') }}
+            </div>
+
+            <div v-if="demo.status === 'missing'" class="alert alert-warning" role="status">
+                {{ trans('demos.show.missing') }}
             </div>
 
             <div v-if="demo.status === 'deleting'" class="alert alert-secondary" role="status">
@@ -521,6 +584,15 @@ function retry(): void {
         </PageContent>
 
         <DeleteDemoModal v-model="demoToDelete" />
+        <ForgetDemoModal v-model="demoToForget" />
+        <ConfirmModal
+            :open="confirmingRenewal"
+            :title="trans('demos.show.renew_password_question', { name: demo.client_name })"
+            :text="trans('demos.show.renew_password_consequence')"
+            :processing="renewing"
+            @close="confirmingRenewal = false"
+            @confirm="renewPassword"
+        />
     </div>
 </template>
 

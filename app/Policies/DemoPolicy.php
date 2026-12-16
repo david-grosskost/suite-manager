@@ -49,11 +49,31 @@ final class DemoPolicy
     }
 
     /**
-     * Delete a demo and its data, once nothing else is at work on it.
+     * Give the prospect of a ready demo a new single-use password: for the
+     * people who create demos.
+     */
+    public function renewProspectPassword(User $actor, Demo $demo): bool
+    {
+        return $this->create($actor) && $this->view($actor, $demo) && $demo->status === DemoStatus::Ready;
+    }
+
+    /**
+     * Delete a demo and its data, once nothing else is at work on it. A
+     * missing demo is already gone: it is only taken off the list (forget).
      */
     public function delete(User $actor, Demo $demo): bool
     {
-        return $actor->hasPermission(PermissionName::DeleteDemos) && $this->view($actor, $demo) && ! $demo->isInProgress();
+        return $actor->hasPermission(PermissionName::DeleteDemos) && $this->view($actor, $demo)
+            && ! $demo->isInProgress() && $demo->status !== DemoStatus::Missing;
+    }
+
+    /**
+     * Take a missing demo off the list, with no workflow.
+     */
+    public function forget(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::DeleteDemos) && $this->view($actor, $demo)
+            && $demo->status === DemoStatus::Missing;
     }
 
     /**

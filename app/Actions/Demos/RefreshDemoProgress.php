@@ -14,7 +14,7 @@ use App\Models\Demo;
 use Illuminate\Support\Str;
 
 /**
- * Reads where the creation or the deletion of a demo stands on GitHub and
+ * Reads where the creation, the new configuration or the deletion of a demo stands on GitHub and
  * records it. A demo whose deletion succeeded is forgotten.
  */
 final class RefreshDemoProgress
@@ -37,12 +37,21 @@ final class RefreshDemoProgress
             return;
         }
 
-        $demo->stages = $this->stages($progress->jobs);
+        // A new configuration runs the configure stage only: the others stay as
+        // the creation left them.
+        $demo->stages = [...($demo->stages ?? []), ...$this->stages($progress->jobs)];
 
         if ($progress->run->isCompleted()) {
             $succeeded = $progress->run->succeeded();
-            $demo->status = $succeeded ? DemoStatus::Ready : DemoStatus::Failed;
-            $demo->failure = $succeeded ? null : DemoFailure::Workflow;
+
+            if ($demo->status === DemoStatus::Configuring) {
+                // The demo is there either way: only the password is in doubt.
+                $demo->status = DemoStatus::Ready;
+                $demo->failure = $succeeded ? null : DemoFailure::Configuration;
+            } else {
+                $demo->status = $succeeded ? DemoStatus::Ready : DemoStatus::Failed;
+                $demo->failure = $succeeded ? null : DemoFailure::Workflow;
+            }
         }
 
         $demo->save();

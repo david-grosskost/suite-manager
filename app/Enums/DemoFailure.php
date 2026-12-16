@@ -16,6 +16,12 @@ enum DemoFailure: string
     /** The creation could not be followed to its end. */
     case Lost = 'lost';
 
+    /**
+     * A new configuration (new password for the prospect) did not succeed:
+     * the demo is still there, the prospect's password is unknown.
+     */
+    case Configuration = 'configuration';
+
     /** The deletion did not succeed: what is left of the demo is unknown. */
     case Deletion = 'deletion';
 }

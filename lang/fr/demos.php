@@ -57,6 +57,14 @@ return [
         'copied' => 'Copié',
         'open' => 'Ouvrir la démo',
         'retry' => 'Relancer la création',
+        'renew_password' => 'Nouveau mot de passe pour le prospect',
+        'renew_password_question' => 'Donner un nouveau mot de passe au prospect de :name ?',
+        'renew_password_consequence' => 'Son mot de passe actuel ne fonctionnera plus. Le nouveau, à usage unique, s’affiche ici une seule fois : vous le lui transmettez, il le change à sa première connexion.',
+        'configuring' => 'Le nouveau mot de passe est en cours de pose sur la démo : il fonctionnera dans une ou deux minutes.',
+        'missing' => 'Cette démo ne répond plus à son adresse depuis plusieurs heures : elle a sans doute été supprimée ailleurs que dans le suite-manager. Si elle revient, elle repasse « Prête » toute seule. Sinon, retirez-la de la liste.',
+        'forget' => 'Retirer de la liste',
+        'forget_question' => 'Retirer la démo de :name de la liste ?',
+        'forget_consequence' => 'Rien n’est supprimé sur le serveur : la démo n’y est déjà plus. Son nom redevient libre.',
         'run' => 'Voir le détail sur GitHub',
         'mailbox' => 'Boîte des e-mails',
         'mailbox_intro' => 'Tous les e-mails envoyés par SuiteCRM arrivent ici, et nulle part ailleurs. Le navigateur demande l’identifiant et le mot de passe.',
@@ -86,12 +94,15 @@ return [
         'ready' => 'Prête',
         'failed' => 'Échec',
         'deleting' => 'Suppression…',
+        'configuring' => 'Nouveau mot de passe…',
+        'missing' => 'Introuvable',
     ],
 
     'failure' => [
         'launch' => 'La demande n’a pas pu être envoyée. Relancez la création ; si l’erreur revient, prévenez un administrateur.',
         'workflow' => 'La création s’est arrêtée en route. Vous pouvez la relancer : elle reprend la même démo, avec un nouveau mot de passe pour le prospect.',
         'lost' => 'La création n’a pas pu être suivie jusqu’au bout. Relancez-la ; si l’erreur revient, prévenez un administrateur.',
+        'configuration' => 'Le nouveau mot de passe du prospect n’a peut-être pas été posé : ni l’ancien ni le nouveau ne sont sûrs de fonctionner. Redemandez un nouveau mot de passe ; si l’erreur revient, prévenez un administrateur.',
         'deletion' => 'La suppression n’a pas abouti : la démo existe peut-être encore. Relancez la suppression ; si l’erreur revient, prévenez un administrateur.',
     ],
 
@@ -105,6 +116,23 @@ return [
     'flash' => [
         'deleting' => 'La démo de :name est en cours de suppression.',
         'deletion_refused' => 'La suppression de la démo de :name n’a pas pu être lancée : rien n’a changé. Réessayez dans un instant.',
+        'configuration_refused' => 'Le nouveau mot de passe n’a pas pu être demandé : rien n’a changé, l’ancien fonctionne toujours. Réessayez dans un instant.',
+        'forgotten' => 'La démo de :name a été retirée de la liste.',
+    ],
+
+    // The hourly check of the ready demos (demos:check-presence).
+    'presence' => [
+        'demo' => 'Démo',
+        'answer' => 'Réponse',
+        'misses' => 'Échecs de suite',
+        'status' => 'État',
+        'answered' => 'Oui',
+        'miss' => [
+            'connection' => 'Aucune (nom inconnu ou connexion impossible)',
+            'not_found' => 'Aucune (le reverse-proxy ne la connaît pas)',
+        ],
+        'summary' => ':count démo(s) vérifiée(s), :changed changement(s) d’état.',
+        'dry_run_summary' => 'Essai : :count démo(s) vérifiée(s), :changed changement(s) d’état, rien d’enregistré.',
     ],
 
     'stages' => [

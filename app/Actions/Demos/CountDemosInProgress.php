@@ -7,7 +7,7 @@ use App\Models\Demo;
 use App\Models\User;
 
 /**
- * How many of the demos a person sees are being created or deleted: the list
+ * How many of the demos a person sees are being created, configured or deleted: the list
  * is shown again when this number changes.
  */
 final class CountDemosInProgress
@@ -16,7 +16,7 @@ final class CountDemosInProgress
     {
         return Demo::query()
             ->visibleTo($viewer)
-            ->whereIn('status', [DemoStatus::Creating, DemoStatus::Deleting])
+            ->whereIn('status', DemoStatus::inProgress())
             ->count();
     }
 }

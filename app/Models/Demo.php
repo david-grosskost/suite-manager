@@ -43,12 +43,13 @@ use Illuminate\Support\Collection;
  * @property string|null $run_url
  * @property array<string, array{status: string, started_at: string|null, completed_at: string|null}>|null $stages by DemoStage value
  * @property Carbon|null $launched_at
+ * @property int $missed_checks hourly checks in a row that found nothing at its address
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
 #[Fillable([
     'client_name', 'slug', 'server_id', 'user_id', 'prospect_first_name', 'prospect_last_name', 'prospect_email',
-    'extensions', 'demo_data', 'logo_url', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at',
+    'extensions', 'demo_data', 'logo_url', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks',
 ])]
 #[Hidden(['mailpit_password'])]
 class Demo extends Model
@@ -82,6 +83,7 @@ class Demo extends Model
             'run_id' => 'integer',
             'stages' => 'array',
             'launched_at' => 'datetime',
+            'missed_checks' => 'integer',
         ];
     }
 
@@ -137,11 +139,19 @@ class Demo extends Model
     }
 
     /**
-     * Whether a GitHub run is creating or deleting it.
+     * Whether a GitHub run is creating, configuring or deleting it.
      */
     public function isInProgress(): bool
     {
-        return in_array($this->status, [DemoStatus::Creating, DemoStatus::Deleting], true);
+        return in_array($this->status, DemoStatus::inProgress(), true);
+    }
+
+    /**
+     * Its extensions as the workflows take them: "custom-theme pwa".
+     */
+    public function extensionList(): string
+    {
+        return $this->extensions->map(fn (DemoExtension $extension): string => $extension->value)->implode(' ');
     }
 
     /**

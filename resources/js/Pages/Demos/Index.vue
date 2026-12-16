@@ -8,6 +8,7 @@ import { ref, watch } from 'vue';
 
 import DataTable from '@/Components/DataTable.vue';
 import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
+import ForgetDemoModal from '@/Components/ForgetDemoModal.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
 import RemoveButton from '@/Components/RemoveButton.vue';
@@ -16,7 +17,7 @@ import demoRoutes from '@/routes/demos';
 import { type Demo, demoStatusTheme } from '@/types/demos';
 
 const props = defineProps<{
-    // Demos being created or deleted, among those listed.
+    // Demos being created, configured or deleted, among those listed.
     inProgress: number;
 }>();
 
@@ -68,8 +69,9 @@ const columns: ColumnOptions[] = [
     },
 ];
 
-// Deleting is confirmed in a modal first.
+// Deleting, or taking a missing demo off the list, is confirmed in a modal first.
 const demoToDelete = ref<Demo | null>(null);
+const demoToForget = ref<Demo | null>(null);
 
 // The table's cells live outside the Inertia application: plain links there,
 // turned into Inertia visits.
@@ -138,6 +140,12 @@ function visit(url: string): void {
                                 action="delete"
                                 @click="demoToDelete = rowData"
                             />
+                            <RemoveButton
+                                v-if="rowData.can.forget"
+                                action="delete"
+                                :label="trans('demos.show.forget')"
+                                @click="demoToForget = rowData"
+                            />
                         </div>
                     </template>
                 </DataTable>
@@ -145,5 +153,6 @@ function visit(url: string): void {
         </PageContent>
 
         <DeleteDemoModal v-model="demoToDelete" />
+        <ForgetDemoModal v-model="demoToForget" />
     </div>
 </template>

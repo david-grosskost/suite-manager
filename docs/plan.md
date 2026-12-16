@@ -22,8 +22,8 @@ Le suite-manager est en ligne sur https://suite-manager.david-grosskost.fr. Éta
 
 Reste aussi, sans date :
 
-- **Étape 7** : nouveau mot de passe pour le prospect (voir d'abord s'il faut un workflow côté
-  core ou devkit), détection d'une démo supprimée ailleurs.
+- **Étape 7** : faite en code (nouveau mot de passe pour le prospect, démo supprimée ailleurs),
+  à essayer en prod.
 - **Étape 8** : versions (release-please), scan Trivy, essai de bout en bout avec un compte
   commercial.
 - **Exploitation** : envoi des e-mails (SMTP), droits affinés par rôle, copie de secours et
@@ -146,3 +146,19 @@ demande l'identifiant et le mot de passe. Visible par tous ceux qui voient la d�
 commercial le transmet au prospect) ; chaque affichage du mot de passe est tracé dans le
 journal. Les e-mails ne sont pas affichés dans le suite-manager. Les démos créées avant n'ont
 pas de mot de passe connu : la fiche dit « mot de passe défini sur le serveur ».
+
+## Étape 7 : le prospect et les démos supprimées ailleurs (16 décembre 2026)
+
+**Nouveau mot de passe pour le prospect** : bouton sur la fiche d'une démo prête, pour ceux
+qui créent des démos (simple confirmation). Le suite-manager choisit un nouveau mot de passe à
+usage unique, l'affiche une seule fois comme à la création et n'envoie que son empreinte au
+workflow « Reconfigurer une démo » du core (`configure-demo.yml`, qui n'appelle que
+`demo-configure.yml` du devkit), avec les entrées gardées de la démo : rien n'est redéployé.
+L'exécution est suivie comme une création (état « Nouveau mot de passe… », étape
+Configuration). Si elle échoue, la démo reste prête, avec un avertissement : on redemande.
+
+**Démo supprimée ailleurs** : chaque heure (production seulement), `demos:check-presence`
+(avec `--dry-run`) appelle l'adresse de chaque démo prête. Trois fois de suite sans réponse
+(nom inconnu, connexion impossible, 404 du reverse-proxy) : la démo passe « Introuvable »,
+dans la liste et sur sa fiche, avec un bouton « Retirer de la liste » (sans workflow, son logo
+est effacé). Une réponse, quelle qu'elle soit : elle redevient « Prête ».

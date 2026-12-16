@@ -229,6 +229,26 @@ make app@artisan ARGS='github:merge-fixes --dry-run'   # dit ce qui serait fusio
 make app@artisan ARGS='github:merge-fixes'             # fusionne et enregistre
 ```
 
+## Les démos : nouveau mot de passe, démos supprimées ailleurs
+
+**Nouveau mot de passe pour le prospect** (fiche d'une démo prête) : le suite-manager lance
+le workflow « Reconfigurer une démo » (`configure-demo.yml`) du dépôt des démos, sur `main`.
+Il doit donc y être (suitecrm-core, PR « configure a demo again… ») ; sinon GitHub refuse la
+demande et la fiche le dit, rien ne change.
+
+**Démos supprimées ailleurs** : chaque heure, le conteneur `suite-manager-scheduler` lance
+`demos:check-presence` (production seulement). Une démo prête dont l'adresse ne répond pas
+trois fois de suite passe « Introuvable » ; elle redevient « Prête » dès qu'elle répond.
+« Retirer de la liste » (sur sa fiche ou dans la liste) l'oublie sans lancer de workflow.
+
+**À la main**, sur le VPS :
+
+```bash
+cd /srv/suite-manager
+make app@artisan ARGS='demos:check-presence --dry-run'   # dit ce qui changerait, n'enregistre rien
+make app@artisan ARGS='demos:check-presence'             # vérifie et enregistre
+```
+
 ## Mettre à jour
 
 ```bash

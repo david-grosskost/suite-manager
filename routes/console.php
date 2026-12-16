@@ -16,6 +16,14 @@ Schedule::command('github:sync-repository-settings')
     ->environments(['production'])
     ->withoutOverlapping();
 
+// A demo deleted elsewhere than in the suite-manager is shown as missing
+// after three checks in a row with no answer. In production only: the local
+// suite-manager does not check the real demos by itself.
+Schedule::command('demos:check-presence')
+    ->hourly()
+    ->environments(['production'])
+    ->withoutOverlapping();
+
 // Dependabot's fixes of the devkit and the extensions are merged as soon as
 // their checks pass. In production only, like the settings above.
 Schedule::command('github:merge-fixes')
