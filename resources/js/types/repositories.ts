@@ -15,6 +15,7 @@ export interface RepositorySyncResult {
     repository: string;
     variable: string | null;
     secret: string | null;
+    signon_key: string | null;
     error: string | null;
 }
 

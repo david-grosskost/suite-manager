@@ -119,6 +119,7 @@ dans chaque dépôt (réglages **Actions**, au niveau du dépôt) :
 |---|---|---|
 | `SUITE_MANAGER_APP_CLIENT_ID` | variable | le Client ID de l'App (`GITHUB_APP_CLIENT_ID`) |
 | `SUITE_MANAGER_APP_PRIVATE_KEY` | secret | le contenu de `github-app.pem`, chiffré pour le dépôt |
+| `SUITE_MANAGER_PUBLIC_KEY` | variable | la clé publique des liens « Ouvrir la base » (voir plus bas), une fois la paire créée |
 
 Le suite-manager les pose lui-même dans tous les dépôts `suitecrm-*` que l'installation de
 l'App atteint (core, clients, extensions, modèles ; pas les dépôts archivés). La variable
@@ -137,13 +138,58 @@ make app@artisan ARGS='github:sync-repository-settings --dry-run'   # montre ce 
 make app@artisan ARGS='github:sync-repository-settings'             # pose les réglages
 ```
 
-La commande affiche un tableau (dépôt, variable, secret, résultat ou erreur) sans aucune
-valeur secrète, et finit en erreur si un dépôt a échoué.
+La commande affiche un tableau (dépôt, variable, secret, clé publique phpMyAdmin, résultat ou
+erreur) sans aucune valeur secrète, et finit en erreur si un dépôt a échoué. Tant que la paire
+de clés phpMyAdmin n'existe pas, la colonne dit « Pas encore de paire » et rien n'est posé.
 
 **Dans le suite-manager** : **Administration > Dépôts GitHub** (administrateurs seulement)
 montre chaque dépôt avec l'état de ses réglages (variable à jour, différente ou absente ;
 secret présent et sa date), et la dernière synchronisation, de la nuit ou de la page. Le
 bouton **Synchroniser** la lance en arrière-plan ; le résultat s'affiche dans la page.
+
+## Ouvrir la base d'une démo (phpMyAdmin)
+
+Sur la fiche d'une démo prête, onglet **Informations techniques**, le bouton **Ouvrir la
+base** ouvre dans un nouvel onglet le phpMyAdmin de la démo (`https://db-<adresse de la
+démo>`), déjà connecté. Il est réservé aux rôles administrateur et support (permission
+`demos.open-database`) : l'accès à la base est pour les développeurs.
+
+**Comment ça marche.** Le suite-manager signe un lien avec sa clé privée (Ed25519), valable
+une minute et une seule fois, pour cette démo seulement. Le `signon.php` de la démo (devkit
+0.38) le vérifie avec la clé publique, puis ouvre phpMyAdmin avec l'utilisateur et le mot de
+passe de la base, qui ne quittent jamais le serveur de la démo. Chaque ouverture est écrite
+dans le journal du suite-manager (qui, quelle démo, quand) et dans celui de phpMyAdmin.
+
+**Où est la clé privée.** Dans la base du suite-manager (table `signing_keys`), chiffrée avec
+`APP_KEY` : hors de Git et de l'image, lue par tous les conteneurs (app, file d'attente,
+planificateur) sans fichier à monter, et sauvegardée chaque nuit avec la base. Elle ne
+s'affiche jamais : la commande ne montre que la clé publique. Il faut donc garder
+`APP_KEY` (dans le `.env`) **et** la base : l'une sans l'autre ne permet pas de la relire.
+
+**Mise en service**, une seule fois, sur le VPS :
+
+```bash
+cd /srv/suite-manager
+make app@artisan ARGS='signon:generate-key'               # crée la paire, affiche la clé publique
+make app@artisan ARGS='github:sync-repository-settings'   # publie SUITE_MANAGER_PUBLIC_KEY dans les dépôts
+```
+
+Puis **redéployer les démos** : `deploy.yml` du devkit (appelé par `create-demo.yml` de
+`suitecrm-core`) écrit la clé publique dans l'instance (`PHPMYADMIN_SIGNON_KEY`), et une démo
+ne la reçoit qu'à son prochain déploiement. Une démo créée après la mise en service la reçoit
+à sa création ; une démo plus ancienne doit être redéployée. Tant qu'une démo ne l'a pas, le
+bouton mène à la page de connexion habituelle de phpMyAdmin.
+
+**Remplacer la paire** (clé perdue, `APP_KEY` changée, doute sur une fuite) :
+`signon:generate-key --force`, puis la synchronisation, puis redéployer toutes les démos.
+Les liens signés avec l'ancienne paire sont alors refusés.
+
+**Dépannage.** Le lien refusé affiche « Accès refusé : ouvrez la base depuis le
+suite-manager. ». La raison est dans le journal du conteneur phpMyAdmin de la démo
+(`signon: refused, …` : `expired` si l'horloge du serveur dérive, `bad signature` si la démo
+a une autre clé publique, `token already used` si le lien a été rouvert). En secours, la
+page de connexion habituelle revient avec `PHPMYADMIN_LOGIN=form` dans le `.env.local` de
+l'instance.
 
 ## La fusion automatique des correctifs
 
@@ -210,6 +256,9 @@ de vrais e-mails plus tard : `MAIL_MAILER=smtp` et les lignes `MAIL_*` du `.env`
   automatiquement, comme celles des instances SuiteCRM.
 - **`.env`** : dans `/srv`, donc sauvegardé aussi. Sans sa clé `APP_KEY`, les sessions
   ouvertes et les liens d'invitation ne sont plus valables.
+- **Clé des liens phpMyAdmin** : dans la base, chiffrée avec `APP_KEY` : sauvegardée avec
+  la base. Si elle est perdue (ou `APP_KEY` changée), la remplacer (voir « Ouvrir la base
+  d'une démo »).
 - **Clé de la GitHub App** : dans `/srv`, donc sauvegardée aussi. Si elle est perdue, en
   générer une nouvelle dans les réglages de l'App (voir « La GitHub App »).
 - **Logos** : volume Docker, non sauvegardé. Ils ne servent que pendant la création d'une

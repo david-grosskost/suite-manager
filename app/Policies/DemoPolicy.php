@@ -57,6 +57,16 @@ final class DemoPolicy
     }
 
     /**
+     * Open the phpMyAdmin of a ready demo they see (demos.open-database).
+     */
+    public function openDatabase(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::OpenDemoDatabase)
+            && $this->view($actor, $demo)
+            && $demo->status === DemoStatus::Ready;
+    }
+
+    /**
      * Open the run on GitHub: for the people who see every demo.
      */
     public function viewRun(User $actor, Demo $demo): bool

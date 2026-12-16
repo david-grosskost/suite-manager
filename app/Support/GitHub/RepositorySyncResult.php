@@ -16,7 +16,23 @@ final readonly class RepositorySyncResult
         public ?SettingChange $variable = null,
         public ?SettingChange $secret = null,
         public ?string $error = null,
+        /** The public key of the phpMyAdmin links (SUITE_MANAGER_PUBLIC_KEY). */
+        public ?SettingChange $signOnKey = null,
+        /** The pair was not generated yet: nothing to publish. */
+        public bool $signOnKeyMissing = false,
     ) {}
+
+    /**
+     * What happened to the phpMyAdmin public key, ready to show.
+     */
+    public function signOnKeyLabel(): ?string
+    {
+        if ($this->signOnKeyMissing) {
+            return __('repositories.state.signon_key_missing');
+        }
+
+        return $this->signOnKey?->label($this->dryRun);
+    }
 
     public function failed(): bool
     {
@@ -24,7 +40,7 @@ final readonly class RepositorySyncResult
     }
 
     /**
-     * @return array{repository: string, dry_run: bool, variable: string|null, secret: string|null, error: string|null}
+     * @return array{repository: string, dry_run: bool, variable: string|null, secret: string|null, error: string|null, signon_key: string|null, signon_key_missing: bool}
      */
     public function toArray(): array
     {
@@ -34,6 +50,8 @@ final readonly class RepositorySyncResult
             'variable' => $this->variable?->value,
             'secret' => $this->secret?->value,
             'error' => $this->error,
+            'signon_key' => $this->signOnKey?->value,
+            'signon_key_missing' => $this->signOnKeyMissing,
         ];
     }
 
@@ -51,6 +69,8 @@ final readonly class RepositorySyncResult
             variable: $change('variable'),
             secret: $change('secret'),
             error: $string('error'),
+            signOnKey: $change('signon_key'),
+            signOnKeyMissing: ($data['signon_key_missing'] ?? false) === true,
         );
     }
 }
