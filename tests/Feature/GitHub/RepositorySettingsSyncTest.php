@@ -114,6 +114,23 @@ beforeEach(function (): void {
 
 afterEach(fn () => @unlink($this->keyPath));
 
+it('adds the suite-manager\'s repository for its settings, and only for them', function (): void {
+    $mockClient = new MockClient([
+        ListInstallationRepositories::class => installationPage([['suitecrm-core'], ['suite-manager'], ['suite-manager-assets'], ['ludogeek']], 4),
+    ]);
+    $github = (new GitHubConnector(new FakeGitHubCredentials))->withMockClient($mockClient);
+    $names = fn (array $repositories): array => array_map(fn ($repository): string => $repository->repository->name, $repositories);
+
+    expect($names((new ListPlatformRepositories($github))->handle()))->toBe(['suitecrm-core'])
+        ->and($names((new ListPlatformRepositories($github))->handle(withSuiteManager: true)))->toBe(['suite-manager', 'suitecrm-core']);
+
+    $mockClient = gitHubRepositories(['suitecrm-core' => null, 'suite-manager' => null]);
+
+    expect(array_map(fn ($result): string => $result->repository, syncSettings($mockClient, $this->keyPath)->handle()))
+        ->toBe(['suite-manager', 'suitecrm-core']);
+    $mockClient->assertSent(fn (PutRepositorySecret $request, $response): bool => str_contains($response->getPendingRequest()->getUrl(), '/repos/example/suite-manager/actions/secrets/'));
+});
+
 it('lists every page of the installation and keeps the SuiteCRM repositories', function (): void {
     $mockClient = new MockClient([
         ListInstallationRepositories::class => fn (PendingRequest $request): MockResponse => $request->query()->get('page') === 1

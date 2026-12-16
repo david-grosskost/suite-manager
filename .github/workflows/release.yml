@@ -1,0 +1,44 @@
+# Versions of the suite-manager, like the SuiteCRM projects (devkit's
+# release.yml): on every push to main, release-please keeps a "release" pull
+# request up to date (next version, computed from the Conventional Commits,
+# and CHANGELOG.md). Merging it creates the tag and the GitHub release; the
+# version is shown at the bottom of the suite-manager's menu.
+#
+# No image is published: the production image is built on the VPS
+# (make app@update), from the tag or main.
+#
+# The token of release-please: the suite-manager's GitHub App when the
+# variable SUITE_MANAGER_APP_CLIENT_ID and the secret
+# SUITE_MANAGER_APP_PRIVATE_KEY are set (by the suite-manager's repository
+# sync), so that its pull requests trigger the CI like a person's; else
+# GITHUB_TOKEN (the CI then does not run on the release pull request).
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Scoped to this repository (no owner given).
+      - id: app-token
+        if: vars.SUITE_MANAGER_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SUITE_MANAGER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SUITE_MANAGER_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

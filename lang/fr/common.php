@@ -13,6 +13,7 @@ return [
         'users' => 'Utilisateurs',
         'repositories' => 'Dépôts GitHub',
         'auto_merge' => 'Fusions automatiques',
+        'version' => 'Version :version',
     ],
 
     'close' => 'Fermer',

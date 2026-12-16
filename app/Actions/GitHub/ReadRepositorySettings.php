@@ -33,7 +33,7 @@ final class ReadRepositorySettings
     {
         return array_map(
             fn (InstallationRepository $repository): RepositorySettingsState => $this->read($repository),
-            $this->listRepositories->handle(),
+            $this->listRepositories->handle(withSuiteManager: true),
         );
     }
 

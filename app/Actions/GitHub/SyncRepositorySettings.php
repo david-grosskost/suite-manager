@@ -22,8 +22,9 @@ use Saloon\Exceptions\Request\Statuses\NotFoundException;
 use Throwable;
 
 /**
- * Gives every SuiteCRM repository what its release workflow (devkit 0.39)
- * needs to act as the GitHub App: the App's Client ID as an Actions variable,
+ * Gives every SuiteCRM repository, and the suite-manager's own, what its
+ * release workflow (devkit 0.39, .github/workflows/release.yml here) needs to
+ * act as the GitHub App: the App's Client ID as an Actions variable,
  * the App's private key as an Actions secret, encrypted with the repository's
  * public key. GitHub cannot give a secret back, so it is written again each
  * time.
@@ -69,7 +70,7 @@ final class SyncRepositorySettings
 
         return array_map(
             fn (InstallationRepository $repository): RepositorySyncResult => $this->sync($repository->repository, $clientId, $privateKey, $signOnKey, $dryRun),
-            $this->listRepositories->handle(),
+            $this->listRepositories->handle(withSuiteManager: true),
         );
     }
 

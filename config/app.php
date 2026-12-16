@@ -30,6 +30,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | The version released by release-please, read in its manifest; shown at
+    | the bottom of the menu. Null before the first release (0.0.0).
+    |
+    */
+
+    'version' => (static function (): ?string {
+        $path = base_path('.release-please-manifest.json');
+        $manifest = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+        $version = is_array($manifest) && is_string($manifest['.'] ?? null) ? $manifest['.'] : null;
+
+        return $version === '0.0.0' ? null : $version;
+    })(),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------
     |
