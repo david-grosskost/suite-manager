@@ -244,15 +244,6 @@ function retry(): void {
                     {{ trans('demos.show.forget') }}
                 </button>
                 <button
-                    v-if="demo.can.renew_prospect_password"
-                    type="button"
-                    class="btn btn-outline-primary"
-                    @click="confirmingRenewal = true"
-                >
-                    <i class="bi bi-key me-1" aria-hidden="true"></i>
-                    {{ trans('demos.show.renew_password') }}
-                </button>
-                <button
                     v-if="demo.can.retry"
                     type="button"
                     class="btn btn-primary"
@@ -365,6 +356,15 @@ function retry(): void {
                                                 }}
                                             </button>
                                         </span>
+                                        <button
+                                            v-else-if="demo.can.renew_prospect_password"
+                                            type="button"
+                                            class="btn btn-sm btn-outline-primary"
+                                            @click="confirmingRenewal = true"
+                                        >
+                                            <i class="bi bi-key me-1" aria-hidden="true"></i>
+                                            {{ trans('demos.show.renew_password') }}
+                                        </button>
                                         <span v-else class="text-body-secondary">
                                             {{ trans('demos.show.password_gone') }}
                                         </span>

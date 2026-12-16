@@ -181,7 +181,7 @@ pas de mot de passe connu : la fiche dit « mot de passe défini sur le serveur 
 
 ## Étape 7 : le prospect et les démos supprimées ailleurs (16 décembre 2026)
 
-**Nouveau mot de passe pour le prospect** : bouton sur la fiche d'une démo prête, pour ceux
+**Régénérer un mot de passe** : bouton sur la fiche d'une démo prête, ligne « Mot de passe », pour ceux
 qui créent des démos (simple confirmation). Le suite-manager choisit un nouveau mot de passe à
 usage unique, l'affiche une seule fois comme à la création et n'envoie que son empreinte au
 workflow « Reconfigurer une démo » du core (`configure-demo.yml`, qui n'appelle que

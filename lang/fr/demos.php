@@ -57,7 +57,7 @@ return [
         'copied' => 'Copié',
         'open' => 'Ouvrir la démo',
         'retry' => 'Relancer la création',
-        'renew_password' => 'Nouveau mot de passe pour le prospect',
+        'renew_password' => 'Régénérer un mot de passe',
         'renew_password_question' => 'Donner un nouveau mot de passe au prospect de :name ?',
         'renew_password_consequence' => 'Son mot de passe actuel ne fonctionnera plus. Le nouveau, à usage unique, s’affiche ici une seule fois : vous le lui transmettez, il le change à sa première connexion.',
         'configuring' => 'Le nouveau mot de passe est en cours de pose sur la démo : il fonctionnera dans une ou deux minutes.',
