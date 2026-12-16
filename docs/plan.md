@@ -11,23 +11,33 @@ transmettre au prospect. Il ne passe jamais par GitHub. Derrière, le suite-mana
 les workflows GitHub qui existent déjà (voir `docs/contexte.md`) : il les pilote, il ne
 les remplace pas.
 
-## Où on en est (14 décembre 2026)
+## Où on en est (16 décembre 2026)
 
 Le suite-manager est en ligne sur https://suite-manager.david-grosskost.fr. Étapes
-1 à 6 faites. La suite, dans l'ordre décidé avant la présentation de janvier 2027 :
+1 à 6 faites, la fin du chantier 7 aussi en code (lots 1 à 3, à essayer en prod) :
 
-1. **Vérifier en prod** la création d'une démo avec un logo, puis sa suppression.
+- **Étape 7 (lot 1)** : nouveau mot de passe pour le prospect (workflow « Reconfigurer une
+  démo » du core) et démo supprimée ailleurs (vérification chaque heure, état « Introuvable »,
+  « Retirer de la liste »).
+- **Étape 8 (lot 2)** : versions avec release-please (à partir de 0.1.0, PR de version au nom
+  de la GitHub App), scan Trivy de l'image (chaque PR et chaque lundi), version en bas du menu.
+- **E-mails (lot 3)** : invitation et mot de passe oublié en français, envoyés par la file
+  d'attente seule, reliée en prod au réseau `smtp-out` ; reste à remplir les lignes `MAIL_*`
+  du `.env` du VPS.
+
+La suite, dans l'ordre décidé avant la présentation de janvier 2027 :
+
+1. **Vérifier en prod** la création d'une démo avec un logo, puis sa suppression ; puis le
+   nouveau mot de passe du prospect, l'envoi des e-mails (« Mot de passe oublié ? ») et la
+   première PR de version.
 2. **« Passer en prod »** depuis le suite-manager, puis **« Mes clients »**, réduit à une liste
    si le temps manque.
 
 Reste aussi, sans date :
 
-- **Étape 7** : faite en code (nouveau mot de passe pour le prospect, démo supprimée ailleurs),
-  à essayer en prod.
-- **Étape 8** : versions (release-please), scan Trivy, essai de bout en bout avec un compte
-  commercial.
-- **Exploitation** : envoi des e-mails (SMTP), droits affinés par rôle, copie de secours et
-  procédure de restauration du suite-manager.
+- **Essai de bout en bout** avec un compte commercial (étape 8).
+- **Exploitation** : droits affinés par rôle, copie de secours et procédure de restauration du
+  suite-manager (décisions à prendre avec David).
 
 ## D'abord en local
 

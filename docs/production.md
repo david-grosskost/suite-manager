@@ -127,12 +127,22 @@ version précise plutôt que `main` : `git checkout v0.1.0 && make app@update`.
 
 **Scan de l'image** (Trivy, même règle que le devkit) : la CI construit l'image de production
 et la scanne à chaque PR ; `.github/workflows/scan.yml` refait l'image de la dernière version
-chaque lundi et la scanne. Une faille **critique corrigeable des paquets du système** fait
-échouer, et GitHub prévient par e-mail ; les bibliothèques PHP et JavaScript sont listées sans
-bloquer (`make security@deps` les surveille). Correction : reconstruire l'image sur le VPS
-(`make app@update`, qui prend les mises à jour Debian), puis une nouvelle version si le
-Dockerfile doit changer. À la main : `make security@image` (après
+chaque lundi et la scanne, avec la même règle. Seule une faille **critique corrigeable des
+paquets du système** fait échouer, et GitHub prévient par e-mail. Les failles élevées, et
+celles des bibliothèques (PHP, JavaScript, et Go dans le binaire `frankenphp`), sont affichées
+dans le journal et le résumé du job, sans bloquer.
+
+L'image applique les mises à jour de sécurité Debian à sa construction (`apt-get upgrade`,
+comme les images SuiteCRM) : `make app@update` les reprend une fois par jour au plus. Une
+faille critique du système se corrige donc en reconstruisant l'image (`make app@update` sur le
+VPS ; dans la CI, chaque construction part de zéro). À la main : `make security@image` (après
 `docker build -f .docker/Dockerfile --target production -t suite-manager:production .`).
+
+**L'image de base** `dunglas/frankenphp` est montée par Dependabot (`.github/dependabot.yml`,
+dossier `.docker`) : une PR arrive à chaque nouvelle version. Au 16 décembre 2026, deux failles
+élevées de `golang.org/x/net` (CVE-2026-97044 et CVE-2026-97047), compilé dans le binaire
+`frankenphp`, sont affichées par le scan : on ne peut pas les corriger nous-mêmes, elles
+partiront avec la prochaine version de l'image FrankenPHP.
 
 ## Les réglages GitHub des dépôts SuiteCRM
 
