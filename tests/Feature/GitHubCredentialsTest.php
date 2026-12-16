@@ -2,30 +2,36 @@
 
 use App\Http\Integrations\GitHub\Auth\GitHubAppInstallation;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
-use App\Http\Integrations\GitHub\Auth\PersonalAccessToken;
 
 /*
- * Which credentials the GitHub connector gets, depending on the .env.
+ * The GitHub connector always acts as the GitHub App.
  */
 
-it('uses the GitHub App when its id is set', function () {
+it('acts as the GitHub App', function () {
     config([
         'services.github.app.id' => '6233861',
         'services.github.app.installation_id' => '193282552',
-        'services.github.token' => null,
     ]);
 
     expect(app(GitHubCredentials::class))->toBeInstanceOf(GitHubAppInstallation::class);
 });
 
-it('keeps the personal token while the App id is empty', function () {
+it('says which setting is missing when the App is not set up', function () {
     config([
-        'services.github.app.id' => null,
-        'services.github.token' => 'test-token',
+        'services.github.app.id' => '6233861',
+        'services.github.app.installation_id' => null,
     ]);
 
-    $credentials = app(GitHubCredentials::class);
+    app(GitHubCredentials::class)->token();
+})->throws(RuntimeException::class, 'GITHUB_APP_INSTALLATION_ID');
 
-    expect($credentials)->toBeInstanceOf(PersonalAccessToken::class)
-        ->and($credentials->token())->toBe('test-token');
-});
+it('says when the App id is missing', function () {
+    config([
+        'services.github.app.id' => null,
+        'services.github.app.installation_id' => '193282552',
+        'services.github.app.private_key_path' => 'tests/missing.pem',
+    ]);
+
+    // The JWT is signed before the installation token is asked for.
+    app(GitHubCredentials::class)->token();
+})->throws(RuntimeException::class, 'GITHUB_APP_ID');

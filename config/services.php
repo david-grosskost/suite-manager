@@ -30,10 +30,9 @@ return [
 
     // The GitHub API, to launch and follow the platform's workflows.
     'github' => [
-        'token' => env('GITHUB_TOKEN'),
         'owner' => env('GITHUB_OWNER', 'david-grosskost'),
 
-        // The GitHub App, used instead of the token when its id is set.
+        // The GitHub App the suite-manager acts as (installation on the owner).
         'app' => [
             'id' => env('GITHUB_APP_ID'),
             'installation_id' => env('GITHUB_APP_INSTALLATION_ID'),
