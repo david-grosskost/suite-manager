@@ -13,6 +13,11 @@ x-laravel-production: &laravel-production
     # The clients' logos, downloaded by the workflow that creates a demo.
     # Published by app, deleted by queue once the demo is gone.
     - logos:/app/storage/app/public
+    # The GitHub App's private key (github-app.pem), copied by hand on the
+    # server, outside the image (.dockerignore). The folder is mounted rather
+    # than the file: Docker would create a folder in place of a missing file.
+    # Read-only: nothing in the app writes to the local disk.
+    - ./storage/app/private:/app/storage/app/private:ro
 
 services:
   app:
