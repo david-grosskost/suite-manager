@@ -18,11 +18,11 @@
 
 | Serveur | Adresse | Accueille aujourd'hui |
 |---|---|---|
-| vps-ovh | `vps-ovh.david-grosskost.fr` | démos (`demo-core`…), prod LudoGeek, stagings ; secours de Hostinger ; l'adresse générique `*` du domaine pointe ici |
+| vps-ovh | `vps-ovh.david-grosskost.fr` | suite-manager, démos (`demo-core`…), prod LudoGeek, stagings ; secours de Hostinger ; l'adresse générique `*` du domaine pointe ici |
 | vps-hostinger | `vps-hostinger.david-grosskost.fr` | prod Cyclo Simon ; secours d'OVH |
 
 Une démo sur un autre serveur qu'OVH a besoin de son entrée DNS : le déploiement la crée
-par l'API OVH si les secrets `OVH_*` sont présents (à ajouter au core, étape 6).
+par l'API OVH si les secrets `OVH_*` sont présents (à ajouter au core avant la première démo hors d'OVH).
 
 ## Créer une démo aujourd'hui
 
@@ -41,9 +41,9 @@ lancé à la main (`workflow_dispatch`, sur `main` = dernière version, ou sur u
 Il déploie la démo (environnement GitHub `demo`), installe les extensions, crée le compte
 du commercial (secret `SALES_PASSWORD_HASH`, variables `SALES_*`) et celui du prospect
 avec un mot de passe à usage unique, pose le logo, charge les données. Relancé pour le
-même client, il ne casse rien. Aujourd'hui, le mot de passe du prospect se lit sur le
-serveur : l'étape 6 le remplace par une empreinte envoyée par le suite-manager (nouvelle
-entrée, préparée côté core et devkit), ainsi que le serveur choisi.
+même client, il ne casse rien. Le suite-manager envoie aussi le serveur
+choisi et l'empreinte du mot de passe du prospect (entrées `server_host`, `server_host_key` et
+`prospect_password_hash`, core 0.32.0) : lui seul affiche ce mot de passe, une fois.
 
 `delete-demo.yml` (« Supprimer une démo ») : entrées `client` et `confirm` (le nom de la
 démo, `demo-…`, pour confirmer). Refuse `demo-core` et toute prod.
