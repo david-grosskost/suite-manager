@@ -28,7 +28,7 @@ function submit(): void {
     <div>
         <Head :title="trans('authentication.login.title')" />
 
-        <p class="login-box-msg">{{ trans('authentication.login.intro') }}</p>
+        <p class="login-box-msg">{{ trans('authentication.login.title') }}</p>
 
         <LteAlert v-if="status" theme="success">{{ status }}</LteAlert>
 
@@ -73,13 +73,10 @@ function submit(): void {
             </div>
         </form>
 
-        <p v-if="canResetPassword" class="mb-1">
+        <p v-if="canResetPassword" class="mb-0">
             <Link :href="passwordRequest.url()">
                 {{ trans('authentication.login.forgot_password') }}
             </Link>
-        </p>
-        <p class="mb-0 text-body-secondary small">
-            {{ trans('authentication.login.no_account') }}
         </p>
     </div>
 </template>

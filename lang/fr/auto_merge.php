@@ -13,7 +13,7 @@ return [
 
     'index' => [
         'title' => 'Fusions automatiques',
-        'intro' => 'Toutes les 15 minutes, le suite-manager fusionne au nom de la GitHub App les pull requests de Dependabot qui n’apportent qu’un correctif du devkit ou d’une extension (seul le dernier chiffre de la version monte), une fois tous leurs contrôles passés. Les autres restent à relire.',
+        'intro' => 'Toutes les 15 minutes, le Suite Manager fusionne au nom de la GitHub App les pull requests de Dependabot qui n’apportent qu’un correctif du devkit ou d’une extension (seul le dernier chiffre de la version monte), une fois tous leurs contrôles passés. Les autres restent à relire.',
         'check' => 'Vérifier maintenant',
         'running' => 'Vérification en cours…',
         'decisions' => 'Les 50 dernières décisions',

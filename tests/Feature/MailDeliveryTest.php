@@ -22,7 +22,7 @@ it('sends the forgotten password e-mail in French, with its link', function (): 
         $mail = $notification->toMail($user);
         $html = (string) $mail->render();
 
-        expect($mail->subject)->toBe('Nouveau mot de passe pour le Suite-manager')
+        expect($mail->subject)->toBe('Nouveau mot de passe pour le Suite Manager')
             ->and($html)->toContain('Bonjour Claire,')
             ->toContain('Choisir un nouveau mot de passe')
             ->toContain('Ce lien est valable 60 minutes.')

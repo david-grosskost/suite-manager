@@ -61,7 +61,7 @@ return [
         'renew_password_question' => 'Donner un nouveau mot de passe au prospect de :name ?',
         'renew_password_consequence' => 'Son mot de passe actuel ne fonctionnera plus. Le nouveau, à usage unique, s’affiche ici une seule fois : vous le lui transmettez, il le change à sa première connexion.',
         'configuring' => 'Le nouveau mot de passe est en cours de pose sur la démo : il fonctionnera dans une ou deux minutes.',
-        'missing' => 'Cette démo ne répond plus à son adresse depuis plusieurs heures : elle a sans doute été supprimée ailleurs que dans le suite-manager. Si elle revient, elle repasse « Prête » toute seule. Sinon, retirez-la de la liste.',
+        'missing' => 'Cette démo ne répond plus à son adresse depuis plusieurs heures : elle a sans doute été supprimée ailleurs que dans le Suite Manager. Si elle revient, elle repasse « Prête » toute seule. Sinon, retirez-la de la liste.',
         'forget' => 'Retirer de la liste',
         'forget_question' => 'Retirer la démo de :name de la liste ?',
         'forget_consequence' => 'Rien n’est supprimé sur le serveur : la démo n’y est déjà plus. Son nom redevient libre.',
