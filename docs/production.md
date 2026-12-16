@@ -20,15 +20,8 @@ make app@install APP_ENV=production APP_HOST=suite-manager.david-grosskost.fr
 démarre les conteneurs, crée les tables, les rôles et les hébergeurs. Aucun compte n'est
 créé : ceux de l'équipe (`make db@seed`) sont réservés au local.
 
-Ensuite, coller le jeton GitHub dans le `.env`, sur la ligne `GITHUB_TOKEN=` (jeton limité
-au dépôt `suitecrm-core`, droit Actions en lecture et écriture), puis l'appliquer :
-
-```bash
-cd /srv/suite-manager && nano .env
-make app@start
-```
-
-Le jeton personnel sert en attendant la GitHub App : voir la section suivante.
+Ensuite, poser la clé de la GitHub App et ajouter ses lignes au `.env` : voir la section
+suivante. Sans elles, le suite-manager ne peut ni créer ni suivre une démo.
 
 Puis inviter le premier administrateur. Le lien pour choisir son mot de passe s'affiche :
 
@@ -41,11 +34,10 @@ Il reste à ajouter le serveur dans **Administration > Serveurs**, ouvert aux d�
 ## La GitHub App
 
 Le suite-manager parle à GitHub au nom de la GitHub App `suite-manager-david-grosskost`
-(installée sur le compte david-grosskost, tous les dépôts) dès que `GITHUB_APP_ID` est
-renseigné dans le `.env` ; sinon il garde le jeton personnel `GITHUB_TOKEN`. Avec l'App,
-il signe un jeton court (JWT) avec la clé privée de l'App, l'échange contre un jeton
-d'installation valable une heure, et le garde en cache (chiffré) jusqu'à 5 minutes avant
-qu'il expire.
+(installée sur le compte david-grosskost, tous les dépôts). Elle est obligatoire : il n'y a
+plus de jeton personnel. Il signe un jeton court (JWT) avec la clé privée de l'App,
+l'échange contre un jeton d'installation valable une heure, et le garde en cache (chiffré)
+jusqu'à 5 minutes avant qu'il expire.
 
 **La clé privée** (`github-app.pem`) ne va ni dans Git, ni dans l'image, ni dans une
 conversation. Sur le VPS, elle se pose ici :
@@ -98,11 +90,18 @@ jour sur le VPS (voir « Mettre à jour ») pour que ce montage existe.
 4. Vérifier : ouvrir une démo en cours ou en créer une. En cas d'erreur, le journal
    (`make app@logs SERVICE=queue`) dit ce qui manque : clé introuvable, illisible
    (propriétaire ou droits) ou invalide, `GITHUB_APP_ID` ou `GITHUB_APP_INSTALLATION_ID`
-   vides. Pour revenir au jeton personnel, vider `GITHUB_APP_ID` et relancer
-   `make app@start`.
+   vides.
 
-Une fois l'App vérifiée en prod, le jeton personnel sera retiré (pull request suivante),
-puis révoqué dans GitHub.
+**L'ancien jeton personnel** ne sert plus. Si le `.env` du VPS a encore une ligne
+`GITHUB_TOKEN=`, la retirer, puis appliquer :
+
+```bash
+cd /srv/suite-manager && nano .env
+make app@start
+```
+
+Puis le révoquer dans GitHub : **Settings > Developer settings > Personal access tokens >
+Fine-grained tokens**, le jeton du suite-manager, **Delete**.
 
 **Changer de clé** : en générer une nouvelle dans les réglages de l'App sur GitHub, la poser
 comme ci-dessus, `make app@start`, puis supprimer l'ancienne clé dans GitHub.

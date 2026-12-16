@@ -32,8 +32,8 @@ Reste aussi, sans date :
 ## D'abord en local
 
 Le suite-manager ne parle qu'à l'API de GitHub : ce sont les workflows qui agissent sur
-les serveurs. Il tourne aussi entièrement sur le PC de développement, avec le jeton GitHub
-dans le `.env` local, et pilote les vraies démos. La mise en ligne est venue à la
+les serveurs. Il tourne aussi entièrement sur le PC de développement, avec la GitHub App
+(clé dans `storage/app/private`, identifiants dans le `.env` local), et pilote les vraies démos. La mise en ligne est venue à la
 fin (étape 8) : voir `docs/production.md`.
 
 Deux conséquences :
@@ -106,9 +106,8 @@ seule (4 à 6 h).
 ## GitHub App (16 décembre 2026)
 
 Le suite-manager parle à GitHub au nom de la GitHub App `suite-manager-david-grosskost`
-(installée sur le compte david-grosskost, tous les dépôts) au lieu du jeton personnel :
-JWT RS256 signé avec la clé de l'App (`firebase/php-jwt`), échangé contre un jeton
-d'installation gardé en cache, chiffré, jusqu'à 5 minutes avant son expiration. Il choisit
-l'App quand `GITHUB_APP_ID` est renseigné, sinon le jeton personnel. Une fois l'App
-vérifiée en prod, une pull request suivante retire le jeton personnel. Pose de la clé sur
-le VPS : `docs/production.md`.
+(installée sur le compte david-grosskost, tous les dépôts) : JWT RS256 signé avec la clé
+de l'App (`firebase/php-jwt`), échangé contre un jeton d'installation gardé en cache,
+chiffré, jusqu'à 5 minutes avant son expiration. Vérifiée en prod le 16 décembre 2026 ; le
+jeton personnel (`GITHUB_TOKEN`) est retiré depuis. Pose de la clé sur le VPS :
+`docs/production.md`.
