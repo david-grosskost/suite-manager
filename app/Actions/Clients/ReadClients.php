@@ -10,6 +10,7 @@ use App\Http\Integrations\GitHub\Data\Release;
 use App\Http\Integrations\GitHub\Data\Repository;
 use App\Http\Integrations\GitHub\GitHubConnector;
 use App\Http\Integrations\GitHub\Requests\GetEnvironmentVariable;
+use App\Http\Integrations\GitHub\Requests\GetFileContent;
 use App\Http\Integrations\GitHub\Requests\GetLatestRelease;
 use App\Http\Integrations\GitHub\Requests\ListDeployments;
 use App\Http\Integrations\GitHub\Requests\ListDeploymentStatuses;
@@ -100,6 +101,7 @@ final class ReadClients
                 environmentUrl: $deployment['status']->environmentUrl ?? null,
                 latestRelease: $release?->tag,
                 releasedAt: $release?->publishedAt,
+                name: $this->name($repository),
             );
         } catch (Throwable $exception) {
             return new ClientState($repository->name, $installed->htmlUrl, error: GitHubFailure::reason($exception));
@@ -128,6 +130,22 @@ final class ReadClients
         }
 
         return null;
+    }
+
+    /**
+     * The client's name, from the title client@init writes in its README:
+     * « # SuiteCRM de <Nom> ». Null without it (README missing or another title).
+     */
+    private function name(Repository $repository): ?string
+    {
+        try {
+            /** @var string $readme */
+            $readme = $this->github->send(new GetFileContent($repository, 'README.md'))->dto();
+        } catch (NotFoundException) {
+            return null;
+        }
+
+        return preg_match('/^# SuiteCRM de (.+)$/m', $readme, $matches) === 1 ? trim($matches[1]) : null;
     }
 
     private function variable(Repository $repository, string $name): ?string

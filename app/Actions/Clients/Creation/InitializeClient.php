@@ -2,8 +2,6 @@
 
 namespace App\Actions\Clients\Creation;
 
-use App\Actions\GitHub\ReadCommitChecks;
-use App\Enums\AutoMergeOutcome;
 use App\Enums\ClientRunStatus;
 use App\Enums\DemoExtension;
 use App\Exceptions\ClientStepFailed;
@@ -13,10 +11,8 @@ use App\Http\Integrations\GitHub\Data\WorkflowRun;
 use App\Http\Integrations\GitHub\GitHubConnector;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetFileContent;
-use App\Http\Integrations\GitHub\Requests\GetPullRequest;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListPullRequests;
-use App\Http\Integrations\GitHub\Requests\MergePullRequest;
 use App\Models\Client;
 use Illuminate\Support\Facades\Storage;
 
@@ -24,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
  * The step « init »: « Initialiser le client » (init.yml) in the client's
  * repository opens the pull request chore/init with its name, extensions and
  * logo; once every check of it is green, the suite-manager merges it (squash).
- * The one pull request it merges without a person (docs/production.md): it
+ * One of the two pull requests it merges without a person (docs/production.md): it
  * comes from the template, made by the suite-manager itself. A red check
  * leaves it open; « Relancer » reads its checks again.
  *
@@ -41,7 +37,7 @@ final class InitializeClient
 
     public function __construct(
         private readonly GitHubConnector $github,
-        private readonly ReadCommitChecks $readChecks,
+        private readonly MergeWhenGreen $merge,
     ) {}
 
     /**
@@ -58,7 +54,7 @@ final class InitializeClient
         $pullRequest = $this->openPullRequest($client);
 
         if ($pullRequest !== null) {
-            return $this->mergeWhenGreen($client, $pullRequest);
+            return $this->merge->handle($client, $pullRequest, __('clients.creation.pulls.init')) !== null;
         }
 
         if ($client->isRunInProgress() || $client->run_status === ClientRunStatus::Success) {
@@ -128,34 +124,6 @@ final class InitializeClient
         $client->update([
             'run_id' => $run->id, 'run_url' => $run->htmlUrl, 'run_status' => ClientRunStatus::Queued, 'pull_request_url' => null,
         ]);
-    }
-
-    private function mergeWhenGreen(Client $client, PullRequest $listed): bool
-    {
-        // Read again: its mergeable state, and the commit the checks are read on.
-        /** @var PullRequest $pullRequest */
-        $pullRequest = $this->github->send(new GetPullRequest($client->gitHubRepository(), $listed->number))->dto();
-        $client->update(['pull_request_url' => $pullRequest->htmlUrl, 'run_id' => null, 'run_status' => null]);
-
-        $checks = $this->readChecks->handle($client->gitHubRepository(), $pullRequest->headSha);
-
-        if ($checks !== null && $checks[0] === AutoMergeOutcome::ChecksFailed) {
-            throw new ClientStepFailed(__('clients.creation.errors.checks', ['checks' => $checks[1]]));
-        }
-
-        if ($pullRequest->mergeableState === 'dirty') {
-            throw new ClientStepFailed(__('clients.creation.errors.conflict'));
-        }
-
-        if ($checks !== null || $pullRequest->mergeableState !== 'clean') {
-            return false;
-        }
-
-        // Names the commit checked: GitHub refuses the merge if a newer one arrived.
-        $this->github->send(new MergePullRequest($client->gitHubRepository(), $pullRequest->number, $pullRequest->headSha));
-        $client->update(['run_url' => null]);
-
-        return true;
     }
 
     private function openPullRequest(Client $client): ?PullRequest

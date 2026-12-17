@@ -61,6 +61,8 @@ final class DemoResource extends JsonResource
             ],
             'created_at' => $this->created_at->toIso8601String(),
             'launched_at' => $this->launched_at?->toIso8601String(),
+            // Become a client's production (Passer en prod): kept, not deleted.
+            'promoted_at' => $this->promoted_at?->toIso8601String(),
             'stages' => array_map(fn (DemoStage $stage): array => [
                 'name' => $stage->value,
                 'status' => $stages[$stage->value]['status'] ?? DemoStageStatus::Pending->value,

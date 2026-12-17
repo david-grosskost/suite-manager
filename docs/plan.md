@@ -294,3 +294,25 @@ refaire ce qui est fait. Suivantes, prévues dans `ClientStep` : `key`, `init` (
 
 `PrepareClient` relit GitHub tant qu'une étape attend (exécution, approbation, contrôles),
 24 heures au plus. Suivante : `release`, la version 0.1.0 (lot 7) ; la fiche l'annonce.
+
+**Lot 7, fait : la version 0.1.0 et le passage en prod.** Le parcours complet de « Passer en
+prod », depuis la fiche d'une démo prête, se fait maintenant dans le Suite Manager :
+
+1. **`repository`** : le dépôt du client, créé depuis le modèle (public).
+2. **`settings`** : ses réglages, comme Cyclo Simon (règles, environnements, variables,
+   secrets de l'App et d'OVH).
+3. **`key`** : sa clé de déploiement, autorisée sur les serveurs par « Autoriser une clé »
+   du core (**approbation de David**).
+4. **`init`** : « Initialiser le client », puis la fusion de `chore/init` quand tout est vert.
+5. **`release`** : la fusion de la pull request de la version 0.1.0 quand tout est vert,
+   puis l'attente de la release `v0.1.0` et de son image (scannée, publiée).
+6. **`promote`** : « Passer en prod » sur `v0.1.0`, deux jobs approuvés chacun par David
+   (déploiement de la prod, reprise de la démo). Relancé seulement avant la reprise ; après,
+   « À reprendre par un administrateur ».
+7. **`done`** : la fiche du client dit où lire le mot de passe `admin` ; la démo est gardée,
+   marquée « passée en prod » ; la liste des clients est relue.
+
+Avec, sur la fiche d'un client (`clients.mail`), son serveur d'envoi des e-mails (`SMTP_*`
+et le secret `SMTP_PASSWORD` de l'environnement `production`, au prochain déploiement), et
+son nom partout (celui du Suite Manager, sinon le titre de son README, sinon le slug).
+Reste le lot 8 : un essai réel de bout en bout, puis le ménage.

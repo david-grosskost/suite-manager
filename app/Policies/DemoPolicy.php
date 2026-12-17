@@ -55,7 +55,9 @@ final class DemoPolicy
     public function promote(User $actor, Demo $demo): bool
     {
         return $actor->hasPermission(PermissionName::CreateClients) && $this->view($actor, $demo)
-            && $demo->status === DemoStatus::Ready;
+            && $demo->status === DemoStatus::Ready
+            // Once: a demo passed to production is a client's now.
+            && $demo->promoted_at === null;
     }
 
     /**

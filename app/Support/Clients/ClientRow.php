@@ -16,5 +16,16 @@ final readonly class ClientRow
         public ClientState $client,
         public ?Server $server,
         public ?Client $creation = null,
+        /** The name of the client the suite-manager created (clients), creation over or not. */
+        public ?string $recordedName = null,
     ) {}
+
+    /**
+     * Its name: the one recorded by the suite-manager, else its README's
+     * title, else its slug.
+     */
+    public function name(): string
+    {
+        return $this->creation->name ?? $this->recordedName ?? $this->client->name ?? $this->client->slug();
+    }
 }

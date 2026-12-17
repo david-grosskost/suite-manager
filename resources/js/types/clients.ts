@@ -1,6 +1,7 @@
 // A line of the clients list (App\Http\Resources\ClientResource).
 export interface Client {
     slug: string;
+    name: string;
     repository: string;
     html_url: string;
     production_url: string | null;
@@ -95,8 +96,10 @@ export interface ClientCreation {
     waiting_approval: boolean;
     pull_request_url: string | null;
     deploy_public_key: string | null;
-    /** At the version 0.1.0, not in the suite-manager yet. */
-    next_later: boolean;
+    /** Passer en prod: « 1/2 : déploiement de la prod » or « 2/2 : reprise de la démo ». */
+    promote_stage: string | null;
+    /** Failed after the demo's restore began: no « Relancer ». */
+    admin_needed: boolean;
     working: boolean;
     steps: {
         step: string;
@@ -108,4 +111,26 @@ export interface ClientCreation {
         completed_at: string | null;
     }[];
     can: { retry: boolean };
+}
+
+export type ClientMailSecurity = 'tls' | 'ssl' | 'none';
+
+// The e-mail server of a client's production (App\Support\Clients\ClientMailSettings):
+// never its password, only when it was set.
+export interface ClientMailSettings {
+    host: string | null;
+    port: number;
+    security: ClientMailSecurity;
+    user: string | null;
+    from_address: string | null;
+    from_name: string | null;
+    password_set_at: string | null;
+}
+
+// A client the suite-manager took to production (Passer en prod).
+export interface ClientPromotion {
+    at: string;
+    server: string;
+    path: string;
+    demo: string | null;
 }

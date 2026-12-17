@@ -8,6 +8,7 @@ use App\Enums\PermissionName;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetEnvironmentVariable;
+use App\Http\Integrations\GitHub\Requests\GetFileContent;
 use App\Http\Integrations\GitHub\Requests\GetLatestRelease;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListDeployments;
@@ -64,6 +65,7 @@ function fakeClientGitHub(array $responses = []): MockClient
         ListDeployments::class => MockResponse::make([]),
         GetEnvironmentVariable::class => MockResponse::make(['message' => 'Not Found'], 404),
         GetLatestRelease::class => MockResponse::make(['tag_name' => 'v0.2.0', 'published_at' => '2026-12-15T12:00:00Z']),
+        GetFileContent::class => MockResponse::make(['message' => 'Not Found'], 404),
         ListReleases::class => MockResponse::make([
             ['tag_name' => 'v0.2.0', 'published_at' => '2026-12-15T12:00:00Z', 'html_url' => 'https://github.com/example/suitecrm-client-acme/releases/tag/v0.2.0', 'draft' => false],
             ['tag_name' => 'v0.1.0', 'published_at' => '2026-12-01T12:00:00Z', 'html_url' => 'https://github.com/example/suitecrm-client-acme/releases/tag/v0.1.0', 'draft' => false],
@@ -178,7 +180,7 @@ describe('refusals', function (): void {
 
         $this->actingAs($viewer)->get(route('clients.show', 'acme'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('can', ['deploy' => false, 'staging' => false, 'extensions' => false]));
+            ->assertInertia(fn (Assert $page) => $page->where('can', ['deploy' => false, 'staging' => false, 'extensions' => false, 'mail' => false]));
 
         $gitHub->assertNotSent(DispatchWorkflow::class);
     });
@@ -289,7 +291,7 @@ it('shows the client, its latest versions and runs', function (): void {
             ->component('Clients/Show')
             ->where('client.slug', 'acme')
             ->where('following', true)
-            ->where('can', ['deploy' => true, 'staging' => true, 'extensions' => true])
+            ->where('can', ['deploy' => true, 'staging' => true, 'extensions' => true, 'mail' => true])
             ->missing('runs')
             ->loadDeferredProps(fn (Assert $reload) => $reload
                 ->has('releases.items', 2)

@@ -64,7 +64,7 @@ final class ClientCreationController extends Controller
 
     public function retry(Request $request, Client $client, RetryClient $retryClient): RedirectResponse
     {
-        if ($client->hasFailed()) {
+        if ($client->canRetry()) {
             $retryClient->handle($client);
             Inertia::flash('success', __('clients.creation.flash.retried'));
         }

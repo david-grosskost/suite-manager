@@ -39,6 +39,8 @@ export interface Demo {
     mailbox: { url: string; login: string; password_known: boolean };
     created_at: string;
     launched_at: string | null;
+    /** Passed to production (Passer en prod): kept, not deleted. */
+    promoted_at: string | null;
     stages: DemoStage[];
     // Only for the people who follow the workflows on GitHub.
     run_url: string | null;

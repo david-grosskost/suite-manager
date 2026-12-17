@@ -124,6 +124,9 @@ function visit(url: string): void {
                         <span :class="`badge text-bg-${demoStatusTheme[rowData.status]}`">
                             {{ trans(`demos.status.${rowData.status}`) }}
                         </span>
+                        <span v-if="rowData.promoted_at" class="badge text-bg-primary ms-1">
+                            {{ trans('demos.promoted') }}
+                        </span>
                     </template>
 
                     <template #actions="{ rowData }: { rowData: Demo }">

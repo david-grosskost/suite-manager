@@ -47,8 +47,12 @@ final class ClientCreationResource extends JsonResource
             'waiting_approval' => $client->run_status === ClientRunStatus::Waiting,
             'pull_request_url' => $client->pull_request_url,
             'deploy_public_key' => $client->deploy_public_key,
-            // Its steps stop there for now: the version 0.1.0 comes with lot 7.
-            'next_later' => $client->step === ClientStep::Release,
+            // Passer en prod: which of its two jobs runs, or waits for the approval.
+            'promote_stage' => $client->step === ClientStep::Promote && $client->promote_stage !== null
+                ? __('clients.creation.promote.stage_'.$client->promote_stage)
+                : null,
+            // Failed after the demo's restore began: no « Relancer ».
+            'admin_needed' => $client->hasFailed() && $client->retry_blocked,
             // The suite-manager is at work: the page keeps reading.
             'working' => $client->step->isImplemented() && ! $client->hasFailed(),
             'steps' => array_map(fn (ClientStep $step): array => [
@@ -61,7 +65,7 @@ final class ClientCreationResource extends JsonResource
                 'completed_at' => $client->steps[$step->value]['completed_at'] ?? null,
             ], ClientStep::path()),
             'can' => [
-                'retry' => $client->hasFailed() && $request->user()?->hasPermission('clients.create') === true,
+                'retry' => $client->canRetry() && $request->user()?->hasPermission('clients.create') === true,
             ],
         ];
     }

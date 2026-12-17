@@ -8,11 +8,13 @@ use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetFileContent;
 use App\Http\Integrations\GitHub\Requests\GetPullRequest;
+use App\Http\Integrations\GitHub\Requests\GetReleaseByTag;
 use App\Http\Integrations\GitHub\Requests\GetRepositoryPublicKey;
 use App\Http\Integrations\GitHub\Requests\GetRepositorySecret;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListCheckRuns;
 use App\Http\Integrations\GitHub\Requests\ListPullRequests;
+use App\Http\Integrations\GitHub\Requests\ListWorkflowRuns;
 use App\Http\Integrations\GitHub\Requests\MergePullRequest;
 use App\Http\Integrations\GitHub\Requests\PutRepositorySecret;
 use App\Jobs\PrepareClient;
@@ -120,6 +122,9 @@ beforeEach(function (): void {
             ...$state->pullRequests[0], 'mergeable_state' => $state->mergeable,
         ]),
         ListCheckRuns::class => fn (): MockResponse => MockResponse::make(['total_count' => count($state->checks), 'check_runs' => $state->checks]),
+        // The step release next (lot 7): no release yet, it waits.
+        GetReleaseByTag::class => MockResponse::make(['message' => 'Not Found'], 404),
+        ListWorkflowRuns::class => MockResponse::make(['total_count' => 0, 'workflow_runs' => []]),
         MergePullRequest::class => function () use ($state): MockResponse {
             $state->pullRequests = [];
             $state->env = "APP_NAME=Atelier Martin\nAPP_SLUG=atelier-martin\n";
@@ -359,8 +364,9 @@ describe('the step init', function (): void {
         $this->actingAs($this->admin)
             ->get(route('clients.show', 'atelier-martin'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('client.next_later', true)
-                ->where('client.working', false));
+                ->where('client.step', 'release')
+                ->where('client.pull_request_url', null)
+                ->where('client.working', true));
     });
 
     it('does not merge a pull request with a red check, and reads its checks again on « Relancer »', function (): void {

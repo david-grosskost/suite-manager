@@ -7,9 +7,12 @@ use App\Http\Integrations\GitHub\Data\Repository;
 use App\Http\Integrations\GitHub\Data\RepositoryPublicKey;
 use App\Http\Integrations\GitHub\GitHubConnector;
 use App\Http\Integrations\GitHub\Requests\CreateRepositoryVariable;
+use App\Http\Integrations\GitHub\Requests\DeleteEnvironmentVariable;
+use App\Http\Integrations\GitHub\Requests\GetEnvironmentPublicKey;
 use App\Http\Integrations\GitHub\Requests\GetEnvironmentVariable;
 use App\Http\Integrations\GitHub\Requests\GetRepositoryPublicKey;
 use App\Http\Integrations\GitHub\Requests\GetRepositoryVariable;
+use App\Http\Integrations\GitHub\Requests\PutEnvironmentSecret;
 use App\Http\Integrations\GitHub\Requests\PutRepositorySecret;
 use App\Http\Integrations\GitHub\Requests\SaveEnvironmentVariable;
 use App\Http\Integrations\GitHub\Requests\UpdateRepositoryVariable;
@@ -76,6 +79,39 @@ final class RepositorySettingsWriter
     }
 
     /**
+     * Removes a variable of one environment, if it is there.
+     */
+    public function deleteEnvironmentVariable(Repository $repository, string $environment, string $name): SettingChange
+    {
+        try {
+            $this->github->send(new DeleteEnvironmentVariable($repository, $environment, $name));
+        } catch (NotFoundException) {
+            return SettingChange::Unchanged;
+        }
+
+        return SettingChange::Updated;
+    }
+
+    /**
+     * A secret of one environment, encrypted with that environment's public key.
+     */
+    public function environmentSecret(Repository $repository, string $environment, string $name, #[\SensitiveParameter] string $value): SettingChange
+    {
+        /** @var RepositoryPublicKey $publicKey */
+        $publicKey = $this->github->send(new GetEnvironmentPublicKey($repository, $environment))->dto();
+
+        $this->github->send(new PutEnvironmentSecret(
+            $repository,
+            $environment,
+            $name,
+            self::seal($repository, $publicKey, $value),
+            $publicKey->keyId,
+        ));
+
+        return SettingChange::Written;
+    }
+
+    /**
      * A secret of the repository, encrypted with its public key: only GitHub
      * can open it.
      */
@@ -84,19 +120,27 @@ final class RepositorySettingsWriter
         /** @var RepositoryPublicKey $publicKey */
         $publicKey = $this->github->send(new GetRepositoryPublicKey($repository))->dto();
 
+        $this->github->send(new PutRepositorySecret(
+            $repository,
+            $name,
+            self::seal($repository, $publicKey, $value),
+            $publicKey->keyId,
+        ));
+
+        return SettingChange::Written;
+    }
+
+    /**
+     * Encrypted for GitHub alone (libsodium sealed box), base64.
+     */
+    private static function seal(Repository $repository, RepositoryPublicKey $publicKey, #[\SensitiveParameter] string $value): string
+    {
         $key = base64_decode($publicKey->key, true);
 
         if ($key === false || strlen($key) !== SODIUM_CRYPTO_BOX_PUBLICKEYBYTES) {
             throw new RuntimeException("GitHub gave {$repository->name} a public key that is not a libsodium key.");
         }
 
-        $this->github->send(new PutRepositorySecret(
-            $repository,
-            $name,
-            base64_encode(sodium_crypto_box_seal($value, $key)),
-            $publicKey->keyId,
-        ));
-
-        return SettingChange::Written;
+        return base64_encode(sodium_crypto_box_seal($value, $key));
     }
 }

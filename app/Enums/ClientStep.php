@@ -38,7 +38,7 @@ enum ClientStep: string
      */
     public function isImplemented(): bool
     {
-        return in_array($this, [self::Repository, self::Settings, self::Key, self::Init], true);
+        return $this !== self::Done;
     }
 
     public function next(): self

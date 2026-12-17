@@ -1,18 +1,29 @@
 <script setup lang="ts">
 import { LteCard } from '@adminlte/vue';
-import { Deferred, Head, Link, usePoll } from '@inertiajs/vue3';
+import { Deferred, Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
-import type { Client, ClientRelease, ClientRunLine, FromGitHub } from '@/types/clients';
+import type {
+    Client,
+    ClientMailSettings,
+    ClientPromotion,
+    ClientRelease,
+    ClientRunLine,
+    FromGitHub,
+} from '@/types/clients';
 
 const props = defineProps<{
     client: Client;
     following: boolean;
-    can: { deploy: boolean; staging: boolean; extensions: boolean };
+    can: { deploy: boolean; staging: boolean; extensions: boolean; mail: boolean };
+    promotion: ClientPromotion | null;
+    // Read from GitHub after the page (items: [] when it could not be).
+    mail?: { items: ClientMailSettings | []; error: string | null } | null;
     releases?: FromGitHub<ClientRelease>;
     runs?: FromGitHub<ClientRunLine>;
 }>();
@@ -45,6 +56,36 @@ function dateTime(date: string | null): string {
         : new Date(date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
+const mailSettings = computed<ClientMailSettings | null>(() =>
+    props.mail && !Array.isArray(props.mail.items) ? props.mail.items : null,
+);
+
+// « Déployer la version en prod » after a change of the e-mail server: the
+// version deployed again (lot 2's action), else the latest release.
+const redeployTag = computed(
+    () => props.client.deployed?.version ?? props.client.release?.tag ?? null,
+);
+const confirmingRedeploy = ref(false);
+const redeploying = ref(false);
+
+function redeploy(): void {
+    if (redeployTag.value === null) {
+        return;
+    }
+
+    router.post(
+        clientRoutes.deploy.store.url(props.client.slug),
+        { tag: redeployTag.value, environment: 'production' },
+        {
+            onStart: () => (redeploying.value = true),
+            onFinish: () => {
+                redeploying.value = false;
+                confirmingRedeploy.value = false;
+            },
+        },
+    );
+}
+
 function hostOf(url: string): string {
     return url.replace(/^https?:\/\//, '');
 }
@@ -52,14 +93,14 @@ function hostOf(url: string): string {
 
 <template>
     <div>
-        <Head :title="client.slug" />
+        <Head :title="client.name" />
 
         <PageContent
-            :title="client.slug"
+            :title="client.name"
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
                 { label: trans('clients.index.title'), href: clientRoutes.index.url() },
-                { label: client.slug },
+                { label: client.name },
             ]"
         >
             <template #actions>
@@ -90,6 +131,40 @@ function hostOf(url: string): string {
                     </Link>
                 </div>
             </template>
+
+            <LteCard
+                v-if="promotion"
+                :title="trans('clients.creation.done.title')"
+                icon="bi-stars"
+                class="mb-3"
+            >
+                <p>
+                    {{
+                        trans('clients.creation.done.text', {
+                            name: client.name,
+                            date: dateTime(promotion.at),
+                        })
+                    }}
+                    <a
+                        v-if="client.production_url"
+                        :href="client.production_url"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        {{ hostOf(client.production_url) }}
+                    </a>
+                </p>
+                <p class="mb-1">
+                    {{ trans('clients.creation.done.admin', { server: promotion.server }) }}
+                </p>
+                <pre
+                    class="bg-body-tertiary p-2 small"
+                ><code>sudo grep ADMIN_PASSWORD {{ promotion.path }}</code></pre>
+                <p class="mb-1">{{ trans('clients.creation.done.mail') }}</p>
+                <p v-if="promotion.demo" class="mb-0 text-body-secondary">
+                    {{ trans('clients.creation.done.demo', { demo: promotion.demo }) }}
+                </p>
+            </LteCard>
 
             <div class="row">
                 <div class="col-lg-6">
@@ -323,6 +398,79 @@ function hostOf(url: string): string {
                     </LteCard>
                 </div>
             </div>
+
+            <div v-if="can.mail" class="row mt-3">
+                <div class="col-lg-6">
+                    <LteCard :title="trans('clients.mail.title')" icon="bi-envelope">
+                        <Deferred data="mail">
+                            <template #fallback>
+                                <p class="placeholder-glow mb-0">
+                                    <span class="placeholder col-8"></span>
+                                </p>
+                            </template>
+                            <p v-if="mail?.error" class="text-danger">{{ mail.error }}</p>
+                            <p v-else-if="!mailSettings?.host">{{ trans('clients.mail.none') }}</p>
+                            <dl v-else class="row mb-2">
+                                <dt class="col-sm-5">{{ trans('clients.mail.fields.host') }}</dt>
+                                <dd class="col-sm-7">
+                                    {{ mailSettings.host }}:{{ mailSettings.port }} ({{
+                                        trans(`clients.mail.security.${mailSettings.security}`)
+                                    }})
+                                </dd>
+                                <dt class="col-sm-5">{{ trans('clients.mail.fields.user') }}</dt>
+                                <dd class="col-sm-7">{{ mailSettings.user ?? '–' }}</dd>
+                                <dt class="col-sm-5">
+                                    {{ trans('clients.mail.fields.from_address') }}
+                                </dt>
+                                <dd class="col-sm-7">
+                                    {{ mailSettings.from_name ?? '' }}
+                                    &lt;{{ mailSettings.from_address }}&gt;
+                                </dd>
+                                <dt class="col-sm-5">
+                                    {{ trans('clients.mail.fields.password') }}
+                                </dt>
+                                <dd class="col-sm-7">
+                                    {{
+                                        mailSettings.password_set_at
+                                            ? trans('clients.mail.password_set', {
+                                                  date: dateTime(mailSettings.password_set_at),
+                                              })
+                                            : trans('clients.mail.password_none')
+                                    }}
+                                </dd>
+                            </dl>
+                            <p class="form-text">{{ trans('clients.mail.next_deploy') }}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <Link
+                                    :href="clientRoutes.mail.edit.url(client.slug)"
+                                    class="btn btn-outline-primary"
+                                >
+                                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                                    {{ trans('clients.mail.edit') }}
+                                </Link>
+                                <button
+                                    v-if="can.deploy && redeployTag"
+                                    type="button"
+                                    class="btn btn-outline-secondary"
+                                    @click="confirmingRedeploy = true"
+                                >
+                                    <i class="bi bi-rocket-takeoff me-1" aria-hidden="true"></i>
+                                    {{ trans('clients.mail.deploy') }}
+                                </button>
+                            </div>
+                        </Deferred>
+                    </LteCard>
+                </div>
+            </div>
         </PageContent>
+
+        <ConfirmModal
+            :open="confirmingRedeploy"
+            :title="trans('clients.mail.deploy_confirm_title', { tag: redeployTag ?? '' })"
+            :text="trans('clients.mail.deploy_confirm_text')"
+            :processing="redeploying"
+            @close="confirmingRedeploy = false"
+            @confirm="redeploy"
+        />
     </div>
 </template>
