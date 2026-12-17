@@ -2,10 +2,8 @@
 
 namespace App\Actions\Clients;
 
-use App\Models\Server;
 use App\Support\Clients\ClientRow;
-use App\Support\Clients\ClientState;
-use Illuminate\Support\Collection;
+use App\Support\Clients\ClientServers;
 
 /**
  * One page of the clients list. The clients come from GitHub (ReadClients,
@@ -15,7 +13,10 @@ use Illuminate\Support\Collection;
  */
 final class ListClients
 {
-    public function __construct(private readonly ReadClients $readClients) {}
+    public function __construct(
+        private readonly ReadClients $readClients,
+        private readonly ClientServers $servers,
+    ) {}
 
     /**
      * Each search word must be found in the client, its address, its server's
@@ -28,7 +29,7 @@ final class ListClients
      */
     public function handle(array $searchWords, array $orderings, int $offset, int $limit): array
     {
-        $rows = $this->withServers($this->readClients->handle());
+        $rows = $this->servers->rows($this->readClients->handle());
         $total = $rows->count();
 
         foreach ($searchWords as $word) {
@@ -42,41 +43,6 @@ final class ListClients
             'filtered' => $sorted->count(),
             'clients' => array_values($sorted->slice($offset, $limit)->all()),
         ];
-    }
-
-    /**
-     * @param  list<ClientState>  $clients
-     * @return Collection<int, ClientRow>
-     */
-    private function withServers(array $clients): Collection
-    {
-        $hosts = [];
-        foreach ($clients as $client) {
-            array_push($hosts, ...array_filter([$client->deployHost, ...$client->deployAddresses]));
-        }
-
-        $servers = Server::query()->whereIn('host', array_values(array_unique($hosts)))->get()
-            ->keyBy(fn (Server $server): string => mb_strtolower($server->host));
-
-        return collect($clients)->map(fn (ClientState $client): ClientRow => new ClientRow($client, $this->serverOf($client, $servers)));
-    }
-
-    /**
-     * The server recorded under DEPLOY_HOST, else under one of its addresses.
-     *
-     * @param  Collection<string, Server>  $servers
-     */
-    private function serverOf(ClientState $client, Collection $servers): ?Server
-    {
-        foreach (array_filter([$client->deployHost, ...$client->deployAddresses]) as $host) {
-            $server = $servers->get(mb_strtolower($host));
-
-            if ($server !== null) {
-                return $server;
-            }
-        }
-
-        return null;
     }
 
     private function matches(ClientRow $row, string $word): bool

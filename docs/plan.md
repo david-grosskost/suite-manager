@@ -237,3 +237,24 @@ date (dernier déploiement GitHub `production` réussi), dernière version publi
 « Plus récente » si elle n'est pas encore en prod, et lien vers le dépôt. Lu dans GitHub
 (`ReadClients`) et gardé 5 minutes ; « Actualiser » relit. Les permissions `clients.*` des
 lots suivants existent déjà, données à tous les rôles.
+
+**Lot 2, fait : les actions sur un client.** La liste mène à la fiche d'un client
+(`/clients/<slug>`) : sa prod, ses 5 dernières versions (liens vers les notes) et les 10
+dernières exécutions de `deploy.yml`, `staging.yml` et `extensions.yml` (action, version ou
+extensions, état, qui l'a lancée depuis le Suite Manager, lien GitHub). Trois actions,
+chacune avec sa permission, son formulaire et une confirmation :
+
+- **Déployer une version** (`clients.deploy`) : une version publiée (son tag, parmi les 30
+  dernières), en production ou en staging ; `deploy.yml` part de ce tag.
+- **Préparer le staging** (`clients.staging-refresh`) : recopier la prod ou non, extensions
+  à essayer ; `staging.yml` depuis `main`.
+- **Installer des extensions** (`clients.extensions`) : production ou staging, au moins une
+  extension (les connues à cocher, d'autres à taper) ; `extensions.yml` depuis `main`.
+
+Chaque lancement est gardé (`client_runs`) et suivi en tâche de fond (`FollowClientRun`,
+toutes les 10 s, toutes les minutes pendant une attente d'approbation, 24 h au plus). Quand
+GitHub attend l'approbation de la production, la fiche affiche « En attente d'approbation
+dans GitHub » avec le lien : le Suite Manager n'approuve jamais. À la fin, ce que la liste
+avait lu dans GitHub est oublié. Refusé : deux actions à la fois sur le même client et le
+même environnement, un tag qui n'est pas une version publiée, des noms d'extensions hors
+minuscules, chiffres et tirets.

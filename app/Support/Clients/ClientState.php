@@ -14,6 +14,11 @@ final readonly class ClientState
 {
     public const string REPOSITORY_PREFIX = 'suitecrm-client-';
 
+    /**
+     * A client's slug in an address: lower-case letters, digits, dashes.
+     */
+    public const string SLUG_PATTERN = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
     public function __construct(
         public string $repository,
         public string $htmlUrl,

@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Support\Clients;
+
+use App\Models\Server;
+use Illuminate\Support\Collection;
+
+/**
+ * Matches clients with the recorded servers: the server recorded under
+ * DEPLOY_HOST, else under one of the addresses it resolves to.
+ */
+final class ClientServers
+{
+    /**
+     * @param  list<ClientState>  $clients
+     * @return Collection<int, ClientRow>
+     */
+    public function rows(array $clients): Collection
+    {
+        $hosts = [];
+        foreach ($clients as $client) {
+            array_push($hosts, ...array_filter([$client->deployHost, ...$client->deployAddresses]));
+        }
+
+        $servers = Server::query()->whereIn('host', array_values(array_unique($hosts)))->get()
+            ->keyBy(fn (Server $server): string => mb_strtolower($server->host));
+
+        return collect($clients)->map(fn (ClientState $client): ClientRow => new ClientRow($client, $this->serverOf($client, $servers)));
+    }
+
+    public function row(ClientState $client): ClientRow
+    {
+        /** @var ClientRow */
+        return $this->rows([$client])->first();
+    }
+
+    /**
+     * @param  Collection<string, Server>  $servers
+     */
+    private function serverOf(ClientState $client, Collection $servers): ?Server
+    {
+        foreach (array_filter([$client->deployHost, ...$client->deployAddresses]) as $host) {
+            $server = $servers->get(mb_strtolower($host));
+
+            if ($server !== null) {
+                return $server;
+            }
+        }
+
+        return null;
+    }
+}
