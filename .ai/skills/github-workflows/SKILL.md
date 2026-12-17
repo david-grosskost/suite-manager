@@ -52,3 +52,11 @@ description: "Use when the Suite Manager launches or follows a GitHub Actions wo
   ignores `<details>`, gives up in doubt), are `clean` and every check run of the head
   commit succeeded; squash-merged with that `sha`. Decisions go to `auto_merge_decisions`
   once per commit and outcome; a dry run merges and records nothing.
+- Clients (« Clients » page, `clients.view`): `ReadClients` lists the `suitecrm-client-*`
+  repositories but the template and reads, per client, the environment `production`:
+  `ListDeployments` then `ListDeploymentStatuses` (the newest deployment whose latest
+  state is `success`; older ones turn `inactive`), `GetEnvironmentVariable` (`APP_HOST`,
+  `DEPLOY_HOST`, matched with `Server.host` by name or by the IPv4 addresses `HostResolver` finds for it) and `GetLatestRelease` (404: none). Kept 5
+  minutes in the cache as plain arrays (`cache.serializable_classes` is false: no objects
+  in the cache); `RefreshClients` forgets it. Needs the App's `Deployments` and
+  `Environments` read permissions.

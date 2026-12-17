@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Support\Clients\ClientRow;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @property ClientRow $resource
+ */
+final class ClientResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array{
+     *     slug: string,
+     *     repository: string,
+     *     html_url: string,
+     *     production_url: string|null,
+     *     deploy_host: string|null,
+     *     server: array{id: int, name: string}|null,
+     *     deployed: array{version: string, at: string|null}|null,
+     *     release: array{tag: string, at: string|null, newer: bool}|null,
+     *     error: string|null,
+     * }
+     */
+    public function toArray(Request $request): array
+    {
+        $client = $this->resource->client;
+        $server = $this->resource->server;
+
+        return [
+            'slug' => $client->slug(),
+            'repository' => $client->repository,
+            'html_url' => $client->htmlUrl,
+            'production_url' => $client->productionUrl(),
+            'deploy_host' => $client->deployHost,
+            'server' => $server !== null ? ['id' => $server->id, 'name' => $server->name] : null,
+            'deployed' => $client->deployedVersion !== null
+                ? ['version' => $client->deployedVersion, 'at' => $client->deployedAt?->toIso8601String()]
+                : null,
+            'release' => $client->latestRelease !== null
+                ? ['tag' => $client->latestRelease, 'at' => $client->releasedAt?->toIso8601String(), 'newer' => $client->releaseIsNewer()]
+                : null,
+            'error' => $client->error,
+        ];
+    }
+}

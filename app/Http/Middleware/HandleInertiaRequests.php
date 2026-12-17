@@ -53,6 +53,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
                 'can' => [
                     'view_demos' => $user instanceof User && $user->can('viewAny', Demo::class),
+                    'view_clients' => $user instanceof User && $user->hasPermission(PermissionName::ViewClients),
                     'create_demos' => $user instanceof User && $user->hasPermission(PermissionName::CreateDemos),
                     'manage_users' => $user instanceof User && $user->hasPermission(PermissionName::ManageUsers),
                     'manage_servers' => $user instanceof User && $user->hasPermission(PermissionName::ManageServers),

@@ -16,4 +16,16 @@ enum PermissionName: string
     case ManageServers = 'servers.manage';
     case ManageUsers = 'users.manage';
     case ManageRepositories = 'repositories.manage';
+    /** The « Clients » list: the clients' productions, read from GitHub. */
+    case ViewClients = 'clients.view';
+    /** Turn a demo into a client's production (its repository, then « Passer en prod »). */
+    case CreateClients = 'clients.create';
+    /** Deploy a version of a client's production. */
+    case DeployClients = 'clients.deploy';
+    /** Copy a client's production to its staging. */
+    case RefreshClientStaging = 'clients.staging-refresh';
+    /** Install extensions on a client's production. */
+    case InstallClientExtensions = 'clients.extensions';
+    /** Set a client's mail server (its SMTP settings in GitHub). */
+    case ManageClientMail = 'clients.mail';
 }

@@ -222,3 +222,18 @@ un échec « Connection timed out ». Désormais :
 **Limite** : la mesure part du VPS OVH, où tourne le Suite Manager, pas de GitHub. Le
 17 décembre, Hostinger répondait depuis OVH mais pas depuis certaines adresses de GitHub :
 ce cas-là n'est pas détecté. La mesure détecte un serveur arrêté ou coupé du réseau.
+
+## Étape 9 : les clients (17 décembre 2026)
+
+Le passage d'une démo en prod depuis le Suite Manager, puis « Mes clients », est découpé en
+8 lots : `F:\projects\_prompts\passer-en-prod-lots.md` (décisions de David et lots), à
+partir de `passer-en-prod-reponses.md` (les vérifications préalables).
+
+**Lot 1, fait : « Clients » en lecture.** Entrée « Clients » du menu, au-dessus
+d'« Administration » (permission `clients.view`). Une ligne par dépôt `suitecrm-client-*`
+de l'installation de l'App, sans le modèle : adresse de la prod, serveur (`DEPLOY_HOST` de
+l'environnement `production`, rapproché des serveurs enregistrés par leur nom ou leur adresse IP), version déployée et
+date (dernier déploiement GitHub `production` réussi), dernière version publiée, avec
+« Plus récente » si elle n'est pas encore en prod, et lien vers le dépôt. Lu dans GitHub
+(`ReadClients`) et gardé 5 minutes ; « Actualiser » relit. Les permissions `clients.*` des
+lots suivants existent déjà, données à tous les rôles.
