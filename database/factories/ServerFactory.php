@@ -40,4 +40,16 @@ class ServerFactory extends Factory
             'retired_at' => now(),
         ]);
     }
+
+    /**
+     * A server that stopped answering on its SSH port 20 minutes ago.
+     */
+    public function unreachable(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'reachable' => false,
+            'reachability_checked_at' => now(),
+            'reachability_changed_at' => now()->subMinutes(20),
+        ]);
+    }
 }

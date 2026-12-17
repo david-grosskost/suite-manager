@@ -22,6 +22,9 @@ use Illuminate\Support\Carbon;
  * @property bool $hosts_demos offered in the demo form
  * @property bool $hosts_staging
  * @property bool $hosts_production
+ * @property bool|null $reachable whether it answered on its SSH port at the last check, null before the first one
+ * @property Carbon|null $reachability_checked_at
+ * @property Carbon|null $reachability_changed_at since when it answers, or does not
  * @property string|null $comment free notes of the administrators
  * @property Carbon|null $retired_at
  * @property Carbon $created_at
@@ -45,6 +48,9 @@ class Server extends Model
             'hosts_staging' => 'boolean',
             'hosts_production' => 'boolean',
             'retired_at' => 'datetime',
+            'reachable' => 'boolean',
+            'reachability_checked_at' => 'datetime',
+            'reachability_changed_at' => 'datetime',
         ];
     }
 
@@ -64,5 +70,14 @@ class Server extends Model
     public function isActive(): bool
     {
         return $this->retired_at === null;
+    }
+
+    /**
+     * Whether the last check found the server silent. A server never checked
+     * (always the case in local) is not.
+     */
+    public function isUnreachable(): bool
+    {
+        return $this->reachable === false;
     }
 }

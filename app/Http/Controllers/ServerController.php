@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Servers\CheckServerReachability;
 use App\Actions\Servers\CountServersByStatus;
 use App\Actions\Servers\CreateServer;
 use App\Actions\Servers\ListServers;
@@ -129,6 +130,28 @@ final class ServerController extends Controller
         $reactivateServer->handle($server);
 
         Inertia::flash('success', __('servers.flash.reactivated', ['name' => $server->name]));
+
+        return back();
+    }
+
+    /**
+     * Check at once that the server answers, without waiting for the next
+     * scheduled check.
+     */
+    public function checkReachability(Server $server, CheckServerReachability $checkReachability): RedirectResponse
+    {
+        Gate::authorize('checkReachability', $server);
+
+        $answer = $checkReachability->handle($server);
+
+        if ($answer->answered()) {
+            Inertia::flash('success', __('servers.flash.reachable', ['name' => $server->name]));
+        } else {
+            Inertia::flash('error', __('servers.flash.unreachable', [
+                'name' => $server->name,
+                'answer' => mb_lcfirst(__("servers.reachability.answers.{$answer->value}")),
+            ]));
+        }
 
         return back();
     }

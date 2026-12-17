@@ -17,10 +17,17 @@ export interface Server {
     hosts_production: boolean;
     comment: string | null;
     is_active: boolean;
+    // The last check of its SSH port (null: never checked, always so in local).
+    reachability: {
+        reachable: boolean | null;
+        checked_at: string | null;
+        changed_at: string | null;
+    };
     can: {
         update: boolean;
         retire: boolean;
         reactivate: boolean;
+        check_reachability: boolean;
     };
 }
 

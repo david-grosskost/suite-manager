@@ -74,6 +74,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/{server}', [ServerController::class, 'update'])->name('update');
         Route::post('/{server}/retire', [ServerController::class, 'retire'])->name('retire');
         Route::post('/{server}/reactivate', [ServerController::class, 'reactivate'])->name('reactivate');
+        Route::post('/{server}/reachability', [ServerController::class, 'checkReachability'])->name('reachability');
     });
 
     Route::middleware('permission:servers.manage')->prefix('hosting-providers')->name('hosting-providers.')->group(function () {

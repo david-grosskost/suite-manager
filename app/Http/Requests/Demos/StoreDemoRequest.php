@@ -43,10 +43,11 @@ final class StoreDemoRequest extends FormRequest
             'prospect_last_name' => ['bail', 'required', 'string', 'max:60', 'not_regex:/[=[:cntrl:]]/', 'regex:/[\p{L}\p{N}]{2}/u'],
             'prospect_email' => ['bail', 'required', 'string', 'max:255', 'email', 'regex:/^[^\s@=]+@[^\s@=]+\.[a-z]{2,}$/'],
             'server_id' => [
-                'required', 'integer',
+                'bail', 'required', 'integer',
                 Rule::exists(Server::class, 'id')->where(
                     fn (Builder $query) => $query->where('hosts_demos', true)->whereNull('retired_at'),
                 ),
+                $this->reachableServerRule(),
             ],
             'extensions' => ['array'],
             'extensions.*' => [Rule::enum(DemoExtension::class)],
@@ -124,6 +125,19 @@ final class StoreDemoRequest extends FormRequest
         $logo = $this->file('logo');
 
         return $logo instanceof UploadedFile ? $logo : null;
+    }
+
+    /**
+     * A server that does not answer would make the creation fail after
+     * minutes. A server never checked (always the case in local) is accepted.
+     */
+    private function reachableServerRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (Server::query()->whereKey($value)->where('reachable', false)->exists()) {
+                $fail(__('demos.errors.server_unreachable'));
+            }
+        };
     }
 
     /**

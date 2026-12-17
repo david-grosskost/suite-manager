@@ -7,6 +7,8 @@ use App\Http\Integrations\GitHub\Auth\GitHubAppJwt;
 use App\Http\Integrations\GitHub\Auth\GitHubAppPrivateKey;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\GitHubConnector;
+use App\Support\Network\PortProbe;
+use App\Support\Network\TcpPortProbe;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Foundation\Application;
@@ -42,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
                 encrypter: $app->make(Encrypter::class),
             );
         });
+
+        $this->app->bind(PortProbe::class, TcpPortProbe::class);
     }
 
     /**

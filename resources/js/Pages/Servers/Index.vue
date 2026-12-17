@@ -11,6 +11,7 @@ import EditButton from '@/Components/EditButton.vue';
 import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
 import RemoveButton from '@/Components/RemoveButton.vue';
+import ServerReachability from '@/Components/ServerReachability.vue';
 import ServerUsages from '@/Components/ServerUsages.vue';
 import { home } from '@/routes';
 import serverRoutes from '@/routes/servers';
@@ -49,6 +50,12 @@ const columns: ColumnOptions[] = [
         data: null,
         orderable: false,
         render: { display: '#hosts' },
+    },
+    {
+        title: trans('servers.reachability.label'),
+        data: null,
+        orderable: false,
+        render: { display: '#reachability' },
     },
     {
         title: trans('servers.index.actions'),
@@ -129,6 +136,10 @@ function confirmRetirement(): void {
 
                         <template #hosts="{ rowData }: { rowData: Server }">
                             <ServerUsages :server="rowData" />
+                        </template>
+
+                        <template #reachability="{ rowData }: { rowData: Server }">
+                            <ServerReachability :server="rowData" />
                         </template>
 
                         <template #actions="{ rowData }: { rowData: Server }">

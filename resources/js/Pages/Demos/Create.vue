@@ -24,7 +24,7 @@ const form = useForm<DemoFormFields>({
     prospect_first_name: '',
     prospect_last_name: '',
     prospect_email: '',
-    server_id: props.servers[0]?.id,
+    server_id: props.servers.find((server) => !server.unreachable)?.id,
     extensions: [],
     demo_data: true,
 });
@@ -44,6 +44,20 @@ const address = computed(() => {
 
     return slug === '' ? null : `demo-${slug}.${props.domain}`;
 });
+
+// "depuis 14:05", or with the day when it is not today.
+function since(date: string | null): string {
+    if (date === null) {
+        return '';
+    }
+
+    const moment = new Date(date);
+    const time = moment.toLocaleTimeString('fr-FR', { timeStyle: 'short' });
+
+    return moment.toDateString() === new Date().toDateString()
+        ? time
+        : `${moment.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })} ${time}`;
+}
 
 // An extension needed by a chosen one is installed with it.
 function isRequired(extension: DemoExtensionOption): boolean {
@@ -202,10 +216,18 @@ function submit(): void {
                                     name="server_id"
                                     class="form-check-input"
                                     :value="server.id"
+                                    :disabled="server.unreachable"
                                 />
                                 <label :for="`server-${server.id}`" class="form-check-label">
                                     {{ server.name }}
                                     <span class="text-body-secondary">({{ server.provider }})</span>
+                                    <span v-if="server.unreachable" class="text-danger">
+                                        {{
+                                            trans('demos.create.server_unreachable', {
+                                                time: since(server.unreachable_since),
+                                            })
+                                        }}
+                                    </span>
                                 </label>
                             </div>
                             <div v-if="form.errors.server_id" class="invalid-feedback d-block">

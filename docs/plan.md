@@ -21,6 +21,8 @@ Le Suite Manager est en ligne sur https://suite-manager.david-grosskost.fr. Éta
   « Retirer de la liste »).
 - **Étape 8 (lot 2)** : versions avec release-please (à partir de 0.1.0, PR de version au nom
   de la GitHub App), scan Trivy de l'image (chaque PR et chaque lundi), version en bas du menu.
+- **Serveurs qui ne répondent pas** (17 décembre 2026) : vérifiés toutes les 5 minutes en
+  prod ; un serveur muet n'est plus proposé pour une nouvelle démo ni pour une relance.
 - **E-mails (lot 3)** : invitation et mot de passe oublié en français, envoyés par la file
   d'attente seule, reliée en prod au réseau `smtp-out` ; reste à remplir les lignes `MAIL_*`
   du `.env` du VPS.
@@ -53,7 +55,9 @@ Deux conséquences :
   (décidé le 14 décembre 2026, à la place d'un dépôt `suite-manager-assets`). Il est effacé
   avec la démo.
 - **Vérifier un serveur** : par un petit workflow GitHub (connexion SSH avec la clé de
-  déploiement), pas depuis le Suite Manager, qui n'a pas les clés.
+  déploiement), pas depuis le Suite Manager, qui n'a pas les clés. Le Suite Manager vérifie
+  seulement qu'un serveur répond sur son port 22, sans s'y connecter (voir « Serveurs qui ne
+  répondent pas » plus bas).
 
 ## Les e-mails du Suite Manager (16 décembre 2026)
 
@@ -194,3 +198,27 @@ Configuration). Si elle échoue, la démo reste prête, avec un avertissement : 
 (nom inconnu, connexion impossible, 404 du reverse-proxy) : la démo passe « Introuvable »,
 dans la liste et sur sa fiche, avec un bouton « Retirer de la liste » (sans workflow, son logo
 est effacé). Une réponse, quelle qu'elle soit : elle redevient « Prête ».
+
+## Serveurs qui ne répondent pas (17 décembre 2026)
+
+Un serveur éteint, endormi ou coupé du réseau faisait attendre le commercial 2 minutes avant
+un échec « Connection timed out ». Désormais :
+
+- **La mesure** : `CheckServerReachability` ouvre une connexion TCP vers le port 22 du
+  serveur (5 secondes au plus, sans s'authentifier ni rien envoyer) et note sur le serveur
+  s'il a répondu (`reachable`), l'heure de la mesure et depuis quand il répond, ou non. Une
+  connexion refusée ou sans réponse compte comme « ne répond pas ».
+- **Toutes les 5 minutes**, en prod seulement, `servers:check-reachability` mesure tous les
+  serveurs en service (pas les retirés). En local, rien n'est mesuré : tout reste proposé.
+- **Formulaire « Créer une démo »** : un serveur muet reste listé, grisé, avec « ne répond
+  pas depuis HH:MM » ; le serveur refuse aussi un tel choix. Un serveur jamais mesuré reste
+  proposé.
+- **Relancer une création** : refusé, avec un message, tant que le serveur de la démo ne
+  répond pas ; GitHub n'est pas appelé.
+- **Page Serveurs** : pastille « Répond / Ne répond pas / Pas encore vérifié » et heure de
+  la dernière mesure, dans la liste et sur la fiche ; bouton « Vérifier maintenant » sur la
+  fiche (carte « Connexion SSH »), pour ceux qui gèrent les serveurs.
+
+**Limite** : la mesure part du VPS OVH, où tourne le Suite Manager, pas de GitHub. Le
+17 décembre, Hostinger répondait depuis OVH mais pas depuis certaines adresses de GitHub :
+ce cas-là n'est pas détecté. La mesure détecte un serveur arrêté ou coupé du réseau.

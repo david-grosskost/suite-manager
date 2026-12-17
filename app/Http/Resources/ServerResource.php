@@ -43,10 +43,16 @@ final class ServerResource extends JsonResource
             'hosts_production' => $this->hosts_production,
             'comment' => $this->comment,
             'is_active' => $this->isActive(),
+            'reachability' => [
+                'reachable' => $this->reachable,
+                'checked_at' => $this->reachability_checked_at?->toIso8601String(),
+                'changed_at' => $this->reachability_changed_at?->toIso8601String(),
+            ],
             'can' => [
                 'update' => $actor?->can('update', $this->resource) ?? false,
                 'retire' => $actor?->can('retire', $this->resource) ?? false,
                 'reactivate' => $actor?->can('reactivate', $this->resource) ?? false,
+                'check_reachability' => $actor?->can('checkReachability', $this->resource) ?? false,
             ],
         ];
     }

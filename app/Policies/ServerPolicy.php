@@ -50,4 +50,12 @@ final class ServerPolicy
     {
         return $actor->hasPermission(PermissionName::ManageServers) && ! $server->isActive();
     }
+
+    /**
+     * Check at once that a server in service answers.
+     */
+    public function checkReachability(User $actor, Server $server): bool
+    {
+        return $actor->hasPermission(PermissionName::ManageServers) && $server->isActive();
+    }
 }

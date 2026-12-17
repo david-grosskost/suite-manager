@@ -107,6 +107,20 @@ describe('form', function (): void {
                 ->has('extensions', 7));
     });
 
+    it('lists a server that does not answer, but does not offer it', function (): void {
+        $silent = Server::factory()->unreachable()->create(['name' => 'vps-two']);
+
+        $this->actingAs($this->creator)->get(route('demos.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('servers', 2)
+                ->where('servers.0.name', 'vps-one')
+                ->where('servers.0.unreachable', false)
+                ->where('servers.0.unreachable_since', null)
+                ->where('servers.1.name', 'vps-two')
+                ->where('servers.1.unreachable', true)
+                ->where('servers.1.unreachable_since', $silent->reachability_changed_at?->toIso8601String()));
+    });
+
     it('is closed to guests and to people without a role', function (): void {
         $this->get(route('demos.create'))->assertRedirect(route('login'));
 
@@ -333,5 +347,44 @@ describe('access to a demo', function (): void {
             ->and($failed->failure)->toBeNull()
             ->and($failed->run_id)->toBe(77);
         Queue::assertPushed(FollowDemo::class, 1);
+    });
+});
+
+describe('server reachability', function (): void {
+    it('refuses a server that does not answer, and launches nothing', function (): void {
+        $gitHub = fakeGitHub();
+        $silent = Server::factory()->unreachable()->create();
+
+        $this->actingAs($this->creator)->post(route('demos.store'), demoForm(['server_id' => $silent->id]))
+            ->assertSessionHasErrors(['server_id' => __('demos.errors.server_unreachable')]);
+
+        expect(Demo::query()->count())->toBe(0);
+        $gitHub->assertNothingSent();
+    });
+
+    it('accepts a server that answers, or that was never checked', function (): void {
+        fakeGitHub();
+
+        $this->actingAs($this->creator)->post(route('demos.store'), demoForm())->assertSessionHasNoErrors();
+
+        $this->server->forceFill(['reachable' => true, 'reachability_checked_at' => now()])->save();
+        $this->actingAs($this->creator)->post(route('demos.store'), demoForm(['client_name' => 'Ferme Durand']))
+            ->assertSessionHasNoErrors();
+
+        expect(Demo::query()->count())->toBe(2);
+    });
+
+    it('does not launch a failed creation again while its server does not answer', function (): void {
+        $gitHub = fakeGitHub();
+        $failed = Demo::factory()->failed()->for($this->creator, 'creator')->for($this->server)->create();
+        $this->server->forceFill(['reachable' => false, 'reachability_checked_at' => now(), 'reachability_changed_at' => now()])->save();
+
+        $this->actingAs($this->creator)->post(route('demos.retry', $failed))->assertRedirect(route('demos.show', $failed));
+
+        expect($failed->refresh()->status)->toBe(DemoStatus::Failed);
+        $gitHub->assertNothingSent();
+        Queue::assertNothingPushed();
+        $this->get(route('demos.show', $failed))->assertInertia(fn (Assert $page) => $page
+            ->hasFlash('error', __('demos.flash.server_unreachable', ['server' => 'vps-one'])));
     });
 });

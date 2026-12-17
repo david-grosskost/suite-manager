@@ -30,3 +30,11 @@ Schedule::command('github:merge-fixes')
     ->everyFifteenMinutes()
     ->environments(['production'])
     ->withoutOverlapping();
+
+// A server off, asleep or cut from the network is no longer offered for a new
+// demo. In production only: the local suite-manager does not knock on the
+// real servers by itself.
+Schedule::command('servers:check-reachability')
+    ->everyFiveMinutes()
+    ->environments(['production'])
+    ->withoutOverlapping();

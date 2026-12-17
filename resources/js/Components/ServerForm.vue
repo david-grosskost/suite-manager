@@ -1,18 +1,50 @@
 <script setup lang="ts">
 import { LteCard, LteInput, LteInputSwitch, LteSelect, LteTextarea } from '@adminlte/vue';
+import { router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import FormTab from '@/Components/FormTab.vue';
-import { hostingFlags, type ProviderOption, type ServerFormFields } from '@/types/servers';
+import ServerReachability from '@/Components/ServerReachability.vue';
+import serverRoutes from '@/routes/servers';
+import {
+    hostingFlags,
+    type ProviderOption,
+    type Server,
+    type ServerFormFields,
+} from '@/types/servers';
 
 // "Informations générales" tab shared by the creation and edit forms of a
 // server (inside FormLayout).
-defineProps<{
+const props = defineProps<{
     providers: ProviderOption[];
     errors: Partial<Record<keyof ServerFormFields, string>>;
+    /** The recorded server, in the edit form: whether it answers. */
+    server?: Server;
 }>();
 
 const fields = defineModel<ServerFormFields>({ required: true });
+
+// Checked at once, without waiting for the next scheduled check (up to 5 s).
+// The fields being edited stay as they are.
+const checking = ref(false);
+
+function checkReachability(): void {
+    if (!props.server) {
+        return;
+    }
+
+    router.post(
+        serverRoutes.reachability.url(props.server.id),
+        {},
+        {
+            preserveState: true,
+            preserveScroll: true,
+            onStart: () => (checking.value = true),
+            onFinish: () => (checking.value = false),
+        },
+    );
+}
 </script>
 
 <template>
@@ -68,6 +100,23 @@ const fields = defineModel<ServerFormFields>({ required: true });
 
         <div class="col-12">
             <LteCard :title="trans('servers.form.ssh')" icon="bi-key">
+                <template v-if="server?.can.check_reachability" #tools>
+                    <button
+                        type="button"
+                        class="btn btn-outline-primary"
+                        :disabled="checking"
+                        @click="checkReachability"
+                    >
+                        <i class="bi bi-broadcast me-1" aria-hidden="true"></i>
+                        {{ trans('servers.reachability.check') }}
+                    </button>
+                </template>
+
+                <div v-if="server" class="mb-3">
+                    <ServerReachability :server="server" />
+                    <p class="form-text mb-0">{{ trans('servers.reachability.help') }}</p>
+                </div>
+
                 <LteTextarea
                     id="ssh_host_key"
                     v-model="fields.ssh_host_key"
