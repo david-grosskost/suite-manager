@@ -48,7 +48,7 @@ function checkReachability(): void {
 </script>
 
 <template>
-    <FormTab id="general" :title="trans('common.form.general_tab')" icon="bi-info-circle">
+    <FormTab id="general" :title="trans('servers.form.general')" icon="bi-info-circle">
         <div class="col-lg-6">
             <LteCard :title="trans('servers.form.identity')" icon="bi-hdd-stack" class="h-100">
                 <div class="row">
@@ -80,42 +80,8 @@ function checkReachability(): void {
                     :error="errors.host"
                     :placeholder="trans('servers.form.host_placeholder')"
                     autocomplete="off"
-                    fgroup-class="mb-0"
                     required
                 />
-            </LteCard>
-        </div>
-
-        <div class="col-lg-6">
-            <LteCard :title="trans('servers.form.hosts')" icon="bi-diagram-3" class="h-100">
-                <LteInputSwitch
-                    v-for="flag in hostingFlags"
-                    :id="flag"
-                    :key="flag"
-                    v-model="fields[flag]"
-                    :label="trans(`servers.fields.${flag}`)"
-                />
-            </LteCard>
-        </div>
-
-        <div class="col-12">
-            <LteCard :title="trans('servers.form.ssh')" icon="bi-key">
-                <template v-if="server?.can.check_reachability" #tools>
-                    <button
-                        type="button"
-                        class="btn btn-outline-primary"
-                        :disabled="checking"
-                        @click="checkReachability"
-                    >
-                        <i class="bi bi-broadcast me-1" aria-hidden="true"></i>
-                        {{ trans('servers.reachability.check') }}
-                    </button>
-                </template>
-
-                <div v-if="server" class="mb-3">
-                    <ServerReachability :server="server" />
-                    <p class="form-text mb-0">{{ trans('servers.reachability.help') }}</p>
-                </div>
 
                 <LteTextarea
                     id="ssh_host_key"
@@ -139,6 +105,36 @@ function checkReachability(): void {
                     }}</code>
                     {{ trans('servers.form.ssh_host_key_help_after') }}
                 </p>
+            </LteCard>
+        </div>
+
+        <div class="col-lg-6 d-flex flex-column gap-3">
+            <LteCard :title="trans('servers.form.hosts')" icon="bi-diagram-3">
+                <LteInputSwitch
+                    v-for="flag in hostingFlags"
+                    :id="flag"
+                    :key="flag"
+                    v-model="fields[flag]"
+                    :label="trans(`servers.fields.${flag}`)"
+                />
+            </LteCard>
+
+            <!-- Whether the recorded server answers: the edit form only. -->
+            <LteCard v-if="server" :title="trans('servers.form.status')" icon="bi-broadcast">
+                <template v-if="server.can.check_reachability" #tools>
+                    <button
+                        type="button"
+                        class="btn btn-outline-primary"
+                        :disabled="checking"
+                        @click="checkReachability"
+                    >
+                        <i class="bi bi-broadcast me-1" aria-hidden="true"></i>
+                        {{ trans('servers.reachability.check') }}
+                    </button>
+                </template>
+
+                <ServerReachability :server="server" />
+                <p class="form-text mb-0">{{ trans('servers.reachability.help') }}</p>
             </LteCard>
         </div>
 

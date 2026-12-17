@@ -75,7 +75,6 @@ final class DemoController extends Controller
             'acceptsLogo' => config()->boolean('demos.logos'),
             'servers' => Server::query()
                 ->where('hosts_demos', true)
-                ->whereNull('retired_at')
                 ->with('hostingProvider')
                 ->orderBy('name')
                 ->get()

@@ -370,7 +370,7 @@ make app@artisan ARGS='demos:check-presence'             # vérifie et enregistr
 
 Toutes les 5 minutes, le conteneur `suite-manager-scheduler` lance
 `servers:check-reachability` (production seulement) : il ouvre une connexion vers le port 22
-de chaque serveur en service, sans s'y connecter, 5 secondes au plus. Un serveur qui ne
+de chaque serveur, sans s'y connecter, 5 secondes au plus. Un serveur qui ne
 répond pas reste dans le formulaire « Créer une démo », grisé (« ne répond pas depuis
 HH:MM »), et la relance d'une création sur ce serveur est refusée. Le bouton « Vérifier
 maintenant » de la fiche d'un serveur fait la même mesure tout de suite, depuis le conteneur

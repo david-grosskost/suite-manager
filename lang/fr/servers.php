@@ -12,7 +12,6 @@ return [
         'hosts_demos' => 'Démos',
         'hosts_staging' => 'Préproduction',
         'hosts_production' => 'Production',
-        'status' => 'État',
     ],
 
     'index' => [
@@ -22,20 +21,10 @@ return [
         'hosts_nothing' => 'Rien',
     ],
 
-    'filter' => [
-        'label' => 'Afficher les serveurs',
-        'active' => 'En service',
-        'retired' => 'Retirés',
-    ],
-
-    'status' => [
-        'active' => 'En service',
-        'retired' => 'Retiré',
-    ],
-
     'form' => [
+        'general' => 'Informations générales',
         'identity' => 'Identification',
-        'ssh' => 'Connexion SSH',
+        'status' => 'Statut',
         'hosts' => 'Usages',
         'host_placeholder' => 'vps-….david-grosskost.fr ou adresse IP',
         'ssh_host_key_help_before' => 'Pour l’obtenir, lancez la commande',
@@ -55,8 +44,33 @@ return [
     ],
 
     'actions' => [
-        'retire' => 'Retirer du service',
-        'reactivate' => 'Remettre en service',
+        'delete' => 'Supprimer',
+    ],
+
+    // What is installed on a server: the « Installations » tab, and why it
+    // cannot be deleted.
+    'installations' => [
+        'title' => 'Installations',
+        'tab' => 'Installations (:count)',
+        'demos' => 'Démos',
+        'stagings' => 'Préproductions',
+        'productions' => 'Productions',
+        'none' => 'Aucune',
+        'name' => 'Nom',
+        'url' => 'Adresse',
+        'state' => 'État ou version',
+        'open' => 'Voir la fiche',
+        'counts' => [
+            'demos' => '{1} 1 démo|[2,*] :count démos',
+            'stagings' => '{1} 1 préproduction|[2,*] :count préproductions',
+            'productions' => '{1} 1 production|[2,*] :count productions',
+        ],
+        'and' => 'et',
+        'installed' => '{1} :list installée|[2,*] :list installées',
+        'unreadable' => 'Les clients n’ont pas pu être lus dans GitHub (:reason) : une production pourrait être installée sur ce serveur.',
+        'never_deployed' => 'Jamais déployée',
+        'in_creation' => 'En création : :step',
+        'created' => 'Créée',
     ],
 
     // Whether the server answers on its SSH port (servers:check-reachability,
@@ -82,15 +96,15 @@ return [
     ],
 
     'confirm' => [
-        'title' => 'Retirer :name du service ?',
-        'text' => 'Il ne sera plus proposé. Ce qui tourne dessus n’est pas touché.',
+        'title' => 'Supprimer le serveur :name ?',
+        'text' => 'Il disparaît du Suite Manager. Rien n’est installé dessus ; la machine elle-même n’est pas touchée.',
     ],
 
     'flash' => [
         'created' => 'Le serveur :name est enregistré.',
         'updated' => 'Les informations de :name sont enregistrées.',
-        'retired' => 'Le serveur :name est retiré du service.',
-        'reactivated' => 'Le serveur :name est remis en service.',
+        'deleted' => 'Le serveur :name est supprimé.',
+        'not_deleted' => 'Le serveur :name n’est pas supprimé : :reason.',
         'reachable' => 'Le serveur :name répond.',
         'unreachable' => 'Le serveur :name ne répond pas : :answer.',
     ],

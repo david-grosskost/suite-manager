@@ -9,12 +9,12 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Checks that every server in service answers on its SSH port: a silent one
+ * Checks that every server answers on its SSH port: a silent one
  * is no longer offered for a new demo. Run every 5 minutes by the scheduler
  * in production.
  */
 #[Signature('servers:check-reachability')]
-#[Description('Check that the servers in service answer on their SSH port')]
+#[Description('Check that the servers answer on their SSH port')]
 final class CheckServerReachabilityCommand extends Command
 {
     /**
@@ -23,7 +23,6 @@ final class CheckServerReachabilityCommand extends Command
     public function handle(CheckServerReachability $checkReachability): int
     {
         $answers = Server::query()
-            ->whereNull('retired_at')
             ->orderBy('name')
             ->get()
             ->map(fn (Server $server): array => ['server' => $server, 'answer' => $checkReachability->handle($server)])

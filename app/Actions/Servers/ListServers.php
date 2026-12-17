@@ -2,15 +2,14 @@
 
 namespace App\Actions\Servers;
 
-use App\Enums\ServerStatus;
 use App\Models\HostingProvider;
 use App\Models\Server;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * One page of the servers list: one tab or every status, all providers or one,
- * searched and sorted in the database.
+ * One page of the servers list: all providers or one, searched and sorted in
+ * the database.
  */
 final class ListServers
 {
@@ -23,11 +22,9 @@ final class ListServers
      * @param  list<array{column: string, direction: 'asc'|'desc'}>  $orderings
      * @return array{total: int, filtered: int, servers: Collection<int, Server>}
      */
-    public function handle(?ServerStatus $status, array $searchWords, array $orderings, int $offset, int $limit, ?int $hostingProviderId = null): array
+    public function handle(array $searchWords, array $orderings, int $offset, int $limit, ?int $hostingProviderId = null): array
     {
         $query = Server::query()
-            ->when($status === ServerStatus::Active, fn (Builder $query) => $query->whereNull('retired_at'))
-            ->when($status === ServerStatus::Retired, fn (Builder $query) => $query->whereNotNull('retired_at'))
             ->when($hostingProviderId !== null, fn (Builder $query) => $query->where('hosting_provider_id', $hostingProviderId));
 
         $total = $query->count();

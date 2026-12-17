@@ -36,26 +36,19 @@ final class ServerPolicy
     }
 
     /**
-     * Take a server out of service.
+     * Delete a server. Only when nothing is installed on it: DeleteServer
+     * checks it, as it reads GitHub.
      */
-    public function retire(User $actor, Server $server): bool
+    public function delete(User $actor, Server $server): bool
     {
-        return $actor->hasPermission(PermissionName::ManageServers) && $server->isActive();
+        return $actor->hasPermission(PermissionName::ManageServers);
     }
 
     /**
-     * Put a retired server back in service.
-     */
-    public function reactivate(User $actor, Server $server): bool
-    {
-        return $actor->hasPermission(PermissionName::ManageServers) && ! $server->isActive();
-    }
-
-    /**
-     * Check at once that a server in service answers.
+     * Check at once that a server answers.
      */
     public function checkReachability(User $actor, Server $server): bool
     {
-        return $actor->hasPermission(PermissionName::ManageServers) && $server->isActive();
+        return $actor->hasPermission(PermissionName::ManageServers);
     }
 }

@@ -189,7 +189,7 @@ final readonly class ClientRepositorySettings
     }
 
     /**
-     * The other active servers that host productions: the suite-manager does
+     * The other servers that host productions: the suite-manager does
      * not record which one backs up which (the server repository's copies go
      * both ways between the two VPS), so all of them.
      *
@@ -198,7 +198,6 @@ final readonly class ClientRepositorySettings
     private function standbyServers(): array
     {
         return array_values(Server::query()
-            ->whereNull('retired_at')
             ->where('hosts_production', true)
             ->whereKeyNot($this->client->production_server_id)
             ->orderBy('name')

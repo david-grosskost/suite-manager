@@ -92,9 +92,8 @@ function pngFile(string $name): File
 }
 
 describe('form', function (): void {
-    it('offers the servers in service that host demos', function (): void {
+    it('offers the servers that host demos', function (): void {
         Server::factory()->create(['hosts_demos' => false]);
-        Server::factory()->retired()->create();
 
         $this->actingAs($this->creator)->get(route('demos.create'))
             ->assertOk()

@@ -36,14 +36,10 @@ describe('access', function (): void {
 });
 
 describe('list', function (): void {
-    it('gives the page the number of providers', function (): void {
-        HostingProvider::factory()->count(2)->create();
-
+    it('shows the providers page', function (): void {
         $this->actingAs($this->admin)->get(route('hosting-providers.index'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('HostingProviders/Index')
-                ->where('count', 2));
+            ->assertInertia(fn (Assert $page) => $page->component('HostingProviders/Index'));
     });
 
     it('sends the providers, with their number of servers', function (): void {
@@ -86,7 +82,7 @@ describe('create and edit', function (): void {
     it('gives the edit form the number of servers of the provider', function (): void {
         $provider = HostingProvider::factory()->create();
         Server::factory()->for($provider)->create();
-        Server::factory()->for($provider)->retired()->create();
+        Server::factory()->for($provider)->create();
 
         $this->actingAs($this->admin)->get(route('hosting-providers.edit', $provider))
             ->assertInertia(fn (Assert $page) => $page->where('provider.servers_count', 2));

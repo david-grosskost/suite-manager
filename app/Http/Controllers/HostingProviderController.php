@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\HostingProviders\CountHostingProviders;
 use App\Actions\HostingProviders\CreateHostingProvider;
 use App\Actions\HostingProviders\ListHostingProviders;
 use App\Actions\HostingProviders\UpdateHostingProvider;
@@ -26,13 +25,11 @@ final class HostingProviderController extends Controller
     /**
      * The providers list page: its rows come from data(), page by page.
      */
-    public function index(CountHostingProviders $countProviders): Response
+    public function index(): Response
     {
         Gate::authorize('viewAny', HostingProvider::class);
 
-        return Inertia::render('HostingProviders/Index', [
-            'count' => $countProviders->handle(),
-        ]);
+        return Inertia::render('HostingProviders/Index');
     }
 
     /**

@@ -4,8 +4,8 @@ import { computed } from 'vue';
 
 import type { Server } from '@/types/servers';
 
-// Whether the server answered on its SSH port at the last check, and when
-// that check ran.
+// Whether the server answered on its SSH port at the last check, since when,
+// and when that check ran.
 const props = defineProps<{
     server: Server;
 }>();
@@ -30,8 +30,8 @@ function format(date: string): string {
     <div>
         <span :class="`badge text-bg-${state.theme}`">{{ trans(state.label) }}</span>
         <span
-            v-if="server.reachability.reachable === false && server.reachability.changed_at"
-            class="small text-danger ms-1"
+            v-if="server.reachability.reachable !== null && server.reachability.changed_at"
+            :class="`small ms-1 ${server.reachability.reachable ? 'text-body-secondary' : 'text-danger'}`"
         >
             {{
                 trans('servers.reachability.since', {

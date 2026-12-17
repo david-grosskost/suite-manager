@@ -45,7 +45,7 @@ final class StoreDemoRequest extends FormRequest
             'server_id' => [
                 'bail', 'required', 'integer',
                 Rule::exists(Server::class, 'id')->where(
-                    fn (Builder $query) => $query->where('hosts_demos', true)->whereNull('retired_at'),
+                    fn (Builder $query) => $query->where('hosts_demos', true),
                 ),
                 $this->reachableServerRule(),
             ],

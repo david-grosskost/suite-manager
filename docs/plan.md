@@ -209,7 +209,7 @@ un échec « Connection timed out ». Désormais :
   s'il a répondu (`reachable`), l'heure de la mesure et depuis quand il répond, ou non. Une
   connexion refusée ou sans réponse compte comme « ne répond pas ».
 - **Toutes les 5 minutes**, en prod seulement, `servers:check-reachability` mesure tous les
-  serveurs en service (pas les retirés). En local, rien n'est mesuré : tout reste proposé.
+  serveurs. En local, rien n'est mesuré : tout reste proposé.
 - **Formulaire « Créer une démo »** : un serveur muet reste listé, grisé, avec « ne répond
   pas depuis HH:MM » ; le serveur refuse aussi un tel choix. Un serveur jamais mesuré reste
   proposé.
@@ -345,3 +345,9 @@ pas : on les ajoutera avec leur écran.
   - Utilisateurs
   - *Groupes d'utilisateurs*
   - *Gestion des droits*
+
+## Hébergeurs et serveurs (17 décembre 2026)
+
+Listes sans onglets. Un serveur n'est plus « retiré » : il est **supprimé**, seulement si rien
+n'y est installé (démo, préproduction ou production d'un client, lue dans GitHub ; tant que
+GitHub ne répond pas, aucun ne l'est), et sa fiche a un onglet « Installations ».

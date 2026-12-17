@@ -4,13 +4,21 @@ import { trans } from 'laravel-vue-i18n';
 
 import FormLayout from '@/Components/FormLayout.vue';
 import ServerForm from '@/Components/ServerForm.vue';
+import ServerInstallationsTab from '@/Components/ServerInstallationsTab.vue';
 import { home } from '@/routes';
 import serverRoutes from '@/routes/servers';
-import type { ProviderOption, Server, ServerFormFields } from '@/types/servers';
+import type {
+    ProviderOption,
+    Server,
+    ServerFormFields,
+    ServerInstallations,
+} from '@/types/servers';
 
 const props = defineProps<{
     server: Server;
     providers: ProviderOption[];
+    /** Deferred: read after the page (GitHub). */
+    installations?: ServerInstallations;
 }>();
 
 const form = useForm<ServerFormFields>({
@@ -52,6 +60,7 @@ function submit(): void {
                 :providers="providers"
                 :server="server"
             />
+            <ServerInstallationsTab :installations="installations" />
         </FormLayout>
     </div>
 </template>

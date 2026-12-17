@@ -3,11 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Servers\CheckServerReachability;
-use App\Actions\Servers\CountServersByStatus;
 use App\Actions\Servers\CreateServer;
+use App\Actions\Servers\DeleteServer;
 use App\Actions\Servers\ListServers;
-use App\Actions\Servers\ReactivateServer;
-use App\Actions\Servers\RetireServer;
+use App\Actions\Servers\ReadServerInstallations;
 use App\Actions\Servers\UpdateServer;
 use App\Http\Requests\Servers\ServerListRequest;
 use App\Http\Requests\Servers\StoreServerRequest;
@@ -29,30 +28,33 @@ final class ServerController extends Controller
     /**
      * The servers list page: its rows come from data(), page by page.
      */
-    public function index(CountServersByStatus $countServers): Response
+    public function index(): Response
     {
         Gate::authorize('viewAny', Server::class);
 
-        return Inertia::render('Servers/Index', [
-            'counts' => $countServers->handle(),
-        ]);
+        return Inertia::render('Servers/Index');
     }
 
     /**
      * One page of the servers list (DataTables, sorted and searched on the server).
      */
-    public function data(ServerListRequest $request, ListServers $listServers): JsonResponse
+    public function data(ServerListRequest $request, ListServers $listServers, ReadServerInstallations $readInstallations): JsonResponse
     {
         Gate::authorize('viewAny', Server::class);
 
         $list = $listServers->handle(
-            $request->status(),
             $request->searchWords(),
             $request->orderings(),
             $request->offset(),
             $request->limit(),
             $request->hostingProviderId(),
         );
+
+        // Why each server cannot be deleted, if it cannot (its delete button says it).
+        $installations = $readInstallations->handle($list['servers']);
+        foreach ($list['servers'] as $server) {
+            $server->setAttribute('delete_blocked_by', $installations[$server->id]->blockReason());
+        }
 
         return $request->respond($list['total'], $list['filtered'], ServerResource::collection($list['servers']));
     }
@@ -84,13 +86,15 @@ final class ServerController extends Controller
     /**
      * The edit form.
      */
-    public function edit(Server $server): Response
+    public function edit(Server $server, ReadServerInstallations $readInstallations): Response
     {
         Gate::authorize('update', $server);
 
         return Inertia::render('Servers/Edit', [
             'server' => new ServerResource($server->load('hostingProvider')),
             'providers' => $this->providerOptions(),
+            // Read in GitHub (the productions): after the page.
+            'installations' => Inertia::defer(fn (): array => $readInstallations->handle(collect([$server]))[$server->id]->toArray()),
         ]);
     }
 
@@ -107,31 +111,26 @@ final class ServerController extends Controller
     }
 
     /**
-     * Take the server out of service.
+     * Delete the server, when nothing is installed on it; otherwise say what is.
      */
-    public function retire(Server $server, RetireServer $retireServer): RedirectResponse
+    public function destroy(Server $server, DeleteServer $deleteServer): RedirectResponse
     {
-        Gate::authorize('retire', $server);
+        Gate::authorize('delete', $server);
 
-        $retireServer->handle($server);
+        $kept = $deleteServer->handle($server);
 
-        Inertia::flash('success', __('servers.flash.retired', ['name' => $server->name]));
+        if ($kept !== null) {
+            Inertia::flash('error', __('servers.flash.not_deleted', [
+                'name' => $server->name,
+                'reason' => mb_lcfirst(rtrim((string) $kept->blockReason(), '.')),
+            ]));
 
-        return back();
-    }
+            return back();
+        }
 
-    /**
-     * Put the server back in service.
-     */
-    public function reactivate(Server $server, ReactivateServer $reactivateServer): RedirectResponse
-    {
-        Gate::authorize('reactivate', $server);
+        Inertia::flash('success', __('servers.flash.deleted', ['name' => $server->name]));
 
-        $reactivateServer->handle($server);
-
-        Inertia::flash('success', __('servers.flash.reactivated', ['name' => $server->name]));
-
-        return back();
+        return to_route('servers.index');
     }
 
     /**
