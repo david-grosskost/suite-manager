@@ -45,6 +45,11 @@ const isDeletion = computed(
     () => props.demo.status === 'deleting' || props.demo.failure === 'deletion',
 );
 
+// After a failed deletion, the same button launches it again.
+const deleteLabel = computed(() =>
+    props.demo.failure === 'deletion' ? 'demos.delete.retry' : 'demos.delete.action',
+);
+
 // No credentials to hand over while the demo failed or goes away.
 const hasCredentials = computed(() =>
     ['creating', 'configuring', 'ready'].includes(props.demo.status),
@@ -232,7 +237,7 @@ function retry(): void {
                     @click="demoToDelete = demo"
                 >
                     <i class="bi bi-trash me-1" aria-hidden="true"></i>
-                    {{ trans('demos.delete.action') }}
+                    {{ trans(deleteLabel) }}
                 </button>
                 <button
                     v-if="demo.can.forget"

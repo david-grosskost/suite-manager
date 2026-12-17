@@ -138,6 +138,11 @@ function visit(url: string): void {
                             <RemoveButton
                                 v-if="rowData.can.delete"
                                 action="delete"
+                                :label="
+                                    rowData.failure === 'deletion'
+                                        ? trans('demos.delete.retry')
+                                        : undefined
+                                "
                                 @click="demoToDelete = rowData"
                             />
                             <RemoveButton
