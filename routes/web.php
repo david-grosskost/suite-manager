@@ -5,6 +5,7 @@ use App\Http\Controllers\AutoMergeController;
 use App\Http\Controllers\ClientActionController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientCreationController;
+use App\Http\Controllers\ClientMailController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
@@ -78,6 +79,11 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:clients.staging-refresh')->group(function () {
             Route::get('/{slug}/staging', [ClientActionController::class, 'createStaging'])->name('staging.create')->where('slug', ClientState::SLUG_PATTERN);
             Route::post('/{slug}/staging', [ClientActionController::class, 'staging'])->name('staging.store')->where('slug', ClientState::SLUG_PATTERN);
+        });
+
+        Route::middleware('permission:clients.mail')->group(function () {
+            Route::get('/{slug}/mail', [ClientMailController::class, 'edit'])->name('mail.edit')->where('slug', ClientState::SLUG_PATTERN);
+            Route::put('/{slug}/mail', [ClientMailController::class, 'update'])->name('mail.update')->where('slug', ClientState::SLUG_PATTERN);
         });
 
         Route::middleware('permission:clients.extensions')->group(function () {

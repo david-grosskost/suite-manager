@@ -125,7 +125,7 @@ function hostOf(url: string): string {
             >
                 <template #client="{ rowData }: { rowData: Client }">
                     <Link :href="clientRoutes.show.url(rowData.slug)" class="fw-semibold">
-                        {{ rowData.slug }}
+                        {{ rowData.name }}
                     </Link>
                     <div v-if="rowData.error" class="text-danger small">{{ rowData.error }}</div>
                 </template>

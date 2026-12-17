@@ -62,7 +62,7 @@ final class ListClients
         }
 
         $rows = $rows->map(fn (ClientRow $row): ClientRow => $creations->has($row->client->repository)
-            ? new ClientRow($row->client, $row->server ?? $creations[$row->client->repository]->productionServer, $creations[$row->client->repository])
+            ? new ClientRow($row->client, $row->server ?? $creations[$row->client->repository]->productionServer, $creations[$row->client->repository], $row->recordedName)
             : $row);
         $listed = $rows->map(fn (ClientRow $row): string => $row->client->repository)->all();
         $owner = config()->string('services.github.owner');
@@ -84,12 +84,12 @@ final class ListClients
     {
         $haystack = implode(' ', array_filter([
             $row->client->slug(),
+            $row->name(),
             $row->client->appHost,
             $row->client->deployHost,
             $row->server?->name,
             $row->client->deployedVersion,
             $row->client->latestRelease,
-            $row->creation?->name,
         ]));
 
         return mb_stripos($haystack, $word) !== false;
@@ -119,7 +119,7 @@ final class ListClients
         return match ($column) {
             'deployed_at' => $row->client->deployedAt?->toIso8601String(),
             'released_at' => $row->client->releasedAt?->toIso8601String(),
-            default => $row->client->slug(),
+            default => $row->name(),
         };
     }
 }

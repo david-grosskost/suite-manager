@@ -1,12 +1,15 @@
 <?php
 
+use App\Enums\ClientStep;
 use App\Enums\PermissionName;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\GetEnvironmentVariable;
+use App\Http\Integrations\GitHub\Requests\GetFileContent;
 use App\Http\Integrations\GitHub\Requests\GetLatestRelease;
 use App\Http\Integrations\GitHub\Requests\ListDeployments;
 use App\Http\Integrations\GitHub\Requests\ListDeploymentStatuses;
 use App\Http\Integrations\GitHub\Requests\ListInstallationRepositories;
+use App\Models\Client;
 use App\Models\Server;
 use App\Models\User;
 use App\Support\Clients\HostResolver;
@@ -88,6 +91,10 @@ function fakeClients(): MockClient
         GetLatestRelease::class => fn (PendingRequest $request): MockResponse => $acme($request)
             ? MockResponse::make(['tag_name' => 'v0.3.0', 'published_at' => '2026-12-15T12:00:00Z'])
             : MockResponse::make(['message' => 'Not Found'], 404),
+        // The README's title, written by client@init: acme's only.
+        GetFileContent::class => fn (PendingRequest $request): MockResponse => $acme($request)
+            ? MockResponse::make(['content' => base64_encode("# SuiteCRM de Acme Industries\n\nLe SuiteCRM d'Acme.\n")])
+            : MockResponse::make(['message' => 'Not Found'], 404),
     ]);
 }
 
@@ -149,6 +156,27 @@ it('shows the last successful deployment and a newer release', function (): void
         ->assertJsonPath('data.0.production_url', 'https://acme.example.test')
         ->assertJsonPath('data.0.release', ['tag' => 'v0.3.0', 'at' => '2026-12-15T12:00:00+00:00', 'newer' => true])
         ->assertJsonPath('data.0.error', null);
+});
+
+it('names each client: as recorded, else by its README, else by its slug', function (): void {
+    fakeClients();
+
+    $this->actingAs($this->admin)->getJson(clientsPage())
+        ->assertJsonPath('data.0.name', 'Acme Industries')
+        ->assertJsonPath('data.1.name', 'beta');
+
+    $server = Server::factory()->create(['hosts_production' => true]);
+    Client::factory()->create([
+        'name' => 'Bêta & Fils', 'slug' => 'beta', 'repository' => 'suitecrm-client-beta', 'step' => ClientStep::Done,
+        'production_server_id' => $server->id, 'staging_server_id' => $server->id, 'user_id' => $this->admin->id,
+    ]);
+
+    $this->actingAs($this->admin)->getJson(clientsPage())
+        ->assertJsonPath('data.0.name', 'Acme Industries')
+        ->assertJsonPath('data.1.name', 'Bêta & Fils');
+
+    $this->actingAs($this->admin)->get(route('clients.show', 'acme'))
+        ->assertInertia(fn (Assert $page) => $page->where('client.name', 'Acme Industries'));
 });
 
 it('matches the production with the recorded server', function (): void {

@@ -2,6 +2,7 @@
 
 namespace App\Support\Clients;
 
+use App\Models\Client;
 use App\Models\Server;
 use Illuminate\Support\Collection;
 
@@ -25,7 +26,13 @@ final class ClientServers
         $servers = Server::query()->whereIn('host', array_values(array_unique($hosts)))->get()
             ->keyBy(fn (Server $server): string => mb_strtolower($server->host));
 
-        return collect($clients)->map(fn (ClientState $client): ClientRow => new ClientRow($client, $this->serverOf($client, $servers)));
+        $names = Client::query()->pluck('name', 'repository');
+
+        return collect($clients)->map(fn (ClientState $client): ClientRow => new ClientRow(
+            $client,
+            $this->serverOf($client, $servers),
+            recordedName: is_string($names[$client->repository] ?? null) ? $names[$client->repository] : null,
+        ));
     }
 
     public function row(ClientState $client): ClientRow

@@ -103,6 +103,43 @@ return [
         'launch_failed' => 'GitHub n’a pas lancé l’action : :reason',
     ],
 
+    // The e-mail server of a client's production (clients.mail).
+    'mail' => [
+        'title' => 'Serveur d’envoi des e-mails',
+        'edit' => 'Modifier',
+        'help' => 'Le serveur par lequel la prod du client envoie ses e-mails (celui de son hébergeur de messagerie, d’un service d’envoi…). Rangé dans GitHub, environnement production.',
+        'none' => 'Pas encore de serveur d’envoi : la prod n’envoie aucun e-mail.',
+        'next_deploy' => 'Un changement n’agit qu’au prochain déploiement de la prod.',
+        'deploy' => 'Déployer la version en prod',
+        'deploy_confirm_title' => 'Déployer :tag en prod ?',
+        'deploy_confirm_text' => 'La prod du client est déployée de nouveau, avec ses réglages d’e-mails. GitHub attend l’approbation de David.',
+        'password_set' => 'Mot de passe posé le :date',
+        'password_none' => 'Pas de mot de passe posé',
+        'password_help' => 'Jamais gardé par le Suite Manager ni réaffiché : laissez vide pour garder celui qui est posé.',
+        'submit' => 'Enregistrer dans GitHub',
+        'security' => [
+            'tls' => 'STARTTLS (port 587)',
+            'ssl' => 'SSL/TLS (port 465)',
+            'none' => 'Aucune',
+        ],
+        'fields' => [
+            'host' => 'Serveur (hôte)',
+            'port' => 'Port',
+            'security' => 'Sécurité',
+            'user' => 'Utilisateur',
+            'from_address' => 'Adresse d’expéditeur',
+            'from_name' => 'Nom d’expéditeur',
+            'password' => 'Mot de passe',
+        ],
+        'errors' => [
+            'password' => 'Avec un utilisateur, un mot de passe est nécessaire : aucun n’est encore posé.',
+        ],
+        'flash' => [
+            'saved' => 'Serveur d’envoi des e-mails enregistré dans GitHub : il agira au prochain déploiement de la prod.',
+            'failed' => 'GitHub n’a pas enregistré le serveur d’envoi : :reason',
+        ],
+    ],
+
     // « Passer en prod » from a ready demo: the client's repository, then its production.
     'creation' => [
         'title' => 'Passer en prod',
@@ -123,9 +160,25 @@ return [
         'retry' => 'Relancer',
         'waiting_approval' => 'En attente de l’approbation de David dans GitHub',
         'run' => 'Voir l’exécution dans GitHub',
-        'pull_request' => 'Voir la pull request d’initialisation',
+        'pull_request_init' => 'Voir la pull request d’initialisation',
+        'pull_request_release' => 'Voir la pull request de la version 0.1.0',
         'checks_running' => 'Contrôles de la pull request en cours : elle sera fusionnée quand tout est vert.',
-        'next' => 'Prochaine étape : la version 0.1.0 (à venir)',
+        'admin_needed' => 'À reprendre par un administrateur',
+        'pulls' => [
+            'init' => 'd’initialisation',
+            'release' => 'de la version 0.1.0',
+        ],
+        'promote' => [
+            'stage_1' => '1/2 : déploiement de la prod',
+            'stage_2' => '2/2 : reprise de la démo',
+        ],
+        'done' => [
+            'title' => 'Passé en prod',
+            'text' => ':name est en prod depuis le :date, avec ce que le prospect avait saisi dans sa démo.',
+            'admin' => 'Administrateur « admin » : son mot de passe, à usage unique, est celui de la prod, dans son .env.local sur le serveur :server (le résumé de « Passer en prod » ne le donne pas) :',
+            'mail' => 'À faire : le serveur d’envoi des e-mails du client (plus bas), celui de la démo n’existant pas en prod.',
+            'demo' => 'La démo :demo est gardée, marquée « passée en prod » : la supprimer quand le client est content.',
+        ],
         'public_key' => 'Clé de déploiement',
         'fields' => [
             'name' => 'Nom du client',
@@ -159,8 +212,14 @@ return [
             'key_run' => 'L’autorisation de la clé n’a pas abouti (:status) : voyez l’exécution dans GitHub. « Relancer » crée une nouvelle clé.',
             'init_run' => 'L’initialisation n’a pas abouti (:status) : voyez l’exécution dans GitHub, puis « Relancer ».',
             'no_pull_request' => 'L’initialisation a réussi, mais sa pull request (:branch) est introuvable : voyez le dépôt dans GitHub, puis « Relancer ».',
-            'checks' => 'Un contrôle de la pull request d’initialisation a échoué (:checks) : elle n’est pas fusionnée. Corrigez-la, puis « Relancer ».',
-            'conflict' => 'La pull request d’initialisation est en conflit avec main : elle n’est pas fusionnée. Corrigez-la dans GitHub, puis « Relancer ».',
+            'checks' => 'Un contrôle de la pull request :pull a échoué (:checks) : elle n’est pas fusionnée. Corrigez-la, puis « Relancer ».',
+            'conflict' => 'La pull request :pull est en conflit avec main : elle n’est pas fusionnée. Corrigez-la dans GitHub, puis « Relancer ».',
+            'release_run' => 'La version 0.1.0 n’a pas abouti (:status) : voyez l’exécution « Release » dans GitHub (image refusée par le scan…). Une fois relancée là-bas (Re-run failed jobs) ou corrigée, « Relancer » la relit.',
+            'no_release' => 'L’exécution « Release » a réussi, mais la version :tag est introuvable : voyez le dépôt dans GitHub, puis « Relancer ».',
+            'release_version' => 'La pull request de version propose « :title » : le Suite Manager ne fusionne que la première, :version. Voyez-la dans GitHub.',
+            'no_demo' => 'La démo d’origine n’existe plus : le passage en prod n’a rien à reprendre.',
+            'promote_run' => 'Le passage en prod s’est arrêté à « :stage » (:status), avant la reprise de la démo : la prod ne contient encore rien du client. « Relancer » le lance de nouveau (deux approbations).',
+            'promote_admin' => 'Le passage en prod s’est arrêté pendant ou après la reprise de la démo : à reprendre par un administrateur. La prod a été sauvegardée juste avant (étiquette pre-promote) ; elle est peut-être déjà marquée reprise (PROMOTED_AT dans son .env.local), et « Passer en prod » la refuserait. Voyez l’exécution, puis la prod sur son serveur.',
             'lost' => 'GitHub n’a pas répondu à temps (approbation ou contrôles trop longs) : « Relancer » reprend où l’étape en était.',
         ],
         'flash' => [

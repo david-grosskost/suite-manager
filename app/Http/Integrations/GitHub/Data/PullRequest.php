@@ -16,6 +16,8 @@ final readonly class PullRequest
         public string $headSha,
         public string $htmlUrl,
         public ?string $mergeableState = null,
+        /** The branch it comes from (release-please--…, chore/init). */
+        public string $headRef = '',
     ) {}
 
     /**
@@ -37,6 +39,7 @@ final readonly class PullRequest
             headSha: $string($head['sha'] ?? null),
             htmlUrl: $string($data['html_url'] ?? null),
             mergeableState: is_string($data['mergeable_state'] ?? null) ? $data['mergeable_state'] : null,
+            headRef: $string($head['ref'] ?? null),
         );
     }
 }

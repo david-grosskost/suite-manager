@@ -44,12 +44,13 @@ use Illuminate\Support\Collection;
  * @property array<string, array{status: string, started_at: string|null, completed_at: string|null}>|null $stages by DemoStage value
  * @property Carbon|null $launched_at
  * @property int $missed_checks hourly checks in a row that found nothing at its address
+ * @property Carbon|null $promoted_at when it became a client's production (Passer en prod); kept
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
 #[Fillable([
     'client_name', 'slug', 'server_id', 'user_id', 'prospect_first_name', 'prospect_last_name', 'prospect_email',
-    'extensions', 'demo_data', 'logo_url', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks',
+    'extensions', 'demo_data', 'logo_url', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks', 'promoted_at',
 ])]
 #[Hidden(['mailpit_password'])]
 class Demo extends Model
@@ -83,6 +84,7 @@ class Demo extends Model
             'run_id' => 'integer',
             'stages' => 'array',
             'launched_at' => 'datetime',
+            'promoted_at' => 'datetime',
             'missed_checks' => 'integer',
         ];
     }

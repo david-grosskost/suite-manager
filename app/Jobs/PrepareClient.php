@@ -6,6 +6,8 @@ use App\Actions\Clients\Creation\AuthorizeClientKey;
 use App\Actions\Clients\Creation\ConfigureClientRepository;
 use App\Actions\Clients\Creation\CreateClientRepository;
 use App\Actions\Clients\Creation\InitializeClient;
+use App\Actions\Clients\Creation\PromoteClient;
+use App\Actions\Clients\Creation\ReleaseClient;
 use App\Enums\ClientRunStatus;
 use App\Enums\ClientStep;
 use App\Enums\ClientStepStatus;
@@ -80,6 +82,8 @@ final class PrepareClient implements ShouldBeUnique, ShouldQueue
         ConfigureClientRepository $configureRepository,
         AuthorizeClientKey $authorizeKey,
         InitializeClient $initialize,
+        ReleaseClient $release,
+        PromoteClient $promote,
     ): void {
         $client = $this->client->refresh();
 
@@ -93,7 +97,9 @@ final class PrepareClient implements ShouldBeUnique, ShouldQueue
                     ClientStep::Settings => tap(true, fn () => $configureRepository->handle($client)),
                     ClientStep::Key => $authorizeKey->handle($client),
                     ClientStep::Init => $initialize->handle($client),
-                    default => throw new LogicException("Step {$step->value} is not implemented."),
+                    ClientStep::Release => $release->handle($client),
+                    ClientStep::Promote => $promote->handle($client),
+                    ClientStep::Done => throw new LogicException('A client in production has no step left.'),
                 };
             } catch (ClientStepFailed $exception) {
                 $client->markFailed($step, $exception->getMessage());

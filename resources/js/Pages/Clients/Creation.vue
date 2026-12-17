@@ -153,6 +153,9 @@ function retry(): void {
                                         {{ client.failure }}
                                     </div>
                                     <template v-if="step.step === client.step">
+                                        <div v-if="client.promote_stage" class="small">
+                                            {{ client.promote_stage }}
+                                        </div>
                                         <div
                                             v-if="client.waiting_approval && !client.failed"
                                             class="small text-warning-emphasis"
@@ -163,8 +166,14 @@ function retry(): void {
                                             ></i>
                                             {{ trans('clients.creation.waiting_approval') }}
                                         </div>
+                                        <div
+                                            v-if="client.admin_needed"
+                                            class="badge text-bg-warning"
+                                        >
+                                            {{ trans('clients.creation.admin_needed') }}
+                                        </div>
                                         <a
-                                            v-if="client.run_url && step.step !== 'release'"
+                                            v-if="client.run_url"
                                             :href="client.run_url"
                                             target="_blank"
                                             rel="noopener"
@@ -172,11 +181,9 @@ function retry(): void {
                                         >
                                             {{ trans('clients.creation.run') }}
                                         </a>
-                                        <template
-                                            v-if="step.step === 'init' && client.pull_request_url"
-                                        >
+                                        <template v-if="client.pull_request_url">
                                             <div
-                                                v-if="!client.failed"
+                                                v-if="!client.failed && !client.run_url"
                                                 class="small text-body-secondary"
                                             >
                                                 {{ trans('clients.creation.checks_running') }}
@@ -187,17 +194,17 @@ function retry(): void {
                                                 rel="noopener"
                                                 class="small d-block"
                                             >
-                                                {{ trans('clients.creation.pull_request') }}
+                                                {{
+                                                    trans(
+                                                        `clients.creation.pull_request_${step.step}`,
+                                                    )
+                                                }}
                                             </a>
                                         </template>
                                     </template>
                                 </div>
                             </li>
                         </ol>
-                        <p v-if="client.next_later" class="mb-0">
-                            <i class="bi bi-arrow-right-circle me-1" aria-hidden="true"></i>
-                            {{ trans('clients.creation.next') }}
-                        </p>
                         <p v-if="client.working" class="form-text">
                             {{ trans('clients.creation.background') }}
                         </p>

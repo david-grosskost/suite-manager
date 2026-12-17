@@ -45,7 +45,10 @@ return [
         'no_key' => 'La base ne peut pas être ouverte : la paire de clés n’existe pas encore (php artisan signon:generate-key).',
     ],
 
+    'promoted' => 'Passée en prod',
+
     'show' => [
+        'promoted' => 'Passée en prod le :date : c’est désormais la prod d’un client. La démo est gardée ; la supprimer quand le client est content.',
         'installation' => 'Installation',
         'demo' => 'Démo',
         'credentials_pending' => 'Ces accès fonctionneront dès que la démo sera prête.',

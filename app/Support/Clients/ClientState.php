@@ -32,12 +32,14 @@ final readonly class ClientState
         public ?string $latestRelease = null,
         public ?CarbonImmutable $releasedAt = null,
         public ?string $error = null,
+        /** Its name, from the title of its README (« # SuiteCRM de <Nom> », client@init). */
+        public ?string $name = null,
     ) {}
 
     /**
      * Plain values, for the cache (it keeps no objects: cache.serializable_classes).
      *
-     * @return array{repository: string, html_url: string, app_host: string|null, deploy_host: string|null, deploy_addresses: list<string>, deployed_version: string|null, deployed_at: string|null, environment_url: string|null, latest_release: string|null, released_at: string|null, error: string|null}
+     * @return array{repository: string, html_url: string, app_host: string|null, deploy_host: string|null, deploy_addresses: list<string>, deployed_version: string|null, deployed_at: string|null, environment_url: string|null, latest_release: string|null, released_at: string|null, error: string|null, name?: string|null}
      */
     public function toArray(): array
     {
@@ -53,13 +55,14 @@ final readonly class ClientState
             'latest_release' => $this->latestRelease,
             'released_at' => $this->releasedAt?->toIso8601String(),
             'error' => $this->error,
+            'name' => $this->name,
         ];
     }
 
     /**
      * Back from toArray().
      *
-     * @param  array{repository: string, html_url: string, app_host: string|null, deploy_host: string|null, deploy_addresses: list<string>, deployed_version: string|null, deployed_at: string|null, environment_url: string|null, latest_release: string|null, released_at: string|null, error: string|null}  $values
+     * @param  array{repository: string, html_url: string, app_host: string|null, deploy_host: string|null, deploy_addresses: list<string>, deployed_version: string|null, deployed_at: string|null, environment_url: string|null, latest_release: string|null, released_at: string|null, error: string|null, name?: string|null}  $values
      */
     public static function fromArray(array $values): self
     {
@@ -75,6 +78,7 @@ final readonly class ClientState
             latestRelease: $values['latest_release'],
             releasedAt: $values['released_at'] !== null ? CarbonImmutable::parse($values['released_at']) : null,
             error: $values['error'],
+            name: $values['name'] ?? null,
         );
     }
 

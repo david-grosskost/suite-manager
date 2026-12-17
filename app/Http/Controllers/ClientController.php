@@ -6,6 +6,7 @@ use App\Actions\Clients\FindClient;
 use App\Actions\Clients\ListClientReleases;
 use App\Actions\Clients\ListClientRuns;
 use App\Actions\Clients\ListClients;
+use App\Actions\Clients\Mail\ReadClientMail;
 use App\Actions\Clients\ReadClients;
 use App\Actions\Clients\RefreshClients;
 use App\Enums\PermissionName;
@@ -76,6 +77,7 @@ final class ClientController extends Controller
         ClientServers $servers,
         ListClientReleases $listReleases,
         ListClientRuns $listRuns,
+        ReadClientMail $readMail,
     ): Response {
         $creation = Client::query()->inCreation()->where('slug', $slug)->first();
 
@@ -87,6 +89,8 @@ final class ClientController extends Controller
 
         $client = $this->client($slug, $findClient);
         $user = $request->user();
+        $canMail = $user?->hasPermission(PermissionName::ManageClientMail) === true;
+        $promoted = Client::query()->where('repository', $client->repository)->whereNotNull('promoted_at')->with(['productionServer', 'demo'])->first();
 
         return Inertia::render('Clients/Show', [
             'client' => new ClientResource($servers->row($client)),
@@ -96,7 +100,18 @@ final class ClientController extends Controller
                 'deploy' => $user?->hasPermission(PermissionName::DeployClients) === true,
                 'staging' => $user?->hasPermission(PermissionName::RefreshClientStaging) === true,
                 'extensions' => $user?->hasPermission(PermissionName::InstallClientExtensions) === true,
+                'mail' => $canMail,
             ],
+            // Taken to production by the suite-manager: where the admin password is.
+            'promotion' => $promoted === null || $promoted->promoted_at === null ? null : [
+                'at' => $promoted->promoted_at->toIso8601String(),
+                'server' => $promoted->productionServer->name,
+                'path' => "/srv/suitecrm/{$promoted->slug}/.env.local",
+                'demo' => $promoted->demo?->name(),
+            ],
+            'mail' => $canMail
+                ? Inertia::defer(fn (): array => $this->fromGitHub(fn (): array => $readMail->handle($client)->toArray()), 'mail')
+                : null,
             'releases' => Inertia::defer(fn (): array => $this->fromGitHub(
                 fn (): mixed => ReleaseResource::collection($listReleases->handle($client, self::RELEASES_SHOWN)),
             )),

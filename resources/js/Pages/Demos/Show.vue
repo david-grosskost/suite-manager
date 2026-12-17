@@ -292,6 +292,15 @@ function retry(): void {
                 </a>
             </div>
 
+            <div v-if="demo.promoted_at" class="alert alert-success" role="status">
+                <i class="bi bi-stars me-1" aria-hidden="true"></i>
+                {{
+                    trans('demos.show.promoted', {
+                        date: new Date(demo.promoted_at).toLocaleDateString('fr-FR'),
+                    })
+                }}
+            </div>
+
             <div v-if="demo.status === 'configuring'" class="alert alert-info" role="status">
                 <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                 {{ trans('demos.show.configuring') }}

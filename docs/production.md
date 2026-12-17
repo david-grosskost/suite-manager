@@ -129,15 +129,49 @@ les relit pendant 24 heures au plus ; au-delà, « Relancer ») :
   « Autoriser une clé » du core > Run workflow, `mode` = `revoke`, le dépôt du client.
 - **Initialiser le dépôt** : « Initialiser le client » ouvre la pull request `chore/init`
   (nom, extensions de la démo, logo).
+- **Première version** : après la fusion de `chore/init`, « Release » (release-please, au
+  nom de l'App) ouvre la pull request de la version 0.1.0. Une fois fusionnée, la même
+  exécution « Release » crée le tag `v0.1.0` et sa release, puis construit, scanne et
+  publie l'image `ghcr.io/david-grosskost/suitecrm-client-<slug>:0.1.0` : l'étape attend
+  qu'elle réussisse. Si l'image est refusée (scan), relancer l'exécution dans GitHub
+  (**Re-run failed jobs**) ou corriger, puis « Relancer » sur la fiche.
+- **Passage en prod** : « Passer en prod » (`promote.yml`) sur le tag `v0.1.0`, avec la
+  démo et son serveur. Ses deux jobs attendent chacun **l'approbation de David**
+  (environnement `production`) : « 1/2 : déploiement de la prod », puis « 2/2 : reprise de
+  la démo ». Le Suite Manager n'approuve jamais. Réussi : le client est en prod, sa démo
+  est gardée, marquée « passée en prod », et la fiche du client dit où lire le mot de passe
+  `admin` (à usage unique) : `sudo grep ADMIN_PASSWORD /srv/suitecrm/<slug>/.env.local` sur
+  le serveur de la prod (le résumé du workflow ne le donne pas).
+  - Un échec **avant la reprise de la démo** (déploiement, capture, sauvegarde) se relance :
+    la prod ne contient encore rien du client.
+  - Un échec **pendant ou après la reprise** (« Restore into », « Smoke test ») est « À
+    reprendre par un administrateur », sans « Relancer » : la prod a été sauvegardée juste
+    avant (étiquette `pre-promote`), elle est peut-être déjà marquée reprise
+    (`PROMOTED_AT` dans son `.env.local`), et `promote.yml` refuserait de recommencer.
+    Regarder l'exécution, puis la prod sur son serveur.
 
-**La fusion automatique de `chore/init`** est une exception, décidée par David, à la règle
-« une personne relit chaque pull request » : le Suite Manager la fusionne lui-même (squash,
-en nommant le commit contrôlé) dès que **tous** ses contrôles sont verts. Sa limite : la
-seule pull request `chore/init` du dépôt d'un client **en création**, ouverte par
-« Initialiser le client » depuis le modèle. Un contrôle rouge ou un conflit la laisse
-ouverte, l'étape en échec avec son lien ; après correction, « Relancer » relit ses
-contrôles. Aucune autre pull request d'un client n'est fusionnée ainsi (hors correctifs
-Dependabot, plus bas).
+**La fusion automatique** est une exception, décidée par David, à la règle « une personne
+relit chaque pull request » : le Suite Manager fusionne lui-même (squash, en nommant le
+commit contrôlé), dès que **tous** leurs contrôles sont verts, **deux** pull requests du
+dépôt d'un client **en création**, et seulement elles :
+
+- `chore/init`, ouverte par « Initialiser le client » depuis le modèle ;
+- la **première** pull request de version de release-please, celle de la **0.1.0** (une
+  autre version est laissée à une personne, l'étape en échec).
+
+Un contrôle rouge ou un conflit la laisse ouverte, l'étape en échec avec son lien ; après
+correction, « Relancer » relit ses contrôles. Aucune autre pull request d'un client n'est
+fusionnée ainsi (hors correctifs Dependabot, plus bas).
+
+### Le serveur d'envoi des e-mails d'un client
+
+Sur la fiche d'un client, avec la permission `clients.mail` : « Serveur d'envoi des
+e-mails » (hôte, port, sécurité `tls`, `ssl` ou `none`, utilisateur, adresse et nom
+d'expéditeur, mot de passe). Le Suite Manager pose les variables `SMTP_*` et le secret
+`SMTP_PASSWORD` dans l'environnement `production` du dépôt ; il ne garde ni ne réaffiche
+jamais le mot de passe (la fiche dit seulement quand il a été posé). Le changement n'agit
+qu'au **prochain déploiement** de la prod : « Déployer la version en prod » sur la fiche
+(approbation de David).
 
 **L'ancien jeton personnel** ne sert plus. Si le `.env` du VPS a encore une ligne
 `GITHUB_TOKEN=`, la retirer, puis appliquer :

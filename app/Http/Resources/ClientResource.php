@@ -16,6 +16,7 @@ final class ClientResource extends JsonResource
      *
      * @return array{
      *     slug: string,
+     *     name: string,
      *     repository: string,
      *     html_url: string,
      *     production_url: string|null,
@@ -34,6 +35,7 @@ final class ClientResource extends JsonResource
 
         return [
             'slug' => $client->slug(),
+            'name' => $this->resource->name(),
             'repository' => $client->repository,
             'html_url' => $client->htmlUrl,
             'production_url' => $client->productionUrl(),
