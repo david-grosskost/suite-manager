@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\ClientRunStatus;
 use App\Enums\ClientStep;
 use App\Enums\ClientStepStatus;
 use App\Models\Client;
@@ -41,6 +42,13 @@ final class ClientCreationResource extends JsonResource
             'step_label' => $client->step->label(),
             'failure' => $client->failure,
             'failed' => $client->hasFailed(),
+            // The run of the current step (authorize-key, init), and whether GitHub waits for David.
+            'run_url' => $client->run_url,
+            'waiting_approval' => $client->run_status === ClientRunStatus::Waiting,
+            'pull_request_url' => $client->pull_request_url,
+            'deploy_public_key' => $client->deploy_public_key,
+            // Its steps stop there for now: the version 0.1.0 comes with lot 7.
+            'next_later' => $client->step === ClientStep::Release,
             // The suite-manager is at work: the page keeps reading.
             'working' => $client->step->isImplemented() && ! $client->hasFailed(),
             'steps' => array_map(fn (ClientStep $step): array => [

@@ -15,7 +15,6 @@ use App\Http\Integrations\GitHub\Requests\PutEnvironment;
 use App\Http\Integrations\GitHub\Requests\SaveRuleset;
 use App\Http\Integrations\GitHub\Requests\UpdateRepository;
 use App\Models\Client;
-use App\Models\Server;
 use App\Support\Clients\ClientRepositorySettings;
 use App\Support\GitHub\RepositorySettingsWriter;
 use Illuminate\Container\Attributes\Config;
@@ -54,7 +53,7 @@ final class ConfigureClientRepository
     {
         $settings = new ClientRepositorySettings($client, $this->domain);
         $ovh = $this->ovhSecrets();
-        $variables = $settings->variables($this->standbyServers($client));
+        $variables = $settings->variables();
 
         if ($this->reviewer === null || $this->reviewer === '') {
             throw new ClientStepFailed(__('clients.creation.errors.reviewer'));
@@ -117,23 +116,6 @@ final class ConfigureClientRepository
         }
 
         return $secrets;
-    }
-
-    /**
-     * The other active servers that host productions: one of them takes the
-     * production over if its server fails.
-     *
-     * @return list<Server>
-     */
-    private function standbyServers(Client $client): array
-    {
-        return array_values(Server::query()
-            ->whereNull('retired_at')
-            ->where('hosts_production', true)
-            ->whereKeyNot($client->production_server_id)
-            ->orderBy('name')
-            ->get()
-            ->all());
     }
 
     /**

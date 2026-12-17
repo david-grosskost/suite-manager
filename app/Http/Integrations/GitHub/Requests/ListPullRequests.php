@@ -20,6 +20,8 @@ final class ListPullRequests extends Request
     public function __construct(
         private readonly Repository $repository,
         private readonly int $page = 1,
+        /** Only those of this branch of the repository, such as chore/init. */
+        private readonly ?string $branch = null,
     ) {}
 
     public function resolveEndpoint(): string
@@ -28,11 +30,17 @@ final class ListPullRequests extends Request
     }
 
     /**
-     * @return array{state: string, per_page: int, page: int}
+     * @return array<string, string|int>
      */
     protected function defaultQuery(): array
     {
-        return ['state' => 'open', 'per_page' => self::PER_PAGE, 'page' => $this->page];
+        $query = ['state' => 'open', 'per_page' => self::PER_PAGE, 'page' => $this->page];
+
+        if ($this->branch !== null) {
+            $query['head'] = "{$this->repository->owner}:{$this->branch}";
+        }
+
+        return $query;
     }
 
     /**

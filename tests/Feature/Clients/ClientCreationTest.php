@@ -8,9 +8,11 @@ use App\Http\Integrations\GitHub\Requests\CreateDeploymentBranchPolicy;
 use App\Http\Integrations\GitHub\Requests\CreateRepositoryFromTemplate;
 use App\Http\Integrations\GitHub\Requests\CreateRepositoryVariable;
 use App\Http\Integrations\GitHub\Requests\DeleteDeploymentBranchPolicy;
+use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetEnvironmentVariable;
 use App\Http\Integrations\GitHub\Requests\GetRepository;
 use App\Http\Integrations\GitHub\Requests\GetRepositoryPublicKey;
+use App\Http\Integrations\GitHub\Requests\GetRepositorySecret;
 use App\Http\Integrations\GitHub\Requests\GetRepositoryVariable;
 use App\Http\Integrations\GitHub\Requests\GetUser;
 use App\Http\Integrations\GitHub\Requests\ListDeploymentBranchPolicies;
@@ -104,6 +106,9 @@ function fakeCreationGitHub(bool $repositoryExists = false, array $responses = [
         GetRepositoryPublicKey::class => MockResponse::make(['key_id' => 'k1', 'key' => base64_encode(sodium_crypto_box_publickey($keyPair))]),
         PutRepositorySecret::class => MockResponse::make([], 201),
         ListInstallationRepositories::class => MockResponse::make(['total_count' => 0, 'repositories' => []]),
+        // The step key next (lot 6): its run launched, then waited for.
+        GetRepositorySecret::class => MockResponse::make(['message' => 'Not Found'], 404),
+        DispatchWorkflow::class => MockResponse::make(['workflow_run_id' => 555, 'html_url' => 'https://github.com/example/suitecrm-core/actions/runs/555']),
         ...$responses,
     ]);
 }
@@ -292,7 +297,7 @@ describe('the steps', function (): void {
         ]);
 
         $secrets = array_map(fn (array $sent): string => basename($sent['url']), sentRequests($gitHub, PutRepositorySecret::class));
-        expect($secrets)->toBe(['SUITE_MANAGER_APP_PRIVATE_KEY', 'OVH_APPLICATION_KEY', 'OVH_APPLICATION_SECRET', 'OVH_CONSUMER_KEY']);
+        expect($secrets)->toBe(['SUITE_MANAGER_APP_PRIVATE_KEY', 'OVH_APPLICATION_KEY', 'OVH_APPLICATION_SECRET', 'OVH_CONSUMER_KEY', 'DEPLOY_SSH_KEY']);
     });
 
     it('knows the servers that could take the production over', function (): void {

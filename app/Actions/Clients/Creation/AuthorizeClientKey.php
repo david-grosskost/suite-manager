@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Actions\Clients\Creation;
+
+use App\Enums\ClientRunStatus;
+use App\Exceptions\ClientStepFailed;
+use App\Http\Integrations\GitHub\Data\DispatchedRun;
+use App\Http\Integrations\GitHub\Data\Repository;
+use App\Http\Integrations\GitHub\Data\WorkflowRun;
+use App\Http\Integrations\GitHub\GitHubConnector;
+use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
+use App\Http\Integrations\GitHub\Requests\GetRepositorySecret;
+use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
+use App\Models\Client;
+use App\Support\Clients\ClientRepositorySettings;
+use App\Support\Clients\DeployKeyPair;
+use App\Support\GitHub\RepositorySettingsWriter;
+use Illuminate\Container\Attributes\Config;
+use Saloon\Exceptions\Request\Statuses\NotFoundException;
+
+/**
+ * The step « key »: a deploy key of the client's own. The suite-manager makes
+ * an Ed25519 pair, seals the private key into the client repository's secret
+ * DEPLOY_SSH_KEY and forgets it at once; it keeps the public key, then
+ * launches « Autoriser une clé » of the core, which puts it on the servers
+ * once David approves (environment servers).
+ *
+ * Done when the run has succeeded and the secret is there. A run that failed
+ * is not launched again by itself: « Relancer » makes a new pair, which
+ * replaces the client's line on the servers.
+ */
+final class AuthorizeClientKey
+{
+    public const string CORE = 'suitecrm-core';
+
+    public const string WORKFLOW = 'authorize-key.yml';
+
+    public const string SECRET = 'DEPLOY_SSH_KEY';
+
+    public function __construct(
+        private readonly GitHubConnector $github,
+        private readonly RepositorySettingsWriter $writer,
+        #[Config('demos.domain')] private readonly string $domain,
+    ) {}
+
+    /**
+     * True once the key is authorized; false while its run goes on (to read
+     * again later).
+     */
+    public function handle(Client $client): bool
+    {
+        if ($client->key_authorized_at !== null && $this->secretExists($client)) {
+            $client->update(['run_id' => null, 'run_url' => null, 'run_status' => null]);
+
+            return true;
+        }
+
+        if ($client->isRunInProgress()) {
+            return $this->follow($client);
+        }
+
+        $this->authorizeNewKey($client);
+
+        return false;
+    }
+
+    private function follow(Client $client): bool
+    {
+        /** @var WorkflowRun $run */
+        $run = $this->github->send(new GetWorkflowRun(self::core(), (int) $client->run_id))->dto();
+        $status = ClientRunStatus::of($run);
+        $client->update(['run_status' => $status, 'run_url' => $run->htmlUrl]);
+
+        if ($status->isInProgress()) {
+            return false;
+        }
+
+        if ($status !== ClientRunStatus::Success) {
+            throw new ClientStepFailed(__('clients.creation.errors.key_run', ['status' => $status->label()]));
+        }
+
+        $client->update(['key_authorized_at' => now(), 'run_id' => null, 'run_url' => null, 'run_status' => null]);
+
+        return true;
+    }
+
+    private function authorizeNewKey(Client $client): void
+    {
+        // Read first: a server without its host key fails before any key is made.
+        $servers = (new ClientRepositorySettings($client, $this->domain))->knownHosts();
+        $key = DeployKeyPair::generate();
+
+        try {
+            $this->writer->secret($client->gitHubRepository(), self::SECRET, $key->privateKey($client->repository));
+        } finally {
+            $key->forget();
+        }
+
+        $client->update(['deploy_public_key' => $key->publicKey(), 'key_authorized_at' => null]);
+
+        /** @var DispatchedRun $run */
+        $run = $this->github->send(new DispatchWorkflow(self::core(), self::WORKFLOW, 'main', [
+            'mode' => 'authorize',
+            'repository' => $client->repository,
+            'public_key' => $key->publicKey(),
+            'servers' => $servers,
+        ]))->dto();
+
+        $client->update(['run_id' => $run->id, 'run_url' => $run->htmlUrl, 'run_status' => ClientRunStatus::Queued]);
+    }
+
+    private function secretExists(Client $client): bool
+    {
+        try {
+            $this->github->send(new GetRepositorySecret($client->gitHubRepository(), self::SECRET));
+
+            return true;
+        } catch (NotFoundException) {
+            return false;
+        }
+    }
+
+    private static function core(): Repository
+    {
+        return Repository::ofPlatform(self::CORE);
+    }
+}

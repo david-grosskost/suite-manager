@@ -90,6 +90,13 @@ export interface ClientCreation {
     step_label: string;
     failure: string | null;
     failed: boolean;
+    /** The run of the current step in GitHub (authorize-key, init). */
+    run_url: string | null;
+    waiting_approval: boolean;
+    pull_request_url: string | null;
+    deploy_public_key: string | null;
+    /** At the version 0.1.0, not in the suite-manager yet. */
+    next_later: boolean;
     working: boolean;
     steps: {
         step: string;
