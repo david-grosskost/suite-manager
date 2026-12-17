@@ -293,9 +293,10 @@ refaire ce qui est fait. Suivantes, prévues dans `ClientStep` : `key`, `init` (
   dans `docs/production.md`).
 
 `PrepareClient` relit GitHub tant qu'une étape attend (exécution, approbation, contrôles),
-24 heures au plus. Suivante : `release`, la version 0.1.0 (lot 7) ; la fiche l'annonce.
+24 heures au plus. Suivante : `release`, la version 1.0.0 (lot 7) ; la fiche l'annonce.
 
-**Lot 7, fait : la version 0.1.0 et le passage en prod.** Le parcours complet de « Passer en
+**Lot 7, fait : la version 1.0.0 et le passage en prod.** Un client démarre en 1.0.0 : sa
+première version est sa livraison (`initial-version` du modèle). Le parcours complet de « Passer en
 prod », depuis la fiche d'une démo prête, se fait maintenant dans le Suite Manager :
 
 1. **`repository`** : le dépôt du client, créé depuis le modèle (public).
@@ -304,9 +305,9 @@ prod », depuis la fiche d'une démo prête, se fait maintenant dans le Suite Ma
 3. **`key`** : sa clé de déploiement, autorisée sur les serveurs par « Autoriser une clé »
    du core (**approbation de David**).
 4. **`init`** : « Initialiser le client », puis la fusion de `chore/init` quand tout est vert.
-5. **`release`** : la fusion de la pull request de la version 0.1.0 quand tout est vert,
-   puis l'attente de la release `v0.1.0` et de son image (scannée, publiée).
-6. **`promote`** : « Passer en prod » sur `v0.1.0`, deux jobs approuvés chacun par David
+5. **`release`** : la fusion de la pull request de la version 1.0.0 quand tout est vert,
+   puis l'attente de la release `v1.0.0` et de son image (scannée, publiée).
+6. **`promote`** : « Passer en prod » sur `v1.0.0`, deux jobs approuvés chacun par David
    (déploiement de la prod, reprise de la démo). Relancé seulement avant la reprise ; après,
    « À reprendre par un administrateur ».
 7. **`done`** : la fiche du client dit où lire le mot de passe `admin` ; la démo est gardée,

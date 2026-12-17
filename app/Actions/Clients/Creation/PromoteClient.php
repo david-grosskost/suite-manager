@@ -17,7 +17,7 @@ use App\Models\Client;
 
 /**
  * The step « promote »: « Passer en prod » (promote.yml) of the client's
- * repository, on the tag v0.1.0. Two jobs, each waiting for the approval of
+ * repository, on the tag v1.0.0. Two jobs, each waiting for the approval of
  * the environment production (never given by the suite-manager): 1. deploy,
  * a fresh production; 2. promote, the demo taken over into it.
  *
