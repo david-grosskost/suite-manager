@@ -6,101 +6,81 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import SidebarLink from '@/Components/SidebarLink.vue';
-import { home, logout } from '@/routes';
-import autoMergeRoutes from '@/routes/auto-merge';
+import { configuration, home, logout } from '@/routes';
 import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import profileRoutes from '@/routes/profile';
 import serverRoutes from '@/routes/servers';
-import repositoryRoutes from '@/routes/repositories';
 import userRoutes from '@/routes/users';
 
 const page = usePage();
 
-// Left sidebar, always; each item only for the people allowed to open it.
+// Left sidebar, always: collapsible groups (AdminLTE treeview). Each entry only
+// for the people allowed to open it, and a group without any entry is hidden. The
+// group of the current page opens by itself, its entry highlighted. The entries
+// still to come are listed in docs/plan.md.
+function group(text: string, icon: string, children: (MenuNode | false)[]): MenuNode[] {
+    const visible = children.filter((child): child is MenuNode => child !== false);
+
+    return visible.length > 0 ? [{ type: 'group', text, icon, children: visible }] : [];
+}
+
 const menu = computed<MenuNode[]>(() => {
-    const items: MenuNode[] = [
+    const can = page.props.auth.can;
+
+    return [
         { type: 'item', text: trans('common.menu.home'), href: home.url(), icon: 'bi-house' },
-    ];
-
-    if (page.props.auth.can.view_demos) {
-        items.push({
-            type: 'item',
-            text: trans('common.menu.demos'),
-            href: demoRoutes.index.url(),
-            icon: 'bi-display',
-        });
-    }
-
-    if (page.props.auth.can.view_clients) {
-        items.push({
-            type: 'item',
-            text: trans('common.menu.clients'),
-            href: clientRoutes.index.url(),
-            icon: 'bi-briefcase',
-        });
-    }
-
-    const administration: MenuNode[] = [];
-
-    if (page.props.auth.can.manage_servers) {
-        administration.push(
-            {
+        ...group(trans('common.menu.projects'), 'bi-kanban', [
+            can.view_clients && {
+                type: 'item',
+                text: trans('common.menu.clients'),
+                href: clientRoutes.index.url(),
+                icon: 'bi-briefcase',
+            },
+            can.view_demos && {
+                type: 'item',
+                text: trans('common.menu.demos'),
+                href: demoRoutes.index.url(),
+                icon: 'bi-display',
+            },
+            // Every tab of the page lives under this address.
+            can.manage_repositories && {
+                type: 'item',
+                text: trans('common.menu.configuration'),
+                href: configuration.url(),
+                icon: 'bi-sliders',
+            },
+        ]),
+        ...group(trans('common.menu.hosting'), 'bi-hdd-network', [
+            can.manage_servers && {
                 type: 'item',
                 text: trans('common.menu.servers'),
                 href: serverRoutes.index.url(),
                 icon: 'bi-hdd-stack',
             },
-            {
+            can.manage_servers && {
                 type: 'item',
                 text: trans('common.menu.hosting_providers'),
                 href: hostingProviderRoutes.index.url(),
                 icon: 'bi-building',
             },
-        );
-    }
-
-    if (page.props.auth.can.manage_users) {
-        administration.push({
-            type: 'item',
-            text: trans('common.menu.users'),
-            href: userRoutes.index.url(),
-            icon: 'bi-people',
-        });
-    }
-
-    if (page.props.auth.can.manage_repositories) {
-        administration.push({
-            type: 'item',
-            text: trans('common.menu.repositories'),
-            href: repositoryRoutes.index.url(),
-            icon: 'bi-github',
-        });
-        administration.push({
-            type: 'item',
-            text: trans('common.menu.auto_merge'),
-            href: autoMergeRoutes.index.url(),
-            icon: 'bi-sign-merge-right',
-        });
-    }
-
-    if (administration.length > 0) {
-        items.push(
-            { type: 'header', text: trans('common.menu.administration') },
-            ...administration,
-        );
-    }
-
-    if (page.props.version) {
-        items.push({
-            type: 'header',
-            text: trans('common.menu.version', { version: page.props.version }),
-        });
-    }
-
-    return items;
+        ]),
+        ...group(trans('common.menu.administration'), 'bi-gear', [
+            can.manage_users && {
+                type: 'item',
+                text: trans('common.menu.users'),
+                href: userRoutes.index.url(),
+                icon: 'bi-people',
+            },
+        ]),
+    ];
 });
+
+// The application's version, on the right of the footer.
+const version = computed(() =>
+    page.props.version ? trans('common.version', { version: page.props.version }) : '',
+);
 
 const currentPath = computed(() => page.url.split('?')[0] ?? '/');
 
@@ -194,7 +174,7 @@ watch(
         :link-component="SidebarLink"
         :logo-href="home.url()"
         :user="user"
-        footer-right-text=""
+        :footer-right-text="version"
         sidebar-theme="dark"
         fixed-sidebar
         fixed-header

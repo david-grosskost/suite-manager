@@ -4,8 +4,9 @@ import { Head, router, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
+import ConfigurationTabs from '@/Components/ConfigurationTabs.vue';
 import PageContent from '@/Components/PageContent.vue';
-import { home } from '@/routes';
+import { configuration, home } from '@/routes';
 import autoMergeRoutes from '@/routes/auto-merge';
 import type { AutoMergeDecision } from '@/types/auto-merge';
 
@@ -50,9 +51,10 @@ function dateTime(date: string): string {
         <Head :title="trans('auto_merge.index.title')" />
 
         <PageContent
-            :title="trans('auto_merge.index.title')"
+            :title="trans('common.configuration.title')"
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
+                { label: trans('common.configuration.title'), href: configuration.url() },
                 { label: trans('auto_merge.index.title') },
             ]"
         >
@@ -68,63 +70,67 @@ function dateTime(date: string): string {
                 </button>
             </template>
 
-            <p class="text-body-secondary">{{ trans('auto_merge.index.intro') }}</p>
+            <ConfigurationTabs active="auto_merge">
+                <p class="text-body-secondary">{{ trans('auto_merge.index.intro') }}</p>
 
-            <LteCard :title="trans('auto_merge.index.decisions')" icon="bi-sign-merge-right">
-                <p v-if="decisions.length === 0" class="mb-0">
-                    {{ trans('auto_merge.index.none') }}
-                </p>
-                <div v-else class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ trans('auto_merge.fields.date') }}</th>
-                                <th scope="col">{{ trans('auto_merge.fields.repository') }}</th>
-                                <th scope="col">{{ trans('auto_merge.fields.pull_request') }}</th>
-                                <th scope="col">{{ trans('auto_merge.fields.outcome') }}</th>
-                                <th scope="col">{{ trans('auto_merge.fields.detail') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="decision in decisions" :key="decision.id">
-                                <td class="text-nowrap">{{ dateTime(decision.created_at) }}</td>
-                                <td>{{ decision.repository }}</td>
-                                <td>
-                                    <a
-                                        v-if="decision.pull_number > 0"
-                                        :href="decision.html_url"
-                                        target="_blank"
-                                        rel="noopener"
-                                        :aria-label="
-                                            trans('auto_merge.index.open', {
-                                                number: String(decision.pull_number),
-                                            })
-                                        "
-                                    >
-                                        #{{ decision.pull_number }}
-                                    </a>
-                                    {{ decision.title }}
-                                </td>
-                                <td>
-                                    <span
-                                        class="badge"
-                                        :class="
-                                            decision.merged
-                                                ? 'text-bg-success'
-                                                : decision.outcome === 'error'
-                                                  ? 'text-bg-danger'
-                                                  : 'text-bg-secondary'
-                                        "
-                                    >
-                                        {{ decision.outcome_label }}
-                                    </span>
-                                </td>
-                                <td class="small text-body-secondary">{{ decision.detail }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </LteCard>
+                <LteCard :title="trans('auto_merge.index.decisions')" icon="bi-sign-merge-right">
+                    <p v-if="decisions.length === 0" class="mb-0">
+                        {{ trans('auto_merge.index.none') }}
+                    </p>
+                    <div v-else class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ trans('auto_merge.fields.date') }}</th>
+                                    <th scope="col">{{ trans('auto_merge.fields.repository') }}</th>
+                                    <th scope="col">
+                                        {{ trans('auto_merge.fields.pull_request') }}
+                                    </th>
+                                    <th scope="col">{{ trans('auto_merge.fields.outcome') }}</th>
+                                    <th scope="col">{{ trans('auto_merge.fields.detail') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="decision in decisions" :key="decision.id">
+                                    <td class="text-nowrap">{{ dateTime(decision.created_at) }}</td>
+                                    <td>{{ decision.repository }}</td>
+                                    <td>
+                                        <a
+                                            v-if="decision.pull_number > 0"
+                                            :href="decision.html_url"
+                                            target="_blank"
+                                            rel="noopener"
+                                            :aria-label="
+                                                trans('auto_merge.index.open', {
+                                                    number: String(decision.pull_number),
+                                                })
+                                            "
+                                        >
+                                            #{{ decision.pull_number }}
+                                        </a>
+                                        {{ decision.title }}
+                                    </td>
+                                    <td>
+                                        <span
+                                            class="badge"
+                                            :class="
+                                                decision.merged
+                                                    ? 'text-bg-success'
+                                                    : decision.outcome === 'error'
+                                                      ? 'text-bg-danger'
+                                                      : 'text-bg-secondary'
+                                            "
+                                        >
+                                            {{ decision.outcome_label }}
+                                        </span>
+                                    </td>
+                                    <td class="small text-body-secondary">{{ decision.detail }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </LteCard>
+            </ConfigurationTabs>
         </PageContent>
     </div>
 </template>

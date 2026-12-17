@@ -125,13 +125,22 @@ Route::middleware('auth')->group(function () {
         Route::put('/{hosting_provider}', [HostingProviderController::class, 'update'])->name('update');
     });
 
-    Route::middleware('permission:repositories.manage')->prefix('repositories')->name('repositories.')->group(function () {
-        Route::get('/', [RepositorySettingsController::class, 'index'])->name('index');
-        Route::post('/sync', [RepositorySettingsController::class, 'sync'])->name('sync');
+    // Projets › Configuration: one page, one tab per screen (GitHub repositories,
+    // automatic merges). Their former addresses redirect to their tab.
+    Route::middleware('permission:repositories.manage')->prefix('configuration')->group(function () {
+        Route::redirect('/', '/configuration/repositories')->name('configuration');
+
+        Route::prefix('repositories')->name('repositories.')->group(function () {
+            Route::get('/', [RepositorySettingsController::class, 'index'])->name('index');
+            Route::post('/sync', [RepositorySettingsController::class, 'sync'])->name('sync');
+        });
+
+        Route::prefix('auto-merge')->name('auto-merge.')->group(function () {
+            Route::get('/', [AutoMergeController::class, 'index'])->name('index');
+            Route::post('/check', [AutoMergeController::class, 'check'])->name('check');
+        });
     });
 
-    Route::middleware('permission:repositories.manage')->prefix('auto-merge')->name('auto-merge.')->group(function () {
-        Route::get('/', [AutoMergeController::class, 'index'])->name('index');
-        Route::post('/check', [AutoMergeController::class, 'check'])->name('check');
-    });
+    Route::redirect('/repositories', '/configuration/repositories', 301);
+    Route::redirect('/auto-merge', '/configuration/auto-merge', 301);
 });
