@@ -11,6 +11,7 @@ import ForgetDemoModal from '@/Components/ForgetDemoModal.vue';
 import FormTab from '@/Components/FormTab.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
+import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
 import { type Demo, type DemoStageStatus, demoStatusTheme } from '@/types/demos';
 
@@ -248,6 +249,14 @@ function retry(): void {
                     <i class="bi bi-x-lg me-1" aria-hidden="true"></i>
                     {{ trans('demos.show.forget') }}
                 </button>
+                <Link
+                    v-if="demo.can.promote"
+                    :href="clientRoutes.create.url(demo.id)"
+                    class="btn btn-success"
+                >
+                    <i class="bi bi-rocket-takeoff me-1" aria-hidden="true"></i>
+                    {{ trans('clients.creation.title') }}
+                </Link>
                 <button
                     v-if="demo.can.retry"
                     type="button"

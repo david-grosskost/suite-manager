@@ -14,6 +14,7 @@ use App\Http\Integrations\GitHub\Requests\ListInstallationRepositories;
 use App\Http\Integrations\GitHub\Requests\PutRepositorySecret;
 use App\Http\Integrations\GitHub\Requests\UpdateRepositoryVariable;
 use App\Models\SigningKey;
+use App\Support\GitHub\RepositorySettingsWriter;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
@@ -74,7 +75,7 @@ function signOnSync(MockClient $mockClient, string $keyPath): SyncRepositorySett
 {
     $github = (new GitHubConnector(new FakeGitHubCredentials))->withMockClient($mockClient);
 
-    return new SyncRepositorySettings($github, new ListPlatformRepositories($github), new GitHubAppPrivateKey($keyPath), SIGNON_CLIENT_ID);
+    return new SyncRepositorySettings(new RepositorySettingsWriter($github), new ListPlatformRepositories($github), new GitHubAppPrivateKey($keyPath), SIGNON_CLIENT_ID);
 }
 
 /**

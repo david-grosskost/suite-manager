@@ -41,6 +41,18 @@ return [
             // Relative to the project's root, or absolute.
             'private_key_path' => env('GITHUB_APP_PRIVATE_KEY_PATH', 'storage/app/private/github-app.pem'),
         ],
+
+        // Who approves a client's deployments to production (its environment
+        // production in GitHub): a GitHub login.
+        'production_reviewer' => env('GITHUB_PRODUCTION_REVIEWER', env('GITHUB_OWNER', 'david-grosskost')),
+    ],
+
+    // The OVH API key limited to the DNS zone, given to each new client
+    // repository (secrets OVH_*): its deployments point its addresses.
+    'ovh' => [
+        'application_key' => env('OVH_APPLICATION_KEY'),
+        'application_secret' => env('OVH_APPLICATION_SECRET'),
+        'consumer_key' => env('OVH_CONSUMER_KEY'),
     ],
 
     'slack' => [

@@ -10,9 +10,11 @@ use App\Actions\Clients\ReadClients;
 use App\Actions\Clients\RefreshClients;
 use App\Enums\PermissionName;
 use App\Http\Requests\Clients\ClientListRequest;
+use App\Http\Resources\ClientCreationResource;
 use App\Http\Resources\ClientResource;
 use App\Http\Resources\ClientRunResource;
 use App\Http\Resources\ReleaseResource;
+use App\Models\Client;
 use App\Models\ClientRun;
 use App\Support\Clients\ClientServers;
 use App\Support\Clients\ClientState;
@@ -75,6 +77,14 @@ final class ClientController extends Controller
         ListClientReleases $listReleases,
         ListClientRuns $listRuns,
     ): Response {
+        $creation = Client::query()->inCreation()->where('slug', $slug)->first();
+
+        if ($creation !== null) {
+            return Inertia::render('Clients/Creation', [
+                'client' => fn (): ClientCreationResource => new ClientCreationResource($creation->load(['demo', 'productionServer', 'stagingServer', 'launcher'])),
+            ]);
+        }
+
         $client = $this->client($slug, $findClient);
         $user = $request->user();
 

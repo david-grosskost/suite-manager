@@ -154,7 +154,14 @@ function hostOf(url: string): string {
                 </template>
 
                 <template #deployed="{ rowData }: { rowData: Client }">
-                    <template v-if="rowData.deployed">
+                    <span
+                        v-if="rowData.creation"
+                        class="badge"
+                        :class="rowData.creation.failed ? 'text-bg-danger' : 'text-bg-info'"
+                    >
+                        {{ trans('clients.creation.badge', { step: rowData.creation.label }) }}
+                    </span>
+                    <template v-else-if="rowData.deployed">
                         <strong>{{ rowData.deployed.version }}</strong>
                         <div class="text-body-secondary small">
                             {{ dateTime(rowData.deployed.at) }}

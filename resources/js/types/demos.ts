@@ -43,6 +43,7 @@ export interface Demo {
     // Only for the people who follow the workflows on GitHub.
     run_url: string | null;
     can: {
+        promote: boolean;
         retry: boolean;
         renew_prospect_password: boolean;
         delete: boolean;

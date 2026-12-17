@@ -2,14 +2,18 @@
 
 namespace App\Actions\Clients;
 
+use App\Models\Client;
 use App\Support\Clients\ClientRow;
 use App\Support\Clients\ClientServers;
+use App\Support\Clients\ClientState;
+use Illuminate\Support\Collection;
 
 /**
  * One page of the clients list. The clients come from GitHub (ReadClients,
  * cached), not from the database: they are matched with the recorded servers
  * by address (DEPLOY_HOST, or an IP address it resolves to, = Server.host),
- * then searched, sorted and paged here.
+ * then searched, sorted and paged here. The clients the suite-manager is
+ * creating are there too, with their step, their repository read or not.
  */
 final class ListClients
 {
@@ -29,7 +33,7 @@ final class ListClients
      */
     public function handle(array $searchWords, array $orderings, int $offset, int $limit): array
     {
-        $rows = $this->servers->rows($this->readClients->handle());
+        $rows = $this->withCreations($this->servers->rows($this->readClients->handle()));
         $total = $rows->count();
 
         foreach ($searchWords as $word) {
@@ -45,6 +49,37 @@ final class ListClients
         ];
     }
 
+    /**
+     * @param  Collection<int, ClientRow>  $rows
+     * @return Collection<int, ClientRow>
+     */
+    private function withCreations(Collection $rows): Collection
+    {
+        $creations = Client::query()->inCreation()->with('productionServer')->get()->keyBy('repository');
+
+        if ($creations->isEmpty()) {
+            return $rows;
+        }
+
+        $rows = $rows->map(fn (ClientRow $row): ClientRow => $creations->has($row->client->repository)
+            ? new ClientRow($row->client, $row->server ?? $creations[$row->client->repository]->productionServer, $creations[$row->client->repository])
+            : $row);
+        $listed = $rows->map(fn (ClientRow $row): string => $row->client->repository)->all();
+        $owner = config()->string('services.github.owner');
+
+        foreach ($creations as $repository => $creation) {
+            if (! in_array($repository, $listed, true)) {
+                $rows->push(new ClientRow(
+                    new ClientState((string) $repository, "https://github.com/{$owner}/{$repository}"),
+                    $creation->productionServer,
+                    $creation,
+                ));
+            }
+        }
+
+        return $rows;
+    }
+
     private function matches(ClientRow $row, string $word): bool
     {
         $haystack = implode(' ', array_filter([
@@ -54,6 +89,7 @@ final class ListClients
             $row->server?->name,
             $row->client->deployedVersion,
             $row->client->latestRelease,
+            $row->creation?->name,
         ]));
 
         return mb_stripos($haystack, $word) !== false;

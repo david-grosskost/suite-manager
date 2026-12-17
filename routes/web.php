@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\AutoMergeController;
 use App\Http\Controllers\ClientActionController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ClientCreationController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
@@ -57,6 +58,13 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:clients.view')->prefix('clients')->name('clients.')->group(function () {
+        // « Passer en prod » from a ready demo, then « Relancer » a failed step.
+        Route::middleware('permission:clients.create')->group(function () {
+            Route::get('/new/{demo}', [ClientCreationController::class, 'create'])->name('create');
+            Route::post('/new/{demo}', [ClientCreationController::class, 'store'])->name('store');
+            Route::post('/creation/{client}/retry', [ClientCreationController::class, 'retry'])->name('retry');
+        });
+
         Route::get('/', [ClientController::class, 'index'])->name('index');
         Route::get('/data', [ClientController::class, 'data'])->name('data');
         Route::post('/refresh', [ClientController::class, 'refresh'])->name('refresh');

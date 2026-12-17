@@ -49,6 +49,16 @@ final class DemoPolicy
     }
 
     /**
+     * Pass a ready demo to production (« Passer en prod »): its client gets
+     * a repository, then a production.
+     */
+    public function promote(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::CreateClients) && $this->view($actor, $demo)
+            && $demo->status === DemoStatus::Ready;
+    }
+
+    /**
      * Give the prospect of a ready demo a new single-use password: for the
      * people who create demos.
      */

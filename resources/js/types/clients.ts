@@ -9,6 +9,8 @@ export interface Client {
     deployed: { version: string; at: string | null } | null;
     release: { tag: string; at: string | null; newer: boolean } | null;
     error: string | null;
+    // Being created by the suite-manager: its current step.
+    creation: { step: string; label: string; failed: boolean } | null;
 }
 
 // A published version (App\Http\Resources\ReleaseResource).
@@ -53,3 +55,50 @@ export interface KnownExtension {
 }
 
 export type ClientEnvironment = 'production' | 'staging';
+
+// The demo a client is created from (« Passer en prod » form).
+export interface CreationDemo {
+    id: number;
+    client_name: string;
+    name: string;
+    server_id: number;
+}
+
+// A server offered for a client's production or staging.
+export interface CreationServer {
+    id: number;
+    name: string;
+    host: string;
+    unreachable?: boolean;
+}
+
+export type ClientStepStatus = 'pending' | 'running' | 'done' | 'failed';
+
+// A client on its way to production (App\Http\Resources\ClientCreationResource).
+export interface ClientCreation {
+    id: number;
+    name: string;
+    slug: string;
+    repository: string;
+    html_url: string | null;
+    demo: { id: number; name: string } | null;
+    production_server: string;
+    staging_server: string;
+    launched_by: string;
+    created_at: string;
+    step: string;
+    step_label: string;
+    failure: string | null;
+    failed: boolean;
+    working: boolean;
+    steps: {
+        step: string;
+        label: string;
+        status: ClientStepStatus;
+        status_label: string;
+        implemented: boolean;
+        started_at: string | null;
+        completed_at: string | null;
+    }[];
+    can: { retry: boolean };
+}
