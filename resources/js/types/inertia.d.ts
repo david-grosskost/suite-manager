@@ -16,6 +16,7 @@ declare module '@inertiajs/core' {
             auth: {
                 user: AuthUser | null;
                 can: {
+                    view_clients: boolean;
                     view_demos: boolean;
                     create_demos: boolean;
                     manage_users: boolean;

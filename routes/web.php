@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\AutoMergeController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
@@ -51,6 +52,12 @@ Route::middleware('auth')->group(function () {
             Route::get('/{demo}', [DemoController::class, 'show'])->name('show');
             Route::get('/{demo}/mailbox-password', [DemoController::class, 'mailboxPassword'])->name('mailbox-password');
         });
+    });
+
+    Route::middleware('permission:clients.view')->prefix('clients')->name('clients.')->group(function () {
+        Route::get('/', [ClientController::class, 'index'])->name('index');
+        Route::get('/data', [ClientController::class, 'data'])->name('data');
+        Route::post('/refresh', [ClientController::class, 'refresh'])->name('refresh');
     });
 
     Route::middleware('permission:users.manage')->prefix('users')->name('users.')->group(function () {

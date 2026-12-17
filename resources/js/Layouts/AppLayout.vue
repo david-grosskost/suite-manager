@@ -8,6 +8,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { home, logout } from '@/routes';
 import autoMergeRoutes from '@/routes/auto-merge';
+import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import profileRoutes from '@/routes/profile';
@@ -29,6 +30,15 @@ const menu = computed<MenuNode[]>(() => {
             text: trans('common.menu.demos'),
             href: demoRoutes.index.url(),
             icon: 'bi-display',
+        });
+    }
+
+    if (page.props.auth.can.view_clients) {
+        items.push({
+            type: 'item',
+            text: trans('common.menu.clients'),
+            href: clientRoutes.index.url(),
+            icon: 'bi-briefcase',
         });
     }
 
