@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { LteButton, LteInput } from '@adminlte/vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, setLayoutProps, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
 import NewPasswordFields from '@/Components/NewPasswordFields.vue';
@@ -10,6 +10,10 @@ const props = defineProps<{
     token: string;
     email: string;
 }>();
+
+setLayoutProps({
+    heading: trans('authentication.reset_password.title'),
+});
 
 const form = useForm({
     token: props.token,
@@ -28,8 +32,6 @@ function submit(): void {
 <template>
     <div>
         <Head :title="trans('authentication.reset_password.title')" />
-
-        <p class="login-box-msg">{{ trans('authentication.reset_password.title') }}</p>
 
         <form novalidate @submit.prevent="submit">
             <LteInput

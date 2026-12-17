@@ -1,4 +1,4 @@
-# Suite-manager conventions
+# Suite Manager conventions
 
 - UI text is French and lives in `lang/fr/*.php` only. Vue pages call `trans('file.key')`
   (laravel-vue-i18n or equivalent); controllers and actions use `__('file.key')`. Never

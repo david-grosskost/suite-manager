@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { LteButton } from '@adminlte/vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, setLayoutProps, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
 import NewPasswordFields from '@/Components/NewPasswordFields.vue';
@@ -11,6 +11,10 @@ const props = defineProps<{
     // The signed link itself: the server checks its signature again.
     submitUrl: string;
 }>();
+
+setLayoutProps({
+    heading: trans('authentication.invitation.title'),
+});
 
 const form = useForm({
     password: '',

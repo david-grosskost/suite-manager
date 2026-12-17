@@ -42,7 +42,6 @@ return [
     'form' => [
         'identity' => 'Identité',
         'access' => 'Accès',
-        'role_help' => 'Le rôle décide de ce que la personne peut voir et faire.',
     ],
 
     'create' => [
