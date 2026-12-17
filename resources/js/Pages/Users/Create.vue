@@ -41,7 +41,7 @@ function submit(): void {
             :processing="form.processing"
             @submit="submit"
         >
-            <template #intro>{{ trans('users.create.intro') }}</template>
+            <template #notice>{{ trans('users.create.intro') }}</template>
 
             <UserForm
                 v-model:first-name="form.first_name"

@@ -57,6 +57,12 @@ function onSubmit(): void {
                 <slot name="intro" />
             </p>
 
+            <!-- What the person must know before sending the form, in a warning block. -->
+            <div v-if="$slots.notice" class="alert alert-warning d-flex align-items-start gap-2">
+                <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                <div><slot name="notice" /></div>
+            </div>
+
             <LteTabs v-model="tab" class="framed-tabs">
                 <slot />
             </LteTabs>

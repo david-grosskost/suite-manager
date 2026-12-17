@@ -6,15 +6,27 @@ return [
 
     'menu' => [
         'home' => 'Accueil',
-        'demos' => 'Démos',
+        'projects' => 'Projets',
         'clients' => 'Clients',
-        'administration' => 'Administration',
+        'demos' => 'Démos',
+        'configuration' => 'Configuration',
+        'hosting' => 'Hébergement',
         'servers' => 'Serveurs',
         'hosting_providers' => 'Hébergeurs',
+        'administration' => 'Administration',
         'users' => 'Utilisateurs',
+    ],
+
+    // Right side of the footer.
+    'version' => 'Version :version',
+
+    // Projets › Configuration: its tabs, each opened by what it is for.
+    'configuration' => [
+        'title' => 'Configuration',
         'repositories' => 'Dépôts GitHub',
+        'repositories_purpose' => 'Le Suite Manager pose chaque nuit dans les dépôts SuiteCRM les réglages dont ils ont besoin (GitHub App, clé publique). Cette page montre le résultat de la dernière synchronisation et permet de la relancer.',
         'auto_merge' => 'Fusions automatiques',
-        'version' => 'Version :version',
+        'auto_merge_purpose' => 'Les correctifs proposés par Dependabot pour le devkit et les extensions sont fusionnés automatiquement quand leurs contrôles passent. Cette page en garde l’historique.',
     ],
 
     'close' => 'Fermer',

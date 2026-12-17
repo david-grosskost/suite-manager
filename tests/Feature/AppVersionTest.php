@@ -10,7 +10,7 @@ it('reads the released version in release-please\'s manifest, none before the fi
         ->and(config('app.version'))->toBe($manifest['.'] === '0.0.0' ? null : $manifest['.']);
 });
 
-it('gives the version to every page, for the bottom of the menu', function (?string $version): void {
+it('gives the version to every page, for the right of the footer', function (?string $version): void {
     config(['app.version' => $version]);
 
     $this->actingAs(User::factory()->salesperson()->create())->get(route('home'))

@@ -317,3 +317,31 @@ Avec, sur la fiche d'un client (`clients.mail`), son serveur d'envoi des e-mails
 et le secret `SMTP_PASSWORD` de l'environnement `production`, au prochain déploiement), et
 son nom partout (celui du Suite Manager, sinon le titre de son README, sinon le slug).
 Reste le lot 8 : un essai réel de bout en bout, puis le ménage.
+
+## Le menu (17 décembre 2026)
+
+Menu de gauche en groupes repliables (treeview d'AdminLTE). Le groupe de la page en cours
+s'ouvre et sa page est en surbrillance ; une entrée n'apparaît qu'avec sa permission, un
+groupe sans entrée visible est caché. La version de l'application est dans le pied de page,
+à droite.
+
+La cible complète. Les entrées *en italique* ne sont pas encore développées et n'apparaissent
+pas : on les ajoutera avec leur écran.
+
+- **Accueil**
+- **Projets**
+  - Clients
+  - Démos
+  - *Extensions*
+  - Configuration : onglets « Dépôts GitHub » et « Fusions automatiques »
+    (`/configuration/repositories`, `/configuration/auto-merge` ; les anciennes adresses
+    `/repositories` et `/auto-merge` y redirigent)
+- **Hébergement**
+  - Serveurs
+  - Hébergeurs
+  - *Configuration et Ansible*
+  - *Surveillance*
+- **Administration**
+  - Utilisateurs
+  - *Groupes d'utilisateurs*
+  - *Gestion des droits*
