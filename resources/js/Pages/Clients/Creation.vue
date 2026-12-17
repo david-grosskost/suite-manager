@@ -101,6 +101,12 @@ function retry(): void {
                         <DetailField :label="trans('clients.creation.fields.staging_server')">
                             {{ client.staging_server }}
                         </DetailField>
+                        <DetailField
+                            v-if="client.deploy_public_key"
+                            :label="trans('clients.creation.public_key')"
+                        >
+                            <code class="text-break small">{{ client.deploy_public_key }}</code>
+                        </DetailField>
                         <DetailField :label="trans('clients.fields.launched_by')">
                             {{ client.launched_by }}
                         </DetailField>
@@ -146,9 +152,52 @@ function retry(): void {
                                     >
                                         {{ client.failure }}
                                     </div>
+                                    <template v-if="step.step === client.step">
+                                        <div
+                                            v-if="client.waiting_approval && !client.failed"
+                                            class="small text-warning-emphasis"
+                                        >
+                                            <i
+                                                class="bi bi-hourglass-split me-1"
+                                                aria-hidden="true"
+                                            ></i>
+                                            {{ trans('clients.creation.waiting_approval') }}
+                                        </div>
+                                        <a
+                                            v-if="client.run_url && step.step !== 'release'"
+                                            :href="client.run_url"
+                                            target="_blank"
+                                            rel="noopener"
+                                            class="small d-block"
+                                        >
+                                            {{ trans('clients.creation.run') }}
+                                        </a>
+                                        <template
+                                            v-if="step.step === 'init' && client.pull_request_url"
+                                        >
+                                            <div
+                                                v-if="!client.failed"
+                                                class="small text-body-secondary"
+                                            >
+                                                {{ trans('clients.creation.checks_running') }}
+                                            </div>
+                                            <a
+                                                :href="client.pull_request_url"
+                                                target="_blank"
+                                                rel="noopener"
+                                                class="small d-block"
+                                            >
+                                                {{ trans('clients.creation.pull_request') }}
+                                            </a>
+                                        </template>
+                                    </template>
                                 </div>
                             </li>
                         </ol>
+                        <p v-if="client.next_later" class="mb-0">
+                            <i class="bi bi-arrow-right-circle me-1" aria-hidden="true"></i>
+                            {{ trans('clients.creation.next') }}
+                        </p>
                         <p v-if="client.working" class="form-text">
                             {{ trans('clients.creation.background') }}
                         </p>

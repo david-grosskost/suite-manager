@@ -114,6 +114,31 @@ GITHUB_PRODUCTION_REVIEWER=
 Sans la clé OVH, l'étape « Régler le dépôt » s'arrête avec ce qui manque ; après l'ajout
 (`make app@start`), « Relancer » sur la fiche du client.
 
+Ensuite, deux étapes attendent GitHub (la fiche du client les suit, et la file d'attente
+les relit pendant 24 heures au plus ; au-delà, « Relancer ») :
+
+- **Clé de déploiement** : le Suite Manager crée une clé Ed25519 propre au client, pose sa
+  moitié privée dans le secret `DEPLOY_SSH_KEY` du dépôt (chiffrée pour GitHub, jamais
+  gardée ailleurs) et garde la moitié publique. Il lance « Autoriser une clé » du core,
+  qui attend **l'approbation de David** (environnement `servers`) : la fiche affiche
+  « En attente de l'approbation de David dans GitHub » avec le lien. Les serveurs qui la
+  reçoivent : la prod, le staging, le serveur de la démo et les autres serveurs de prod
+  actifs (le secours : le Suite Manager ne sait pas lequel copie l'autre). Si l'exécution
+  échoue ou est refusée, « Relancer » crée une **nouvelle** clé, qui remplace la ligne du
+  client sur les serveurs. Pour retirer une clé (client arrêté, essai) : Actions >
+  « Autoriser une clé » du core > Run workflow, `mode` = `revoke`, le dépôt du client.
+- **Initialiser le dépôt** : « Initialiser le client » ouvre la pull request `chore/init`
+  (nom, extensions de la démo, logo).
+
+**La fusion automatique de `chore/init`** est une exception, décidée par David, à la règle
+« une personne relit chaque pull request » : le Suite Manager la fusionne lui-même (squash,
+en nommant le commit contrôlé) dès que **tous** ses contrôles sont verts. Sa limite : la
+seule pull request `chore/init` du dépôt d'un client **en création**, ouverte par
+« Initialiser le client » depuis le modèle. Un contrôle rouge ou un conflit la laisse
+ouverte, l'étape en échec avec son lien ; après correction, « Relancer » relit ses
+contrôles. Aucune autre pull request d'un client n'est fusionnée ainsi (hors correctifs
+Dependabot, plus bas).
+
 **L'ancien jeton personnel** ne sert plus. Si le `.env` du VPS a encore une ligne
 `GITHUB_TOKEN=`, la retirer, puis appliquer :
 

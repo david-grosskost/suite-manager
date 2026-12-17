@@ -3,14 +3,11 @@
 namespace App\Actions\GitHub;
 
 use App\Enums\AutoMergeOutcome;
-use App\Http\Integrations\GitHub\Data\CheckRun;
-use App\Http\Integrations\GitHub\Data\CheckRunList;
 use App\Http\Integrations\GitHub\Data\InstallationRepository;
 use App\Http\Integrations\GitHub\Data\PullRequest;
 use App\Http\Integrations\GitHub\Data\Repository;
 use App\Http\Integrations\GitHub\GitHubConnector;
 use App\Http\Integrations\GitHub\Requests\GetPullRequest;
-use App\Http\Integrations\GitHub\Requests\ListCheckRuns;
 use App\Http\Integrations\GitHub\Requests\ListPullRequestFiles;
 use App\Http\Integrations\GitHub\Requests\ListPullRequests;
 use App\Http\Integrations\GitHub\Requests\MergePullRequest;
@@ -51,6 +48,7 @@ final class MergeFixes
     public function __construct(
         private readonly GitHubConnector $github,
         private readonly ListPlatformRepositories $listRepositories,
+        private readonly ReadCommitChecks $readChecks,
     ) {}
 
     /**
@@ -160,7 +158,7 @@ final class MergeFixes
                 return $decision(AutoMergeOutcome::NotClean, $pullRequest->mergeableState ?? 'unknown');
             }
 
-            $checks = $this->checksVerdict($repository, $pullRequest->headSha);
+            $checks = $this->readChecks->handle($repository, $pullRequest->headSha);
 
             if ($checks !== null) {
                 return $decision(...$checks);
@@ -180,36 +178,6 @@ final class MergeFixes
         } catch (Throwable $exception) {
             return $decision(AutoMergeOutcome::Error, GitHubFailure::reason($exception));
         }
-    }
-
-    /**
-     * Null when every check of the commit has finished with success; otherwise
-     * why not (none yet, still running, or failed, cancelled, skipped…).
-     *
-     * @return array{0: AutoMergeOutcome, 1: string}|null
-     */
-    private function checksVerdict(Repository $repository, string $sha): ?array
-    {
-        /** @var CheckRunList $checks */
-        $checks = $this->github->send(new ListCheckRuns($repository, $sha))->dto();
-
-        if ($checks->checkRuns === [] || $checks->total !== count($checks->checkRuns)) {
-            return [AutoMergeOutcome::ChecksPending, __('auto_merge.no_checks')];
-        }
-
-        $running = array_filter($checks->checkRuns, fn (CheckRun $run): bool => $run->status !== 'completed');
-
-        if ($running !== []) {
-            return [AutoMergeOutcome::ChecksPending, implode(', ', array_map(fn (CheckRun $run): string => $run->name, $running))];
-        }
-
-        $failed = array_filter($checks->checkRuns, fn (CheckRun $run): bool => ! $run->succeeded());
-
-        if ($failed !== []) {
-            return [AutoMergeOutcome::ChecksFailed, implode(', ', array_map(fn (CheckRun $run): string => "{$run->name} ({$run->conclusion})", $failed))];
-        }
-
-        return null;
     }
 
     private static function isDependencyFile(Repository $repository, string $file): bool

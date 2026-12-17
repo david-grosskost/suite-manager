@@ -2,6 +2,7 @@
 
 use App\Actions\GitHub\ListPlatformRepositories;
 use App\Actions\GitHub\MergeFixes;
+use App\Actions\GitHub\ReadCommitChecks;
 use App\Enums\AutoMergeOutcome;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\GitHubConnector;
@@ -93,7 +94,7 @@ function mergeFixes(MockClient $mockClient): MergeFixes
 {
     $github = (new GitHubConnector(new FakeGitHubCredentials))->withMockClient($mockClient);
 
-    return new MergeFixes($github, new ListPlatformRepositories($github));
+    return new MergeFixes($github, new ListPlatformRepositories($github), new ReadCommitChecks($github));
 }
 
 it('merges a fix of the devkit, as squash, on the commit it checked', function (): void {

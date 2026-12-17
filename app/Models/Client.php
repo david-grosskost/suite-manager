@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ClientRunStatus;
 use App\Enums\ClientStep;
 use App\Enums\ClientStepStatus;
 use App\Http\Integrations\GitHub\Data\Repository;
@@ -33,12 +34,21 @@ use Illuminate\Support\Carbon;
  * @property ClientStep $step the current step, Done at the end
  * @property array<string, array{status: string, started_at: string|null, completed_at: string|null}>|null $steps by ClientStep value
  * @property string|null $failure why the current step failed
+ * @property string|null $deploy_public_key « ssh-ed25519 … » of its deploy key (the private one is only in GitHub)
+ * @property Carbon|null $key_authorized_at when the servers accepted it
+ * @property int|null $run_id the workflow run of the current step
+ * @property string|null $run_url
+ * @property ClientRunStatus|null $run_status
+ * @property string|null $pull_request_url its chore/init pull request
  * @property int $user_id
  * @property-read User $launcher
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
-#[Fillable(['name', 'slug', 'repository', 'demo_id', 'production_server_id', 'staging_server_id', 'step', 'steps', 'failure', 'user_id'])]
+#[Fillable([
+    'name', 'slug', 'repository', 'demo_id', 'production_server_id', 'staging_server_id', 'step', 'steps', 'failure', 'user_id',
+    'deploy_public_key', 'key_authorized_at', 'run_id', 'run_url', 'run_status', 'pull_request_url',
+])]
 class Client extends Model
 {
     /** @use HasFactory<ClientFactory> */
@@ -54,6 +64,9 @@ class Client extends Model
         return [
             'step' => ClientStep::class,
             'steps' => 'array',
+            'key_authorized_at' => 'datetime',
+            'run_id' => 'integer',
+            'run_status' => ClientRunStatus::class,
         ];
     }
 
@@ -119,6 +132,14 @@ class Client extends Model
         return $this->step !== ClientStep::Done;
     }
 
+    /**
+     * Whether the run of its current step still goes on.
+     */
+    public function isRunInProgress(): bool
+    {
+        return $this->run_id !== null && $this->run_status?->isInProgress() === true;
+    }
+
     public function stepStatus(ClientStep $step): ClientStepStatus
     {
         $status = $this->steps[$step->value]['status'] ?? null;
@@ -136,7 +157,11 @@ class Client extends Model
 
     public function markRunning(ClientStep $step): void
     {
-        $this->setStep($step, ClientStepStatus::Running, startedAt: now()->toIso8601String());
+        // Read again while it waits on GitHub: it keeps the time it started.
+        if ($this->stepStatus($step) !== ClientStepStatus::Running) {
+            $this->setStep($step, ClientStepStatus::Running, startedAt: now()->toIso8601String());
+        }
+
         $this->update(['step' => $step, 'failure' => null]);
     }
 

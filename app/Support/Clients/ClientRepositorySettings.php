@@ -138,37 +138,71 @@ final readonly class ClientRepositorySettings
     }
 
     /**
-     * The repository's variables. DEPLOY_KNOWN_HOSTS: the host keys of every
-     * server its workflows may reach: the production, the staging, the
-     * servers that could take the production over (secours), the demo's.
+     * The repository's variables.
      *
-     * @param  iterable<Server>  $standbyServers  active servers hosting productions
      * @return array<string, string>
      */
-    public function variables(iterable $standbyServers): array
+    public function variables(): array
     {
+        return array_filter([
+            'DEPLOY_USER' => self::DEPLOY_USER,
+            'DEPLOY_KNOWN_HOSTS' => $this->knownHosts(),
+            // The demo's server when « Passer en prod » is not told it.
+            'DEMO_DEPLOY_HOST' => $this->client->demo?->server->host,
+        ], fn (?string $value): bool => $value !== null);
+    }
+
+    /**
+     * One known_hosts line per server its workflows may reach, each once: the
+     * production, the staging, the servers that could take the production
+     * over (secours), the demo's. DEPLOY_KNOWN_HOSTS, and the servers that
+     * authorize its deploy key.
+     */
+    public function knownHosts(): string
+    {
+        $lines = [];
+
+        foreach ($this->servers() as $server) {
+            if (trim($server->ssh_host_key) === '') {
+                throw new ClientStepFailed(__('clients.creation.errors.host_key', ['server' => $server->name]));
+            }
+
+            $lines[mb_strtolower($server->host)] = "{$server->host} ".trim($server->ssh_host_key);
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * @return list<Server>
+     */
+    private function servers(): array
+    {
+        $servers = [$this->client->productionServer, $this->client->stagingServer, ...$this->standbyServers()];
         $demoServer = $this->client->demo?->server;
-        $servers = [$this->client->productionServer, $this->client->stagingServer, ...$standbyServers];
 
         if ($demoServer !== null) {
             $servers[] = $demoServer;
         }
 
-        $lines = [];
+        return $servers;
+    }
 
-        foreach ($servers as $server) {
-            if (trim($server->ssh_host_key) === '') {
-                throw new ClientStepFailed(__('clients.creation.errors.host_key', ['server' => $server->name]));
-            }
-
-            $lines[$server->host] = "{$server->host} ".trim($server->ssh_host_key);
-        }
-
-        return array_filter([
-            'DEPLOY_USER' => self::DEPLOY_USER,
-            'DEPLOY_KNOWN_HOSTS' => implode("\n", $lines),
-            // The demo's server when « Passer en prod » is not told it.
-            'DEMO_DEPLOY_HOST' => $demoServer?->host,
-        ], fn (?string $value): bool => $value !== null);
+    /**
+     * The other active servers that host productions: the suite-manager does
+     * not record which one backs up which (the server repository's copies go
+     * both ways between the two VPS), so all of them.
+     *
+     * @return list<Server>
+     */
+    private function standbyServers(): array
+    {
+        return array_values(Server::query()
+            ->whereNull('retired_at')
+            ->where('hosts_production', true)
+            ->whereKeyNot($this->client->production_server_id)
+            ->orderBy('name')
+            ->get()
+            ->all());
     }
 }

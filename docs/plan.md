@@ -279,3 +279,18 @@ le montre avec son étape.
 Chaque étape se relance seule (la file d'attente, trois essais) ou par « Relancer », sans
 refaire ce qui est fait. Suivantes, prévues dans `ClientStep` : `key`, `init` (lot 6),
 `release`, `promote` (lot 7).
+
+**Lot 6, fait : la clé de déploiement et l'initialisation.**
+
+- **`key`** : une paire Ed25519 propre au client (sodium ; la clé privée au format OpenSSH
+  seulement le temps de la sceller dans le secret `DEPLOY_SSH_KEY`, la publique gardée
+  dans `clients.deploy_public_key`), puis « Autoriser une clé » du core avec la prod, le
+  staging, la démo et les autres serveurs de prod actifs. La fiche montre l'attente de
+  l'approbation de David ; un échec se relance avec une nouvelle paire.
+- **`init`** : « Initialiser le client » avec le nom, les extensions de la démo (celles du
+  core n'y sont jamais) et son logo s'il est encore publié ; la pull request `chore/init`
+  est fusionnée par le Suite Manager quand tous ses contrôles sont verts (exception écrite
+  dans `docs/production.md`).
+
+`PrepareClient` relit GitHub tant qu'une étape attend (exécution, approbation, contrôles),
+24 heures au plus. Suivante : `release`, la version 0.1.0 (lot 7) ; la fiche l'annonce.
