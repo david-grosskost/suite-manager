@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\AutoMergeController;
+use App\Http\Controllers\ClientActionController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HostingProviderController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RepositorySettingsController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\UserController;
+use App\Support\Clients\ClientState;
 use Illuminate\Support\Facades\Route;
 
 // Sign-in, sign-out and forgotten passwords: Fortify (FortifyServiceProvider).
@@ -58,6 +60,22 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [ClientController::class, 'index'])->name('index');
         Route::get('/data', [ClientController::class, 'data'])->name('data');
         Route::post('/refresh', [ClientController::class, 'refresh'])->name('refresh');
+        Route::get('/{slug}', [ClientController::class, 'show'])->name('show')->where('slug', ClientState::SLUG_PATTERN);
+
+        Route::middleware('permission:clients.deploy')->group(function () {
+            Route::get('/{slug}/deploy', [ClientActionController::class, 'createDeploy'])->name('deploy.create')->where('slug', ClientState::SLUG_PATTERN);
+            Route::post('/{slug}/deploy', [ClientActionController::class, 'deploy'])->name('deploy.store')->where('slug', ClientState::SLUG_PATTERN);
+        });
+
+        Route::middleware('permission:clients.staging-refresh')->group(function () {
+            Route::get('/{slug}/staging', [ClientActionController::class, 'createStaging'])->name('staging.create')->where('slug', ClientState::SLUG_PATTERN);
+            Route::post('/{slug}/staging', [ClientActionController::class, 'staging'])->name('staging.store')->where('slug', ClientState::SLUG_PATTERN);
+        });
+
+        Route::middleware('permission:clients.extensions')->group(function () {
+            Route::get('/{slug}/extensions', [ClientActionController::class, 'createExtensions'])->name('extensions.create')->where('slug', ClientState::SLUG_PATTERN);
+            Route::post('/{slug}/extensions', [ClientActionController::class, 'extensions'])->name('extensions.store')->where('slug', ClientState::SLUG_PATTERN);
+        });
     });
 
     Route::middleware('permission:users.manage')->prefix('users')->name('users.')->group(function () {

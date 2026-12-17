@@ -60,3 +60,12 @@ description: "Use when the Suite Manager launches or follows a GitHub Actions wo
   minutes in the cache as plain arrays (`cache.serializable_classes` is false: no objects
   in the cache); `RefreshClients` forgets it. Needs the App's `Deployments` and
   `Environments` read permissions.
+- Client actions (`ClientActionController`, permissions `clients.deploy`,
+  `clients.staging-refresh`, `clients.extensions`): `DeployClientVersion` (deploy.yml from
+  the tag), `PrepareClientStaging` (staging.yml from main, `refresh`, `extensions`),
+  `InstallClientExtensions` (extensions.yml from main), all through `StartClientRun`: one
+  run at a time per repository and environment (cache lock + `client_runs` in progress),
+  record, `LaunchWorkflow`, then `FollowClientRun` (`RefreshClientRun`: `GetWorkflowRun`,
+  status `waiting` = approval awaited in GitHub, never given here; at the end the clients
+  list cache is forgotten). The client's page lists `ListRepositoryRuns` filtered on the
+  three workflows, joined with `client_runs` by `run_id` for who launched it.

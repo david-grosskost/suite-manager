@@ -12,5 +12,7 @@ final readonly class Release
     public function __construct(
         public string $tag,
         public CarbonImmutable $publishedAt,
+        /** Its page on GitHub, with the release notes. */
+        public string $htmlUrl = '',
     ) {}
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ColumnOptions } from 'datatables.net-bs5';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
@@ -124,7 +124,9 @@ function hostOf(url: string): string {
                 :options="{ order: [[0, 'asc']] }"
             >
                 <template #client="{ rowData }: { rowData: Client }">
-                    <strong>{{ rowData.slug }}</strong>
+                    <Link :href="clientRoutes.show.url(rowData.slug)" class="fw-semibold">
+                        {{ rowData.slug }}
+                    </Link>
                     <div v-if="rowData.error" class="text-danger small">{{ rowData.error }}</div>
                 </template>
 

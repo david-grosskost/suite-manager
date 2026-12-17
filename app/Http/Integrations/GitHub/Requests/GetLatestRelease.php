@@ -4,8 +4,6 @@ namespace App\Http\Integrations\GitHub\Requests;
 
 use App\Http\Integrations\GitHub\Data\Release;
 use App\Http\Integrations\GitHub\Data\Repository;
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Fluent;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
@@ -27,11 +25,6 @@ final class GetLatestRelease extends Request
 
     public function createDtoFromResponse(Response $response): Release
     {
-        $release = new Fluent($response->array());
-
-        return new Release(
-            tag: $release->string('tag_name')->toString(),
-            publishedAt: CarbonImmutable::parse($release->string('published_at', 'now')->toString()),
-        );
+        return ListReleases::release($response->array());
     }
 }
