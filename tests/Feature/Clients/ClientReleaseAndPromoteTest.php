@@ -42,7 +42,7 @@ use Tests\Fakes\FakeGitHubCredentials;
 use Tests\Fakes\FakeHostResolver;
 
 /*
- * Lot 7: the steps release (the version 0.1.0: its pull request merged when
+ * Lot 7: the steps release (the version 1.0.0: its pull request merged when
  * green, then its Release run and the image) and promote (Passer en prod on
  * the tag, two approvals never given here), the e-mail server of a client's
  * production, and the client's name. GitHub is a MockClient whose answers each
@@ -106,7 +106,7 @@ beforeEach(function (): void {
             $state->releaseRuns,
         )]),
         GetReleaseByTag::class => fn (): MockResponse => $state->released
-            ? MockResponse::make(['tag_name' => 'v0.1.0', 'published_at' => '2026-12-19T09:05:00Z'])
+            ? MockResponse::make(['tag_name' => 'v1.0.0', 'published_at' => '2026-12-19T09:05:00Z'])
             : MockResponse::make(['message' => 'Not Found'], 404),
         DispatchWorkflow::class => function () use ($state): MockResponse {
             $id = $state->nextRun++;
@@ -150,7 +150,7 @@ beforeEach(function (): void {
             'html_url' => 'https://github.com/example/suitecrm-client-atelier-martin',
         ]]]),
         ListDeployments::class => MockResponse::make([]),
-        GetLatestRelease::class => MockResponse::make(['tag_name' => 'v0.1.0', 'published_at' => '2026-12-19T09:05:00Z']),
+        GetLatestRelease::class => MockResponse::make(['tag_name' => 'v1.0.0', 'published_at' => '2026-12-19T09:05:00Z']),
         GetFileContent::class => MockResponse::make(['content' => base64_encode("# SuiteCRM de Atelier Martin\n")]),
     ]);
 });
@@ -186,7 +186,7 @@ function sentRequestsOf(MockClient $gitHub, string $class): array
     return $sent;
 }
 
-function releasePullRequest(string $version = '0.1.0'): array
+function releasePullRequest(string $version = '1.0.0'): array
 {
     return [
         'number' => 2, 'title' => "chore(main): release {$version}", 'body' => '', 'user' => ['login' => 'suite-manager[bot]'],
@@ -224,7 +224,7 @@ function promoteJobs(string $deploy, ?string $promote = null, array $promoteStep
 }
 
 describe('the step release', function (): void {
-    it('merges the pull request of the version 0.1.0 once every check is green, then waits for its run', function (): void {
+    it('merges the pull request of the version 1.0.0 once every check is green, then waits for its run', function (): void {
         $this->gitHub->pullRequests = [releasePullRequest()];
         $this->gitHub->checks = [['name' => 'checks / quality', 'status' => 'in_progress', 'conclusion' => null]];
 
@@ -261,16 +261,16 @@ describe('the step release', function (): void {
         expect(sentRequestsOf($this->mock, MergePullRequest::class))->toBe([])
             ->and($client->hasFailed())->toBeTrue()
             ->and($client->canRetry())->toBeTrue()
-            ->and($client->failure)->toContain('de la version 0.1.0')->toContain('checks / quality (failure)');
+            ->and($client->failure)->toContain('de la version 1.0.0')->toContain('checks / quality (failure)');
     });
 
     it('merges the first version only', function (): void {
-        $this->gitHub->pullRequests = [releasePullRequest('0.2.0')];
+        $this->gitHub->pullRequests = [releasePullRequest('1.1.0')];
 
         $client = prepareAgain($this->client);
 
         expect(sentRequestsOf($this->mock, MergePullRequest::class))->toBe([])
-            ->and($client->failure)->toContain('chore(main): release 0.2.0');
+            ->and($client->failure)->toContain('chore(main): release 1.1.0');
     });
 
     it('waits for the release and its image, then launches Passer en prod', function (): void {
@@ -295,7 +295,7 @@ describe('the step release', function (): void {
         $client = prepareAgain($this->client);
 
         expect($client->hasFailed())->toBeTrue()
-            ->and($client->failure)->toContain('La version 0.1.0 n’a pas abouti')
+            ->and($client->failure)->toContain('La version 1.0.0 n’a pas abouti')
             ->and($client->run_url)->toBe('https://github.com/example/suitecrm-client-atelier-martin/actions/runs/800');
 
         // Run again in GitHub (Re-run failed jobs): « Relancer » reads it, merges nothing again.
@@ -318,13 +318,13 @@ describe('the step promote', function (): void {
         $this->gitHub->released = true;
     });
 
-    it('launches Passer en prod on the tag v0.1.0, with the demo and its server', function (): void {
+    it('launches Passer en prod on the tag v1.0.0, with the demo and its server', function (): void {
         $client = prepareAgain($this->client);
 
         $dispatched = sentRequestsOf($this->mock, DispatchWorkflow::class);
         expect($dispatched)->toHaveCount(1)
             ->and($dispatched[0]['url'])->toEndWith('/repos/example/suitecrm-client-atelier-martin/actions/workflows/promote.yml/dispatches')
-            ->and($dispatched[0]['body']['ref'])->toBe('v0.1.0')
+            ->and($dispatched[0]['body']['ref'])->toBe('v1.0.0')
             ->and($dispatched[0]['body']['inputs'])->toBe([
                 'demo' => 'atelier-martin',
                 'confirm' => 'atelier-martin',

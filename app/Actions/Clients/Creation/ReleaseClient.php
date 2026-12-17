@@ -14,17 +14,18 @@ use App\Models\Client;
 use Saloon\Exceptions\Request\Statuses\NotFoundException;
 
 /**
- * The step « release »: the version 0.1.0. Once chore/init is merged, the
+ * The step « release »: the version 1.0.0, the client's first delivery
+ * (initial-version of the template's release-please). Once chore/init is merged, the
  * client's « Release » workflow (release-please, as the App) opens the pull
- * request of the version 0.1.0; the suite-manager merges it once every check
+ * request of the version 1.0.0; the suite-manager merges it once every check
  * is green, as chore/init (the first release only: docs/production.md). The
- * merge starts « Release » on main again, which creates the tag v0.1.0 and
+ * merge starts « Release » on main again, which creates the tag v1.0.0 and
  * its release, then builds, scans and publishes the image: the step waits for
  * that run to succeed and the release to exist.
  */
 final class ReleaseClient
 {
-    public const string VERSION = '0.1.0';
+    public const string VERSION = '1.0.0';
 
     public const string TAG = 'v'.self::VERSION;
 
@@ -39,7 +40,7 @@ final class ReleaseClient
     ) {}
 
     /**
-     * True once v0.1.0 is released and its image published; false while
+     * True once v1.0.0 is released and its image published; false while
      * GitHub works on it.
      */
     public function handle(Client $client): bool

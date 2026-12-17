@@ -16,7 +16,7 @@ enum ClientStep: string
     case Key = 'key';
     /** « Initialiser le client » and its pull request (lot 6). */
     case Init = 'init';
-    /** Its first release, 0.1.0 (lot 7). */
+    /** Its first release, 1.0.0: its delivery (lot 7). */
     case Release = 'release';
     /** « Passer en prod » (lot 7). */
     case Promote = 'promote';
