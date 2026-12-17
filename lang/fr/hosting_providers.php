@@ -13,12 +13,6 @@ return [
         'actions' => 'Actions',
     ],
 
-    'filter' => [
-        'label' => 'Afficher les hébergeurs',
-        'active' => 'Actifs',
-        'deactivated' => 'Désactivés',
-    ],
-
     'form' => [
         'identity' => 'Identification',
     ],
@@ -34,19 +28,8 @@ return [
         'servers_tab' => 'Serveurs (:count)',
     ],
 
-    'actions' => [
-        'reactivate' => 'Réactiver',
-    ],
-
-    'confirm' => [
-        'title' => 'Désactiver :name ?',
-        'text' => 'Il ne sera plus proposé pour un nouveau serveur.',
-    ],
-
     'flash' => [
         'created' => 'L’hébergeur :name est enregistré.',
         'updated' => 'L’hébergeur :name est enregistré.',
-        'deactivated' => 'L’hébergeur :name est désactivé.',
-        'reactivated' => 'L’hébergeur :name est réactivé.',
     ],
 ];

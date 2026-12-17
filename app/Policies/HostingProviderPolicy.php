@@ -34,20 +34,4 @@ final class HostingProviderPolicy
     {
         return $actor->hasPermission(PermissionName::ManageServers);
     }
-
-    /**
-     * Stop offering a provider.
-     */
-    public function deactivate(User $actor, HostingProvider $provider): bool
-    {
-        return $actor->hasPermission(PermissionName::ManageServers) && $provider->isActive();
-    }
-
-    /**
-     * Offer a deactivated provider again.
-     */
-    public function reactivate(User $actor, HostingProvider $provider): bool
-    {
-        return $actor->hasPermission(PermissionName::ManageServers) && ! $provider->isActive();
-    }
 }

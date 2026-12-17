@@ -64,7 +64,7 @@ final class ServerController extends Controller
         Gate::authorize('create', Server::class);
 
         return Inertia::render('Servers/Create', [
-            'providers' => $this->providerOptions(null),
+            'providers' => $this->providerOptions(),
         ]);
     }
 
@@ -89,7 +89,7 @@ final class ServerController extends Controller
 
         return Inertia::render('Servers/Edit', [
             'server' => new ServerResource($server->load('hostingProvider')),
-            'providers' => $this->providerOptions($server->hosting_provider_id),
+            'providers' => $this->providerOptions(),
         ]);
     }
 
@@ -134,16 +134,15 @@ final class ServerController extends Controller
     }
 
     /**
-     * The providers offered in the forms: the active ones, plus the one the
-     * edited server already has.
+     * The providers offered in the forms.
      *
      * @return list<array{value: int, label: string}>
      */
-    private function providerOptions(?int $currentId): array
+    private function providerOptions(): array
     {
         $options = [];
 
-        foreach (HostingProvider::options($currentId) as $id => $name) {
+        foreach (HostingProvider::options() as $id => $name) {
             $options[] = ['value' => $id, 'label' => $name];
         }
 

@@ -2,14 +2,12 @@
 
 namespace App\Actions\HostingProviders;
 
-use App\Enums\HostingProviderStatus;
 use App\Models\HostingProvider;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * One page of the providers list: one tab, searched and sorted in the
- * database, with the number of servers of each provider.
+ * One page of the providers list, searched and sorted in the database, with
+ * the number of servers of each provider.
  */
 final class ListHostingProviders
 {
@@ -20,13 +18,9 @@ final class ListHostingProviders
      * @param  list<array{column: string, direction: 'asc'|'desc'}>  $orderings
      * @return array{total: int, filtered: int, providers: Collection<int, HostingProvider>}
      */
-    public function handle(HostingProviderStatus $status, array $searchWords, array $orderings, int $offset, int $limit): array
+    public function handle(array $searchWords, array $orderings, int $offset, int $limit): array
     {
-        $query = HostingProvider::query()->when(
-            $status === HostingProviderStatus::Active,
-            fn (Builder $query) => $query->whereNull('deactivated_at'),
-            fn (Builder $query) => $query->whereNotNull('deactivated_at'),
-        );
+        $query = HostingProvider::query();
 
         $total = $query->count();
 
