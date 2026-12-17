@@ -2,6 +2,7 @@
 
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
+use App\Enums\PermissionName;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
@@ -128,6 +129,31 @@ it('keeps a demo whose deletion failed, to be deleted again but not created agai
         ->and($this->demo->failure)->toBe(DemoFailure::Deletion)
         ->and($this->creator->can('delete', $this->demo))->toBeTrue()
         ->and($this->creator->can('retry', $this->demo))->toBeFalse();
+});
+
+it('launches the deletion again after it failed', function (): void {
+    $this->demo->update(['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion]);
+    $gitHub = gitHubDeletion();
+
+    $this->actingAs($this->creator)->delete(route('demos.destroy', $this->demo))
+        ->assertRedirect(route('demos.index'));
+
+    expect($this->demo->refresh()->status)->toBe(DemoStatus::Deleting)
+        ->and($this->demo->failure)->toBeNull()
+        ->and($this->demo->run_id)->toBe(88);
+    $gitHub->assertSent(fn (DispatchWorkflow $request): bool => str_ends_with($request->resolveEndpoint(), '/delete-demo.yml/dispatches'));
+    Queue::assertPushed(FollowDemo::class, fn (FollowDemo $job): bool => $job->runId === 88);
+});
+
+it('refuses to launch a failed deletion again without the permission to delete', function (): void {
+    $this->demo->update(['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion]);
+    $gitHub = gitHubDeletion();
+    $viewer = User::factory()->withPermissions(PermissionName::ViewAllDemos)->create();
+
+    $this->actingAs($viewer)->delete(route('demos.destroy', $this->demo))->assertForbidden();
+
+    expect($this->demo->refresh()->status)->toBe(DemoStatus::Failed);
+    $gitHub->assertNothingSent();
 });
 
 it('marks as failed a deletion that cannot be followed', function (): void {

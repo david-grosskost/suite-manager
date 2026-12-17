@@ -106,6 +106,7 @@ return [
 
     'delete' => [
         'action' => 'Supprimer',
+        'retry' => 'Relancer la suppression',
         'question' => 'Supprimer la démo de :name ?',
         'consequence' => 'C’est définitif : :host et toutes ses données disparaîtront.',
         'in_progress' => 'Cette démo est en cours de suppression. Elle disparaîtra de la liste dès que ce sera terminé.',
