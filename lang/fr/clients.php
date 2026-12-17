@@ -161,12 +161,12 @@ return [
         'waiting_approval' => 'En attente de l’approbation de David dans GitHub',
         'run' => 'Voir l’exécution dans GitHub',
         'pull_request_init' => 'Voir la pull request d’initialisation',
-        'pull_request_release' => 'Voir la pull request de la version 0.1.0',
+        'pull_request_release' => 'Voir la pull request de la version 1.0.0',
         'checks_running' => 'Contrôles de la pull request en cours : elle sera fusionnée quand tout est vert.',
         'admin_needed' => 'À reprendre par un administrateur',
         'pulls' => [
             'init' => 'd’initialisation',
-            'release' => 'de la version 0.1.0',
+            'release' => 'de la version 1.0.0',
         ],
         'promote' => [
             'stage_1' => '1/2 : déploiement de la prod',
@@ -214,7 +214,7 @@ return [
             'no_pull_request' => 'L’initialisation a réussi, mais sa pull request (:branch) est introuvable : voyez le dépôt dans GitHub, puis « Relancer ».',
             'checks' => 'Un contrôle de la pull request :pull a échoué (:checks) : elle n’est pas fusionnée. Corrigez-la, puis « Relancer ».',
             'conflict' => 'La pull request :pull est en conflit avec main : elle n’est pas fusionnée. Corrigez-la dans GitHub, puis « Relancer ».',
-            'release_run' => 'La version 0.1.0 n’a pas abouti (:status) : voyez l’exécution « Release » dans GitHub (image refusée par le scan…). Une fois relancée là-bas (Re-run failed jobs) ou corrigée, « Relancer » la relit.',
+            'release_run' => 'La version 1.0.0 n’a pas abouti (:status) : voyez l’exécution « Release » dans GitHub (image refusée par le scan…). Une fois relancée là-bas (Re-run failed jobs) ou corrigée, « Relancer » la relit.',
             'no_release' => 'L’exécution « Release » a réussi, mais la version :tag est introuvable : voyez le dépôt dans GitHub, puis « Relancer ».',
             'release_version' => 'La pull request de version propose « :title » : le Suite Manager ne fusionne que la première, :version. Voyez-la dans GitHub.',
             'no_demo' => 'La démo d’origine n’existe plus : le passage en prod n’a rien à reprendre.',

@@ -130,12 +130,12 @@ les relit pendant 24 heures au plus ; au-delà, « Relancer ») :
 - **Initialiser le dépôt** : « Initialiser le client » ouvre la pull request `chore/init`
   (nom, extensions de la démo, logo).
 - **Première version** : après la fusion de `chore/init`, « Release » (release-please, au
-  nom de l'App) ouvre la pull request de la version 0.1.0. Une fois fusionnée, la même
-  exécution « Release » crée le tag `v0.1.0` et sa release, puis construit, scanne et
-  publie l'image `ghcr.io/david-grosskost/suitecrm-client-<slug>:0.1.0` : l'étape attend
+  nom de l'App) ouvre la pull request de la version 1.0.0. Une fois fusionnée, la même
+  exécution « Release » crée le tag `v1.0.0` et sa release, puis construit, scanne et
+  publie l'image `ghcr.io/david-grosskost/suitecrm-client-<slug>:1.0.0` : l'étape attend
   qu'elle réussisse. Si l'image est refusée (scan), relancer l'exécution dans GitHub
   (**Re-run failed jobs**) ou corriger, puis « Relancer » sur la fiche.
-- **Passage en prod** : « Passer en prod » (`promote.yml`) sur le tag `v0.1.0`, avec la
+- **Passage en prod** : « Passer en prod » (`promote.yml`) sur le tag `v1.0.0`, avec la
   démo et son serveur. Ses deux jobs attendent chacun **l'approbation de David**
   (environnement `production`) : « 1/2 : déploiement de la prod », puis « 2/2 : reprise de
   la démo ». Le Suite Manager n'approuve jamais. Réussi : le client est en prod, sa démo
@@ -156,7 +156,7 @@ commit contrôlé), dès que **tous** leurs contrôles sont verts, **deux** pull
 dépôt d'un client **en création**, et seulement elles :
 
 - `chore/init`, ouverte par « Initialiser le client » depuis le modèle ;
-- la **première** pull request de version de release-please, celle de la **0.1.0** (une
+- la **première** pull request de version de release-please, celle de la **1.0.0** (une
   autre version est laissée à une personne, l'étape en échec).
 
 Un contrôle rouge ou un conflit la laisse ouverte, l'étape en échec avec son lien ; après
