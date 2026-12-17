@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Support\Clients;
+
+use App\Exceptions\ClientStepFailed;
+use App\Models\Client;
+use App\Models\Server;
+
+/**
+ * What a client repository is set to, as suitecrm-client-cyclo-simon (read on
+ * 17 December 2026): squash merges only, the rules of main and of the tags,
+ * the environments production (a reviewer, tags only), staging and support
+ * (main only, no reviewer), and their variables.
+ */
+final readonly class ClientRepositorySettings
+{
+    /**
+     * The user the workflows connect as, on every server.
+     */
+    public const string DEPLOY_USER = 'deploy';
+
+    /**
+     * GitHub Actions, the app whose checks main requires.
+     */
+    private const int ACTIONS_APP_ID = 15368;
+
+    public function __construct(
+        private Client $client,
+        private string $domain,
+    ) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function repositoryOptions(): array
+    {
+        return [
+            'allow_squash_merge' => true,
+            'allow_merge_commit' => false,
+            'allow_rebase_merge' => false,
+            'allow_auto_merge' => false,
+            'delete_branch_on_merge' => true,
+            'squash_merge_commit_title' => 'PR_TITLE',
+            'squash_merge_commit_message' => 'PR_BODY',
+        ];
+    }
+
+    /**
+     * By name.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function rulesets(): array
+    {
+        return [
+            'main' => [
+                'name' => 'main',
+                'target' => 'branch',
+                'enforcement' => 'active',
+                'conditions' => ['ref_name' => ['include' => ['~DEFAULT_BRANCH'], 'exclude' => []]],
+                'bypass_actors' => [],
+                'rules' => [
+                    ['type' => 'deletion'],
+                    ['type' => 'non_fast_forward'],
+                    ['type' => 'pull_request', 'parameters' => [
+                        'required_approving_review_count' => 0,
+                        'dismiss_stale_reviews_on_push' => false,
+                        'require_code_owner_review' => false,
+                        'require_last_push_approval' => false,
+                        'required_review_thread_resolution' => false,
+                        'allowed_merge_methods' => ['squash'],
+                    ]],
+                    ['type' => 'required_status_checks', 'parameters' => [
+                        'strict_required_status_checks_policy' => false,
+                        'do_not_enforce_on_create' => false,
+                        'required_status_checks' => [
+                            ['context' => 'checks / commit-msg', 'integration_id' => self::ACTIONS_APP_ID],
+                            ['context' => 'checks / quality', 'integration_id' => self::ACTIONS_APP_ID],
+                        ],
+                    ]],
+                ],
+            ],
+            'tags' => [
+                'name' => 'tags',
+                'target' => 'tag',
+                'enforcement' => 'active',
+                'conditions' => ['ref_name' => ['include' => ['refs/tags/v*'], 'exclude' => []]],
+                'bypass_actors' => [],
+                'rules' => [['type' => 'non_fast_forward'], ['type' => 'update']],
+            ],
+        ];
+    }
+
+    /**
+     * Each environment: its protection (PUT), the branches or tags allowed
+     * (none: any) and its variables.
+     *
+     * @return array<string, array{protection: array<string, mixed>, policies: list<array{type: 'branch'|'tag', name: string}>, variables: array<string, string>}>
+     */
+    public function environments(int $reviewerId): array
+    {
+        $production = $this->client->productionServer;
+        $staging = $this->client->stagingServer;
+        $productionVariables = [
+            'APP_SLUG' => $this->client->slug,
+            'APP_HOST' => "{$this->client->slug}.{$this->domain}",
+            'DEPLOY_HOST' => $production->host,
+        ];
+        $custom = ['protected_branches' => false, 'custom_branch_policies' => true];
+
+        return [
+            'production' => [
+                'protection' => [
+                    'reviewers' => [['type' => 'User', 'id' => $reviewerId]],
+                    'prevent_self_review' => false,
+                    'deployment_branch_policy' => $custom,
+                ],
+                'policies' => [['type' => 'tag', 'name' => 'v*']],
+                'variables' => $productionVariables,
+            ],
+            'staging' => [
+                'protection' => ['reviewers' => [], 'deployment_branch_policy' => null],
+                'policies' => [],
+                'variables' => [
+                    'APP_SLUG' => "staging-{$this->client->slug}",
+                    'APP_HOST' => "staging-{$this->client->slug}.{$this->domain}",
+                    'DEPLOY_HOST' => $staging->host,
+                ],
+            ],
+            // A copy of the production for one computer, without waiting for
+            // anyone: from main only.
+            'support' => [
+                'protection' => ['reviewers' => [], 'deployment_branch_policy' => $custom],
+                'policies' => [['type' => 'branch', 'name' => 'main']],
+                'variables' => $productionVariables,
+            ],
+        ];
+    }
+
+    /**
+     * The repository's variables. DEPLOY_KNOWN_HOSTS: the host keys of every
+     * server its workflows may reach: the production, the staging, the
+     * servers that could take the production over (secours), the demo's.
+     *
+     * @param  iterable<Server>  $standbyServers  active servers hosting productions
+     * @return array<string, string>
+     */
+    public function variables(iterable $standbyServers): array
+    {
+        $demoServer = $this->client->demo?->server;
+        $servers = [$this->client->productionServer, $this->client->stagingServer, ...$standbyServers];
+
+        if ($demoServer !== null) {
+            $servers[] = $demoServer;
+        }
+
+        $lines = [];
+
+        foreach ($servers as $server) {
+            if (trim($server->ssh_host_key) === '') {
+                throw new ClientStepFailed(__('clients.creation.errors.host_key', ['server' => $server->name]));
+            }
+
+            $lines[$server->host] = "{$server->host} ".trim($server->ssh_host_key);
+        }
+
+        return array_filter([
+            'DEPLOY_USER' => self::DEPLOY_USER,
+            'DEPLOY_KNOWN_HOSTS' => implode("\n", $lines),
+            // The demo's server when « Passer en prod » is not told it.
+            'DEMO_DEPLOY_HOST' => $demoServer?->host,
+        ], fn (?string $value): bool => $value !== null);
+    }
+}

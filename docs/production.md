@@ -93,6 +93,27 @@ jour sur le VPS (voir « Mettre à jour ») pour que ce montage existe.
    (propriétaire ou droits) ou invalide, `GITHUB_APP_ID`, `GITHUB_APP_CLIENT_ID` ou
    `GITHUB_APP_INSTALLATION_ID` vides.
 
+### Passer une démo en prod : DNS et approbation
+
+« Passer en prod » crée le dépôt du client avec le jeton d'installation de l'App (essai
+du 17 décembre 2026 : GitHub l'accepte sur le compte personnel, l'App ayant
+`Administration` en écriture), puis le règle. Il pose dans chaque nouveau dépôt les
+secrets `OVH_*`, pour que ses déploiements pointent ses adresses dans la zone DNS.
+David colle dans le `.env` la clé OVH **limitée au DNS** (droits sur
+`/domain/zone/david-grosskost.fr/*` seulement), la même que dans les dépôts des clients
+existants :
+
+```dotenv
+OVH_APPLICATION_KEY=
+OVH_APPLICATION_SECRET=
+OVH_CONSUMER_KEY=
+# Qui approuve les déploiements en prod des clients (compte GitHub) ; vide : GITHUB_OWNER.
+GITHUB_PRODUCTION_REVIEWER=
+```
+
+Sans la clé OVH, l'étape « Régler le dépôt » s'arrête avec ce qui manque ; après l'ajout
+(`make app@start`), « Relancer » sur la fiche du client.
+
 **L'ancien jeton personnel** ne sert plus. Si le `.env` du VPS a encore une ligne
 `GITHUB_TOKEN=`, la retirer, puis appliquer :
 

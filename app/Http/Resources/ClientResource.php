@@ -24,6 +24,7 @@ final class ClientResource extends JsonResource
      *     deployed: array{version: string, at: string|null}|null,
      *     release: array{tag: string, at: string|null, newer: bool}|null,
      *     error: string|null,
+     *     creation: array{step: string, label: string, failed: bool}|null,
      * }
      */
     public function toArray(Request $request): array
@@ -45,6 +46,11 @@ final class ClientResource extends JsonResource
                 ? ['tag' => $client->latestRelease, 'at' => $client->releasedAt?->toIso8601String(), 'newer' => $client->releaseIsNewer()]
                 : null,
             'error' => $client->error,
+            'creation' => $this->resource->creation === null ? null : [
+                'step' => $this->resource->creation->step->value,
+                'label' => $this->resource->creation->step->label(),
+                'failed' => $this->resource->creation->hasFailed(),
+            ],
         ];
     }
 }

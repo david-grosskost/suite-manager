@@ -258,3 +258,24 @@ dans GitHub » avec le lien : le Suite Manager n'approuve jamais. À la fin, ce 
 avait lu dans GitHub est oublié. Refusé : deux actions à la fois sur le même client et le
 même environnement, un tag qui n'est pas une version publiée, des noms d'extensions hors
 minuscules, chiffres et tirets.
+
+**Lot 5, fait : le Suite Manager crée le dépôt du client.** Sur la fiche d'une démo prête,
+« Passer en prod » (permission `clients.create`) : nom du client (d'où son slug), serveur
+de la prod (qui accueille des prods et répond), serveur du staging. Refusé si
+`suitecrm-client-<slug>` existe déjà, sauf pour reprendre un client en cours. Le client
+est gardé (`clients`, étape courante `ClientStep` et état de chaque étape) et ses étapes
+tournent en tâche de fond (`PrepareClient`) ; sa fiche les suit, et la liste « Clients »
+le montre avec son étape.
+
+- **`repository`** : le dépôt, créé depuis le modèle avec le jeton d'**installation** de
+  l'App (l'essai l'a montré possible : pas de jeton utilisateur), public comme les autres
+  clients (un dépôt privé d'un compte gratuit n'a pas de règles).
+- **`settings`** : réglé comme Cyclo Simon : fusion en squash seulement, règles `main` et
+  `tags`, environnements `production` (relecteur, tags `v*`), `staging`, `support` (`main`)
+  et leurs variables, `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (prod, staging, serveurs de
+  secours, démo), `DEMO_DEPLOY_HOST`, la variable et le secret de l'App, les secrets
+  `OVH_*` du `.env`.
+
+Chaque étape se relance seule (la file d'attente, trois essais) ou par « Relancer », sans
+refaire ce qui est fait. Suivantes, prévues dans `ClientStep` : `key`, `init` (lot 6),
+`release`, `promote` (lot 7).
