@@ -46,7 +46,12 @@ function submit(): void {
             :processing="form.processing"
             @submit="submit"
         >
-            <ServerForm v-model="form" :errors="form.errors" :providers="providers" />
+            <ServerForm
+                v-model="form"
+                :errors="form.errors"
+                :providers="providers"
+                :server="server"
+            />
         </FormLayout>
     </div>
 </template>

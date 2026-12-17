@@ -286,6 +286,34 @@ make app@artisan ARGS='demos:check-presence --dry-run'   # dit ce qui changerait
 make app@artisan ARGS='demos:check-presence'             # vérifie et enregistre
 ```
 
+## Les serveurs qui ne répondent pas
+
+Toutes les 5 minutes, le conteneur `suite-manager-scheduler` lance
+`servers:check-reachability` (production seulement) : il ouvre une connexion vers le port 22
+de chaque serveur en service, sans s'y connecter, 5 secondes au plus. Un serveur qui ne
+répond pas reste dans le formulaire « Créer une démo », grisé (« ne répond pas depuis
+HH:MM »), et la relance d'une création sur ce serveur est refusée. Le bouton « Vérifier
+maintenant » de la fiche d'un serveur fait la même mesure tout de suite, depuis le conteneur
+`suite-manager-app`.
+
+La mesure part du VPS OVH, pas de GitHub : un serveur joignable d'ici peut ne pas l'être de
+certaines adresses de GitHub (cas d'Hostinger le 17 décembre 2026).
+
+**Vérifier que les conteneurs sortent vers le port 22.** Le pare-feu du serveur (dépôt
+`server`, `docs/pare-feu.md`) ne bloque que le SMTP sortant ; le port 22 doit donc passer.
+À la première mise à jour qui apporte la mesure :
+
+```bash
+cd /srv/suite-manager
+docker exec suite-manager-scheduler php artisan servers:check-reachability   # « Répond » attendu pour chaque serveur allumé
+```
+
+Le tableau donne, pour chaque serveur, « Répond », « Connexion refusée », « Pas de réponse
+en 5 secondes » ou « Injoignable (nom inconnu ou réseau coupé) ». Si aucun ne répond,
+pas même un serveur dont on sait qu'il est allumé, c'est la sortie des conteneurs qui est
+bloquée : à régler tout de suite, car plus aucun serveur ne serait proposé pour une
+nouvelle démo.
+
 ## Mettre à jour
 
 ```bash

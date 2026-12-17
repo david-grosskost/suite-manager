@@ -83,6 +83,11 @@ final class DemoController extends Controller
                     'id' => $server->id,
                     'name' => $server->name,
                     'provider' => $server->hostingProvider->name,
+                    // Listed but not offered: a demo there would fail after minutes.
+                    'unreachable' => $server->isUnreachable(),
+                    'unreachable_since' => $server->isUnreachable()
+                        ? $server->reachability_changed_at?->toIso8601String()
+                        : null,
                 ]),
             'extensions' => array_map(fn (DemoExtension $extension): array => [
                 'value' => $extension->value,
@@ -127,6 +132,13 @@ final class DemoController extends Controller
     public function retry(Demo $demo, LaunchDemo $launchDemo): RedirectResponse
     {
         Gate::authorize('retry', $demo);
+
+        // GitHub would wait minutes for a server that does not answer.
+        if ($demo->server->isUnreachable()) {
+            Inertia::flash('error', __('demos.flash.server_unreachable', ['server' => $demo->server->name]));
+
+            return to_route('demos.show', $demo);
+        }
 
         return $this->launch($demo, $launchDemo);
     }

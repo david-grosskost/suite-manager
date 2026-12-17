@@ -35,6 +35,7 @@ return [
         'logo_remove' => 'Retirer le logo',
         'prospect_help' => 'Son compte est créé avec un mot de passe à usage unique, qu’il change à la première connexion.',
         'server_help' => 'Seuls les serveurs ouverts aux démos sont proposés.',
+        'server_unreachable' => 'ne répond pas depuis :time',
         'no_server' => 'Aucun serveur n’accueille de démos pour l’instant. Un administrateur doit en ajouter un dans la page Serveurs.',
         'extensions_help' => 'Toujours installées : les correctifs de SuiteCRM, la traduction et les réglages français.',
         'demo_data_help' => 'Des comptes, contacts et affaires d’exemple, en français. Sans eux, la démo est vide.',
@@ -117,6 +118,7 @@ return [
         'deletion_refused' => 'La suppression de la démo de :name n’a pas pu être lancée : rien n’a changé. Réessayez dans un instant.',
         'configuration_refused' => 'Le nouveau mot de passe n’a pas pu être demandé : rien n’a changé, l’ancien fonctionne toujours. Réessayez dans un instant.',
         'forgotten' => 'La démo de :name a été retirée de la liste.',
+        'server_unreachable' => 'Le serveur :server ne répond pas : la création n’a pas été relancée. Réessayez quand il sera revenu ; s’il ne revient pas, prévenez un administrateur.',
     ],
 
     // The hourly check of the ready demos (demos:check-presence).
@@ -194,5 +196,6 @@ return [
         'logo_size' => 'Le logo ne doit pas dépasser 2 Mo.',
         'logo_not_published' => 'Le logo n’a pas pu être envoyé. Réessayez, ou créez la démo sans logo.',
         'server_unavailable' => 'Ce serveur n’accueille pas de démos.',
+        'server_unreachable' => 'Ce serveur ne répond pas : choisissez-en un autre, ou réessayez quand il sera revenu.',
     ],
 ];

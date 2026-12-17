@@ -4,6 +4,9 @@ export interface DemoServerOption {
     id: number;
     name: string;
     provider: string;
+    // Silent at the last check: listed, not offered.
+    unreachable: boolean;
+    unreachable_since: string | null;
 }
 
 export interface DemoExtensionOption {
