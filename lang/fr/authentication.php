@@ -13,10 +13,8 @@ return [
 
     'login' => [
         'title' => 'Connexion',
-        'intro' => 'Connectez-vous pour accéder au suite-manager.',
         'submit' => 'Se connecter',
         'forgot_password' => 'Mot de passe oublié ?',
-        'no_account' => 'Pas de compte ? Demandez-le à un administrateur.',
         'deactivated' => 'Ce compte est désactivé. Adressez-vous à un administrateur.',
     ],
 
@@ -24,7 +22,7 @@ return [
 
     'forgot_password' => [
         'title' => 'Mot de passe oublié',
-        'intro' => 'Indiquez votre adresse e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe.',
+        'heading' => 'Mot de passe oublié ?',
         'submit' => 'Envoyer le lien',
         'back' => 'Retour à la connexion',
     ],

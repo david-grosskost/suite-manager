@@ -7,13 +7,13 @@ Maquettes : https://claude.ai/artifact/1qTiS6RUnN1yVqzAQRaHaC
 
 Un commercial se connecte, remplit un formulaire (client, logo, prospect, serveur,
 extensions) et obtient en une à deux minutes l'adresse de la démo et les identifiants à
-transmettre au prospect. Il ne passe jamais par GitHub. Derrière, le suite-manager lance
+transmettre au prospect. Il ne passe jamais par GitHub. Derrière, le Suite Manager lance
 les workflows GitHub qui existent déjà (voir `docs/contexte.md`) : il les pilote, il ne
 les remplace pas.
 
 ## Où on en est (16 décembre 2026)
 
-Le suite-manager est en ligne sur https://suite-manager.david-grosskost.fr. Étapes
+Le Suite Manager est en ligne sur https://suite-manager.david-grosskost.fr. Étapes
 1 à 6 faites, la fin du chantier 7 aussi en code (lots 1 à 3, à essayer en prod) :
 
 - **Étape 7 (lot 1)** : nouveau mot de passe pour le prospect (workflow « Reconfigurer une
@@ -30,32 +30,32 @@ La suite, dans l'ordre décidé avant la présentation de janvier 2027 :
 1. **Vérifier en prod** la création d'une démo avec un logo, puis sa suppression ; puis le
    nouveau mot de passe du prospect, l'envoi des e-mails (« Mot de passe oublié ? ») et la
    première PR de version.
-2. **« Passer en prod »** depuis le suite-manager, puis **« Mes clients »**, réduit à une liste
+2. **« Passer en prod »** depuis le Suite Manager, puis **« Mes clients »**, réduit à une liste
    si le temps manque.
 
 Reste aussi, sans date :
 
 - **Essai de bout en bout** avec un compte commercial (étape 8).
 - **Exploitation** : droits affinés par rôle, copie de secours et procédure de restauration du
-  suite-manager (décisions à prendre avec David).
+  Suite Manager (décisions à prendre avec David).
 
 ## D'abord en local
 
-Le suite-manager ne parle qu'à l'API de GitHub : ce sont les workflows qui agissent sur
+Le Suite Manager ne parle qu'à l'API de GitHub : ce sont les workflows qui agissent sur
 les serveurs. Il tourne aussi entièrement sur le PC de développement, avec la GitHub App
 (clé dans `storage/app/private`, identifiants dans le `.env` local), et pilote les vraies démos. La mise en ligne est venue à la
 fin (étape 8) : voir `docs/production.md`.
 
 Deux conséquences :
 
-- **Le logo** : le workflow le télécharge depuis le suite-manager, à une adresse publique au
+- **Le logo** : le workflow le télécharge depuis le Suite Manager, à une adresse publique au
   nom aléatoire. GitHub ne peut pas joindre le PC : le logo ne s'ajoute donc qu'en prod
   (décidé le 14 décembre 2026, à la place d'un dépôt `suite-manager-assets`). Il est effacé
   avec la démo.
 - **Vérifier un serveur** : par un petit workflow GitHub (connexion SSH avec la clé de
-  déploiement), pas depuis le suite-manager, qui n'a pas les clés.
+  déploiement), pas depuis le Suite Manager, qui n'a pas les clés.
 
-## Les e-mails du suite-manager (16 décembre 2026)
+## Les e-mails du Suite Manager (16 décembre 2026)
 
 Invitation et mot de passe oublié, en français, tous deux par la file d'attente : seul
 `suite-manager-queue` envoie, relié en prod au réseau `smtp-out` que le pare-feu du serveur
@@ -82,7 +82,7 @@ d'envoi de la prod (lignes `MAIL_*` du `.env`) et l'essai : `docs/production.md`
    App de l'entreprise.
 6. **Créer une démo (9 à 13 h)** : formulaire, adresse calculée en direct, logo envoyé et
    contrôlé (PNG, JPEG ou GIF, 2 Mo au plus), mot de passe du prospect créé par le
-   suite-manager et affiché une seule fois (le workflow ne reçoit que son empreinte),
+   Suite Manager et affiché une seule fois (le workflow ne reçoit que son empreinte),
    suivi en direct. Côté core et devkit (préparé dans le chat ou ici) : nouvelles entrées
    du workflow « Créer une démo » (empreinte du mot de passe du prospect, serveur choisi),
    secrets `OVH_*` dans le core (collés par David).
@@ -95,7 +95,7 @@ d'envoi de la prod (lignes `MAIL_*` du `.env`) et l'essai : `docs/production.md`
    documentation du dépôt.
 
 Si le temps le permet avant la présentation aux collègues (morceau du chantier 9) :
-« Passer en prod » depuis le suite-manager (4 à 6 h), puis « Mes clients » en lecture
+« Passer en prod » depuis le Suite Manager (4 à 6 h), puis « Mes clients » en lecture
 seule (4 à 6 h).
 
 ## Tranché au démarrage (8 décembre 2026)
@@ -137,7 +137,7 @@ devkit.
 
 ## GitHub App (16 décembre 2026)
 
-Le suite-manager parle à GitHub au nom de la GitHub App `suite-manager-david-grosskost`
+Le Suite Manager parle à GitHub au nom de la GitHub App `suite-manager-david-grosskost`
 (installée sur le compte david-grosskost, tous les dépôts) : JWT RS256 signé avec la clé
 de l'App (`firebase/php-jwt`), échangé contre un jeton d'installation gardé en cache,
 chiffré, jusqu'à 5 minutes avant son expiration. Vérifiée en prod le 16 décembre 2026 ; le
@@ -146,7 +146,7 @@ jeton personnel (`GITHUB_TOKEN`) est retiré depuis. Pose de la clé sur le VPS 
 
 Le workflow de version des dépôts SuiteCRM (`release.yml`, devkit 0.39) passe aussi par
 l'App (essai réussi à la main sur `suitecrm-ext-upstream-fixes` : PR de version ouverte par
-l'App, CI lancée seule). Le suite-manager pose dans chaque dépôt `suitecrm-*` la variable
+l'App, CI lancée seule). Le Suite Manager pose dans chaque dépôt `suitecrm-*` la variable
 `SUITE_MANAGER_APP_CLIENT_ID` et le secret `SUITE_MANAGER_APP_PRIVATE_KEY` : commande
 `github:sync-repository-settings` (avec `--dry-run`), lancée chaque nuit par le planificateur
 (nouveau conteneur `suite-manager-scheduler`), et page **Administration > Dépôts GitHub**
@@ -169,20 +169,20 @@ publie la clé publique (`SUITE_MANAGER_PUBLIC_KEY`), que `deploy.yml` écrit da
 instance à son déploiement. Chaque ouverture est tracée dans le journal.
 
 **Boîte des e-mails** d'une démo (Mailpit, `https://mail-<adresse>`, identifiant `demo`) : à
-la création, le suite-manager choisit le mot de passe (4 groupes de 4 caractères, sans
+la création, le Suite Manager choisit le mot de passe (4 groupes de 4 caractères, sans
 caractères ambigus), le garde chiffré en base et n'envoie à `create-demo.yml` (core 0.34 et
 plus) que son empreinte bcrypt (`mailpit_password_hash`) ; une relance renvoie le même. La
 fiche d'une démo prête (onglet Informations techniques) montre l'adresse, l'identifiant, le
 mot de passe masqué (« Afficher », « Copier ») et un bouton qui ouvre la boîte : le navigateur
 demande l'identifiant et le mot de passe. Visible par tous ceux qui voient la démo (le
 commercial le transmet au prospect) ; chaque affichage du mot de passe est tracé dans le
-journal. Les e-mails ne sont pas affichés dans le suite-manager. Les démos créées avant n'ont
+journal. Les e-mails ne sont pas affichés dans le Suite Manager. Les démos créées avant n'ont
 pas de mot de passe connu : la fiche dit « mot de passe défini sur le serveur ».
 
 ## Étape 7 : le prospect et les démos supprimées ailleurs (16 décembre 2026)
 
 **Régénérer un mot de passe** : bouton sur la fiche d'une démo prête, ligne « Mot de passe », pour ceux
-qui créent des démos (simple confirmation). Le suite-manager choisit un nouveau mot de passe à
+qui créent des démos (simple confirmation). Le Suite Manager choisit un nouveau mot de passe à
 usage unique, l'affiche une seule fois comme à la création et n'envoie que son empreinte au
 workflow « Reconfigurer une démo » du core (`configure-demo.yml`, qui n'appelle que
 `demo-configure.yml` du devkit), avec les entrées gardées de la démo : rien n'est redéployé.

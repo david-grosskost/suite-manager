@@ -145,27 +145,19 @@ describe('list', function (): void {
 });
 
 describe('providers offered', function (): void {
-    it('offers only active providers for a new server', function (): void {
-        $retired = HostingProvider::factory()->deactivated()->create();
+    it('offers every provider, by name', function (): void {
+        $hostinger = HostingProvider::factory()->create(['name' => 'Hostinger']);
 
         $this->actingAs($this->admin)->get(route('servers.create'))
             ->assertInertia(fn (Assert $page) => $page
-                ->has('providers', 1)
-                ->where('providers.0', ['value' => $this->ovh->id, 'label' => 'OVH']));
-
-        $this->actingAs($this->admin)->post(route('servers.store'), serverForm(['hosting_provider_id' => $retired->id]))
-            ->assertSessionHasErrors('hosting_provider_id');
+                ->has('providers', 2)
+                ->where('providers.0', ['value' => $hostinger->id, 'label' => 'Hostinger'])
+                ->where('providers.1', ['value' => $this->ovh->id, 'label' => 'OVH']));
     });
 
-    it('lets a server keep a provider deactivated since', function (): void {
-        $retired = HostingProvider::factory()->deactivated()->create();
-        $server = Server::factory()->for($retired)->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com']);
-
-        $this->actingAs($this->admin)->get(route('servers.edit', $server))
-            ->assertInertia(fn (Assert $page) => $page->has('providers', 2));
-
-        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['hosting_provider_id' => $retired->id]))
-            ->assertSessionHasNoErrors();
+    it('refuses a provider that does not exist', function (): void {
+        $this->actingAs($this->admin)->post(route('servers.store'), serverForm(['hosting_provider_id' => 999999]))
+            ->assertSessionHasErrors('hosting_provider_id');
     });
 });
 

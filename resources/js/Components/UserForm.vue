@@ -68,10 +68,10 @@ const role = defineModel<string>('role', { required: true });
                     :options="roles"
                     :error="errors.role"
                     :disabled="roleLocked"
-                    aria-describedby="role-help"
+                    :aria-describedby="roleLocked ? 'role-help' : undefined"
                 />
-                <p id="role-help" class="form-text mt-n2 mb-0">
-                    {{ roleLocked ? trans('users.edit.own_role') : trans('users.form.role_help') }}
+                <p v-if="roleLocked" id="role-help" class="form-text mt-n2 mb-0">
+                    {{ trans('users.edit.own_role') }}
                 </p>
             </LteCard>
         </div>

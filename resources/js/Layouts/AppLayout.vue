@@ -136,6 +136,21 @@ function blockSearchShortcut(event: KeyboardEvent): void {
 onMounted(() => window.addEventListener('keydown', blockSearchShortcut, true));
 onBeforeUnmount(() => window.removeEventListener('keydown', blockSearchShortcut, true));
 
+// AdminLTE's styles animate the sidebar only once the body has the app-loaded
+// class, which its own script adds and the Vue package does not. It is added
+// after the first paint, so the page does not animate while it loads.
+let appLoadedFrame = 0;
+
+onMounted(() => {
+    appLoadedFrame = requestAnimationFrame(() => {
+        appLoadedFrame = requestAnimationFrame(() => document.body.classList.add('app-loaded'));
+    });
+});
+onBeforeUnmount(() => {
+    cancelAnimationFrame(appLoadedFrame);
+    document.body.classList.remove('app-loaded');
+});
+
 function signOut(): void {
     router.post(logout.url());
 }

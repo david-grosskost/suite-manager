@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class HostingProviderFactory extends Factory
 {
     /**
-     * Define the model's default state: an active provider.
+     * Define the model's default state.
      *
      * @return array<string, mixed>
      */
@@ -20,15 +20,5 @@ class HostingProviderFactory extends Factory
         return [
             'name' => fake()->unique()->company(),
         ];
-    }
-
-    /**
-     * A provider no longer offered.
-     */
-    public function deactivated(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'deactivated_at' => now(),
-        ]);
     }
 }

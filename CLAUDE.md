@@ -1,6 +1,6 @@
-# Suite-manager
+# Suite Manager
 
-Ce dépôt est **le suite-manager** des projets de David Grosskost : l'application Laravel
+Ce dépôt est **le Suite Manager** des projets de David Grosskost : l'application Laravel
 d'où l'équipe pilote la plateforme SuiteCRM (démos, serveurs, puis clients) sans passer
 par GitHub. Adresse : `suite-manager.david-grosskost.fr`.
 
@@ -46,7 +46,7 @@ donne-les complètes, avec le `cd`. Il teste en local avant de pousser.
   ou un contrôleur). Code, commentaires et noms en anglais.
 - **Une action par opération métier** (`app/Actions/…`), appelée par le contrôleur : le
   contrôleur valide (Form Request), appelle l'action, répond (Inertia + resource).
-- **Les validations restent humaines** : le suite-manager lance les workflows GitHub,
+- **Les validations restent humaines** : le Suite Manager lance les workflows GitHub,
   mais une approbation (déploiement en prod) est toujours donnée par une personne.
 - **Conteneurs nommés** : `container_name` explicite dans chaque service Compose (pas de
   suffixe `-1`).
@@ -79,7 +79,7 @@ les mêmes.
 <laravel-boost-guidelines>
 === .ai/suite-manager rules ===
 
-# Suite-manager conventions
+# Suite Manager conventions
 
 - UI text is French and lives in `lang/fr/*.php` only. Vue pages call `trans('file.key')`
   (laravel-vue-i18n or equivalent); controllers and actions use `__('file.key')`. Never

@@ -1,6 +1,6 @@
 ---
 name: roles-and-users
-description: Use when touching sign-in, roles, permissions or the user management screens of the suite-manager (Laratrust 9).
+description: Use when touching sign-in, roles, permissions or the user management screens of the Suite Manager (Laratrust 9).
 ---
 
 # Roles and users

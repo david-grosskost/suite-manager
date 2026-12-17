@@ -2,7 +2,7 @@
 
 // Texts shared by every screen: application name, menu, lists (DataTables).
 return [
-    'app_name' => 'Suite-manager',
+    'app_name' => 'Suite Manager',
 
     'menu' => [
         'home' => 'Accueil',

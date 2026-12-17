@@ -1,6 +1,6 @@
 # Mise en production
 
-Le suite-manager tourne sur le VPS OVH, dans `/srv/suite-manager`, derrière le
+Le Suite Manager tourne sur le VPS OVH, dans `/srv/suite-manager`, derrière le
 reverse-proxy : https://suite-manager.david-grosskost.fr. L'image est construite sur le
 serveur, avec le code et les fichiers JS et CSS dedans. Les commandes sont les mêmes qu'en
 local : `APP_ENV=production` dans le `.env` fait la différence.
@@ -21,7 +21,7 @@ démarre les conteneurs, crée les tables, les rôles et les hébergeurs. Aucun 
 créé : ceux de l'équipe (`make db@seed`) sont réservés au local.
 
 Ensuite, poser la clé de la GitHub App et ajouter ses lignes au `.env` : voir la section
-suivante. Sans elles, le suite-manager ne peut ni créer ni suivre une démo.
+suivante. Sans elles, le Suite Manager ne peut ni créer ni suivre une démo.
 
 Puis inviter le premier administrateur. Le lien pour choisir son mot de passe s'affiche :
 
@@ -33,7 +33,7 @@ Il reste à ajouter le serveur dans **Administration > Serveurs**, ouvert aux d�
 
 ## La GitHub App
 
-Le suite-manager parle à GitHub au nom de la GitHub App `suite-manager-david-grosskost`
+Le Suite Manager parle à GitHub au nom de la GitHub App `suite-manager-david-grosskost`
 (installée sur le compte david-grosskost, tous les dépôts). Elle est obligatoire : il n'y a
 plus de jeton personnel. Il signe un jeton court (JWT) avec la clé privée de l'App,
 l'échange contre un jeton d'installation valable une heure, et le garde en cache (chiffré)
@@ -102,16 +102,16 @@ make app@start
 ```
 
 Puis le révoquer dans GitHub : **Settings > Developer settings > Personal access tokens >
-Fine-grained tokens**, le jeton du suite-manager, **Delete**.
+Fine-grained tokens**, le jeton du Suite Manager, **Delete**.
 
 **Changer de clé** : en générer une nouvelle dans les réglages de l'App sur GitHub, la poser
 comme ci-dessus, `make app@start`, puis lancer la synchronisation des dépôts (section
 suivante) pour qu'ils reçoivent la nouvelle clé, et seulement ensuite supprimer l'ancienne
 clé dans GitHub.
 
-## Versions du suite-manager
+## Versions du Suite Manager
 
-Comme les projets SuiteCRM, le suite-manager a ses versions, tenues par release-please
+Comme les projets SuiteCRM, le Suite Manager a ses versions, tenues par release-please
 (`.github/workflows/release.yml`, `release-please-config.json`, `.release-please-manifest.json`,
 `CHANGELOG.md`), à partir de 0.1.0. À chaque fusion sur `main`, une PR de version
 (« chore(main): release x.y.z ») est tenue à jour ; la fusionner crée le tag et la version
@@ -156,10 +156,10 @@ dans chaque dépôt (réglages **Actions**, au niveau du dépôt) :
 | `SUITE_MANAGER_APP_PRIVATE_KEY` | secret | le contenu de `github-app.pem`, chiffré pour le dépôt |
 | `SUITE_MANAGER_PUBLIC_KEY` | variable | la clé publique des liens « Ouvrir la base » (voir plus bas), une fois la paire créée |
 
-Le suite-manager les pose lui-même dans tous les dépôts `suitecrm-*` que l'installation de
+Le Suite Manager les pose lui-même dans tous les dépôts `suitecrm-*` que l'installation de
 l'App atteint (core, clients, extensions, modèles ; pas les dépôts archivés), et dans le
 sien, `suite-manager`, nommé à part : son propre `release.yml` passe aussi par l'App (voir
-« Versions du suite-manager » plus haut). La variable
+« Versions du Suite Manager » plus haut). La variable
 est créée ou corrigée ; le secret est réécrit à chaque passage, puisque GitHub ne permet pas
 de le relire. Un dépôt en erreur n'empêche pas les autres.
 
@@ -179,7 +179,7 @@ La commande affiche un tableau (dépôt, variable, secret, clé publique phpMyAd
 erreur) sans aucune valeur secrète, et finit en erreur si un dépôt a échoué. Tant que la paire
 de clés phpMyAdmin n'existe pas, la colonne dit « Pas encore de paire » et rien n'est posé.
 
-**Dans le suite-manager** : **Administration > Dépôts GitHub** (administrateurs seulement)
+**Dans le Suite Manager** : **Administration > Dépôts GitHub** (administrateurs seulement)
 montre chaque dépôt avec l'état de ses réglages (variable à jour, différente ou absente ;
 secret présent et sa date), et la dernière synchronisation, de la nuit ou de la page. Le
 bouton **Synchroniser** la lance en arrière-plan ; le résultat s'affiche dans la page.
@@ -191,13 +191,13 @@ base** ouvre dans un nouvel onglet le phpMyAdmin de la démo (`https://db-<adres
 démo>`), déjà connecté. Il est réservé aux rôles administrateur et support (permission
 `demos.open-database`) : l'accès à la base est pour les développeurs.
 
-**Comment ça marche.** Le suite-manager signe un lien avec sa clé privée (Ed25519), valable
+**Comment ça marche.** Le Suite Manager signe un lien avec sa clé privée (Ed25519), valable
 une minute et une seule fois, pour cette démo seulement. Le `signon.php` de la démo (devkit
 0.38) le vérifie avec la clé publique, puis ouvre phpMyAdmin avec l'utilisateur et le mot de
 passe de la base, qui ne quittent jamais le serveur de la démo. Chaque ouverture est écrite
-dans le journal du suite-manager (qui, quelle démo, quand) et dans celui de phpMyAdmin.
+dans le journal du Suite Manager (qui, quelle démo, quand) et dans celui de phpMyAdmin.
 
-**Où est la clé privée.** Dans la base du suite-manager (table `signing_keys`), chiffrée avec
+**Où est la clé privée.** Dans la base du Suite Manager (table `signing_keys`), chiffrée avec
 `APP_KEY` : hors de Git et de l'image, lue par tous les conteneurs (app, file d'attente,
 planificateur) sans fichier à monter, et sauvegardée chaque nuit avec la base. Elle ne
 s'affiche jamais : la commande ne montre que la clé publique. Il faut donc garder
@@ -232,7 +232,7 @@ l'instance.
 
 Toutes les 15 minutes, le conteneur `suite-manager-scheduler` lance `github:merge-fixes` (en
 production seulement, jamais deux à la fois). Dans chaque dépôt `suitecrm-*`, le
-suite-manager regarde les pull requests ouvertes par Dependabot et fusionne, en squash et
+Suite Manager regarde les pull requests ouvertes par Dependabot et fusionne, en squash et
 au nom de la GitHub App, celles qui remplissent **toutes** ces conditions :
 
 - elles ne changent que des fichiers de dépendances : `composer.json`, `composer.lock`,
@@ -268,7 +268,7 @@ make app@artisan ARGS='github:merge-fixes'             # fusionne et enregistre
 
 ## Les démos : nouveau mot de passe, démos supprimées ailleurs
 
-**Régénérer un mot de passe** (fiche d'une démo prête, ligne « Mot de passe ») : le suite-manager lance
+**Régénérer un mot de passe** (fiche d'une démo prête, ligne « Mot de passe ») : le Suite Manager lance
 le workflow « Reconfigurer une démo » (`configure-demo.yml`) du dépôt des démos, sur `main`.
 Il doit donc y être (suitecrm-core, PR « configure a demo again… ») ; sinon GitHub refuse la
 demande et la fiche le dit, rien ne change.
@@ -296,7 +296,7 @@ L'application est coupée quelques secondes, le temps de recréer les conteneurs
 
 ## E-mails
 
-Le suite-manager envoie deux e-mails, en français : l'**invitation** (choisir son mot de
+Le Suite Manager envoie deux e-mails, en français : l'**invitation** (choisir son mot de
 passe) et le **mot de passe oublié** (lien « Mot de passe oublié ? » de la page de
 connexion). Les deux passent par la file d'attente : seul le conteneur
 `suite-manager-queue` les envoie.
@@ -324,7 +324,7 @@ valeur ici) :
 | `MAIL_USERNAME` | l'identifiant du compte d'envoi |
 | `MAIL_PASSWORD` | son mot de passe |
 | `MAIL_FROM_ADDRESS` | l'expéditeur, une adresse du domaine autorisée par le fournisseur (SPF, DKIM) |
-| `MAIL_FROM_NAME` | `Suite-manager` |
+| `MAIL_FROM_NAME` | `"Suite Manager"` (avec les guillemets, à cause de l'espace) |
 
 Puis appliquer le `.env` et essayer :
 
@@ -335,7 +335,7 @@ make app@start             # recrée les conteneurs avec le nouveau .env
 ```
 
 **Essai** : se déconnecter, cliquer **Mot de passe oublié ?**, donner son adresse. L'e-mail
-« Nouveau mot de passe pour le Suite-manager » arrive en une minute ; son lien est valable
+« Nouveau mot de passe pour le Suite Manager » arrive en une minute ; son lien est valable
 60 minutes (le mot de passe ne change que si on s'en sert). S'il n'arrive pas :
 
 ```bash
@@ -364,9 +364,9 @@ Ces liens donnent accès au compte : ne les envoyer qu'à la personne concernée
   générer une nouvelle dans les réglages de l'App (voir « La GitHub App »).
 - **Logos** : volume Docker, non sauvegardé. Ils ne servent que pendant la création d'une
   démo et sont effacés avec elle.
-- **Limites** : ces sauvegardes sont sur le même disque que le serveur, et le suite-manager
+- **Limites** : ces sauvegardes sont sur le même disque que le serveur, et le Suite Manager
   n'est pas copié sur le VPS Hostinger. La commande `make backup@restore` du dépôt `server`
-  ne sait restaurer que les instances SuiteCRM : la procédure pour le suite-manager reste à
+  ne sait restaurer que les instances SuiteCRM : la procédure pour le Suite Manager reste à
   écrire et à essayer.
 
 ## En cas de problème

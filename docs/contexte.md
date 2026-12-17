@@ -1,4 +1,4 @@
-# La plateforme SuiteCRM autour du suite-manager
+# La plateforme SuiteCRM autour du Suite Manager
 
 État au 8 décembre 2026 (fin du chantier 6). Détail complet : Notion, « VPS pour les nuls ».
 
@@ -18,7 +18,7 @@
 
 | Serveur | Adresse | Accueille aujourd'hui |
 |---|---|---|
-| vps-ovh | `vps-ovh.david-grosskost.fr` | suite-manager, démos (`demo-core`…), prod LudoGeek, stagings ; secours de Hostinger ; l'adresse générique `*` du domaine pointe ici |
+| vps-ovh | `vps-ovh.david-grosskost.fr` | Suite Manager, démos (`demo-core`…), prod LudoGeek, stagings ; secours de Hostinger ; l'adresse générique `*` du domaine pointe ici |
 | vps-hostinger | `vps-hostinger.david-grosskost.fr` | prod Cyclo Simon ; secours d'OVH |
 
 Une démo sur un autre serveur qu'OVH a besoin de son entrée DNS : le déploiement la crée
@@ -41,7 +41,7 @@ lancé à la main (`workflow_dispatch`, sur `main` = dernière version, ou sur u
 Il déploie la démo (environnement GitHub `demo`), installe les extensions, crée le compte
 du commercial (secret `SALES_PASSWORD_HASH`, variables `SALES_*`) et celui du prospect
 avec un mot de passe à usage unique, pose le logo, charge les données. Relancé pour le
-même client, il ne casse rien. Le suite-manager envoie aussi le serveur
+même client, il ne casse rien. Le Suite Manager envoie aussi le serveur
 choisi et l'empreinte du mot de passe du prospect (entrées `server_host`, `server_host_key` et
 `prospect_password_hash`, core 0.32.0) : lui seul affiche ce mot de passe, une fois.
 
@@ -65,28 +65,28 @@ Toujours installées (pas de case) : `upstream-fixes` (correctifs de SuiteCRM),
 
 ## Rôles et règles de la plateforme
 
-- Les commerciaux n'ont pas de compte GitHub : tout passe par le suite-manager.
+- Les commerciaux n'ont pas de compte GitHub : tout passe par le Suite Manager.
 - Une prod de client n'est jamais déployée, restaurée ou supprimée sans l'accord explicite
   de David ; les déploiements en prod gardent l'approbation d'une personne dans GitHub.
-- Le suite-manager agit sur GitHub par sa GitHub App (`suite-manager-david-grosskost`,
+- Le Suite Manager agit sur GitHub par sa GitHub App (`suite-manager-david-grosskost`,
   installée sur le compte david-grosskost, tous les dépôts) : Actions, Administration,
   Contents, Deployments, Environments, Pull requests, Secrets, Variables et Workflows en
   écriture ; Checks et Metadata en lecture. Plus de jeton personnel.
 - Le workflow de version des dépôts SuiteCRM (`release.yml`, devkit 0.39) agit aussi par
   l'App : il lit dans chaque dépôt la variable `SUITE_MANAGER_APP_CLIENT_ID` et le secret
-  `SUITE_MANAGER_APP_PRIVATE_KEY`, que le suite-manager pose lui-même chaque nuit dans tous
+  `SUITE_MANAGER_APP_PRIVATE_KEY`, que le Suite Manager pose lui-même chaque nuit dans tous
   les dépôts `suitecrm-*` (voir `docs/production.md`).
 - Les correctifs de Dependabot (devkit ou extension, seul le dernier chiffre de la version
-  monte) sont fusionnés par le suite-manager, au nom de l'App, dès que tous leurs contrôles
+  monte) sont fusionnés par le Suite Manager, au nom de l'App, dès que tous leurs contrôles
   sont passés ; les autres montées attendent une relecture. La règle de `main` n'a pas de
   dérogation : une PR rouge ne peut pas être fusionnée.
-- Le phpMyAdmin d'une démo (`https://db-<adresse>`) s'ouvre depuis le suite-manager
+- Le phpMyAdmin d'une démo (`https://db-<adresse>`) s'ouvre depuis le Suite Manager
   (bouton « Ouvrir la base », administrateurs et support) par un lien signé : le
-  suite-manager garde la clé privée, chaque instance reçoit la clé publique
+  Suite Manager garde la clé privée, chaque instance reçoit la clé publique
   (`SUITE_MANAGER_PUBLIC_KEY` → `PHPMYADMIN_SIGNON_KEY`) à son déploiement. Les identifiants
   de la base ne quittent pas le serveur de la démo.
 - La boîte des e-mails d'une démo (Mailpit, `https://mail-<adresse>`, identifiant `demo`)
-  reçoit tous les e-mails de SuiteCRM. Le suite-manager choisit son mot de passe, le garde
+  reçoit tous les e-mails de SuiteCRM. Le Suite Manager choisit son mot de passe, le garde
   chiffré et n'envoie au workflow que son empreinte bcrypt (`mailpit_password_hash`) ; la
   fiche de la démo le redonne au commercial et au prospect. Les e-mails eux-mêmes ne sont
   lus que dans Mailpit.

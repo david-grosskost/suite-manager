@@ -37,11 +37,7 @@ abstract class ServerRequest extends FormRequest
             // Free text, only shown to people: the workflows use the address.
             'name' => ['required', 'string', 'max:63', $this->uniqueRule()],
             'host' => ['required', 'string', 'max:253', $this->hostRule(), $this->uniqueRule()],
-            // An active provider, or the one the edited server already has.
-            'hosting_provider_id' => [
-                'required', 'integer',
-                Rule::in(array_keys(HostingProvider::options($this->editedServer()?->hosting_provider_id))),
-            ],
+            'hosting_provider_id' => ['required', 'integer', Rule::exists(HostingProvider::class, 'id')],
             'ssh_host_key' => ['required', 'string', 'max:4096', 'regex:/^('.self::KEY_TYPES.') [A-Za-z0-9+\/]+={0,3}$/'],
             'hosts_demos' => ['boolean'],
             'hosts_staging' => ['boolean'],
