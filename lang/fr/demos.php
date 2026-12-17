@@ -23,6 +23,7 @@ return [
     ],
 
     'create' => [
+        'client' => 'Client',
         'title' => 'Créer une démo',
         'intro' => 'Vous suivez chaque étape de la création, puis transmettez ses identifiants au prospect.',
         'submit' => 'Créer la démo',
@@ -57,7 +58,7 @@ return [
         'copied' => 'Copié',
         'open' => 'Ouvrir la démo',
         'retry' => 'Relancer la création',
-        'renew_password' => 'Nouveau mot de passe pour le prospect',
+        'renew_password' => 'Régénérer un mot de passe',
         'renew_password_question' => 'Donner un nouveau mot de passe au prospect de :name ?',
         'renew_password_consequence' => 'Son mot de passe actuel ne fonctionnera plus. Le nouveau, à usage unique, s’affiche ici une seule fois : vous le lui transmettez, il le change à sa première connexion.',
         'configuring' => 'Le nouveau mot de passe est en cours de pose sur la démo : il fonctionnera dans une ou deux minutes.',
@@ -83,9 +84,6 @@ return [
         'contact' => 'Contact',
         'extensions' => 'Extensions installées',
         'no_extension' => 'Aucune en plus',
-        'logo' => 'Logo',
-        'logo_client' => 'Celui du client',
-        'logo_default' => 'Logo par défaut',
         'background' => 'La page se met à jour toute seule. Vous pouvez la quitter : la démo continue de se créer, et vous la retrouvez dans la liste des démos.',
     ],
 

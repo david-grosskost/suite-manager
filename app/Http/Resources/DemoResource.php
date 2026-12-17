@@ -25,7 +25,6 @@ final class DemoResource extends JsonResource
      *     failure: string|null,
      *     server: string,
      *     extensions: list<string>,
-     *     has_logo: bool,
      *     prospect: array{name: string, email: string, login: string},
      *     mailbox: array{url: string, login: string, password_known: bool},
      *     created_at: string,
@@ -48,7 +47,6 @@ final class DemoResource extends JsonResource
             'failure' => $this->failure?->value,
             'server' => $this->server->name,
             'extensions' => array_values($this->extensions->map(fn (DemoExtension $extension): string => $extension->label())->all()),
-            'has_logo' => $this->logo_url !== null,
             'prospect' => [
                 'name' => trim("{$this->prospect_first_name} {$this->prospect_last_name}"),
                 'email' => $this->prospect_email,
