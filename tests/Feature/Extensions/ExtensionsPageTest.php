@@ -53,7 +53,7 @@ describe('page', function (): void {
         $this->actingAs($this->salesperson)
             ->patchJson(route('extensions.update', $extension), ['is_default' => true])
             ->assertOk()
-            ->assertJsonPath('message', 'Extension « Application mobile » enregistrée.')
+            ->assertJsonPath('message', 'Préférence pour l’extension « Application mobile » enregistrée.')
             ->assertJsonPath('extension.is_default', true)
             ->assertJsonPath('extension.active', true);
 

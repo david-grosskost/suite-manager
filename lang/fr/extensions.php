@@ -29,7 +29,7 @@ return [
     ],
 
     'flash' => [
-        'updated' => 'Extension « :name » enregistrée.',
+        'updated' => 'Préférence pour l’extension « :name » enregistrée.',
         'queued' => 'Synchronisation lancée : la liste se met à jour dans une minute.',
         'already_running' => 'Une synchronisation est déjà en cours.',
     ],
