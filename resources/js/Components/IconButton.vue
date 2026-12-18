@@ -4,8 +4,9 @@ import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 
 // A small action button showing only an icon: its label (already translated)
 // is the tooltip and the name read by screen readers. With href it is a link.
-// Disabled, it sits in a focusable span that carries the tooltip (a disabled
-// button gets no mouse events): the label then says why it is disabled.
+// Disabled, it is grey whatever its theme and sits in a focusable span that
+// carries the tooltip (a disabled button gets no mouse events): the label then
+// says why it is disabled.
 const props = defineProps<{
     icon: string;
     label: string;
@@ -54,7 +55,7 @@ function onClick(event: MouseEvent): void {
     <span v-if="disabled" ref="element" class="d-inline-block" tabindex="0" :aria-label="label">
         <button
             type="button"
-            :class="`btn btn-sm btn-outline-${theme ?? 'secondary'} pe-none`"
+            class="btn btn-sm btn-outline-secondary pe-none"
             disabled
             aria-hidden="true"
         >

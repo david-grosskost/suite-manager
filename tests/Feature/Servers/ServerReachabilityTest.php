@@ -125,16 +125,22 @@ describe('servers pages', function (): void {
         fakeProbe(PortAnswer::TimedOut);
         $admin = User::factory()->administrator()->create();
 
-        $this->actingAs($admin)->from(route('servers.edit', $this->server))
-            ->post(route('servers.reachability', $this->server))
-            ->assertRedirect(route('servers.edit', $this->server));
+        $response = $this->actingAs($admin)->postJson(route('servers.reachability', $this->server))->assertOk();
 
-        expect($this->server->refresh()->reachable)->toBeFalse();
-        $this->get(route('servers.edit', $this->server))->assertInertia(fn (Assert $page) => $page
-            ->hasFlash('error', __('servers.flash.unreachable', [
+        $this->server->refresh();
+        expect($this->server->reachable)->toBeFalse();
+        $response->assertExactJson([
+            'answered' => false,
+            'message' => __('servers.flash.unreachable', [
                 'name' => 'vps-one',
                 'answer' => mb_lcfirst(__('servers.reachability.answers.timed_out')),
-            ])));
+            ]),
+            'reachability' => [
+                'reachable' => false,
+                'checked_at' => $this->server->reachability_checked_at?->toIso8601String(),
+                'changed_at' => $this->server->reachability_changed_at?->toIso8601String(),
+            ],
+        ]);
     });
 
     it('refuses the check to people who do not manage servers', function (): void {

@@ -25,7 +25,6 @@ final class ServerResource extends JsonResource
      *     hosts_production: bool,
      *     comment: string|null,
      *     reachability: array{reachable: bool|null, checked_at: string|null, changed_at: string|null},
-     *     delete_blocked_by: string|null,
      *     can: array{update: bool, delete: bool, check_reachability: bool},
      * }
      */
@@ -48,23 +47,11 @@ final class ServerResource extends JsonResource
                 'checked_at' => $this->reachability_checked_at?->toIso8601String(),
                 'changed_at' => $this->reachability_changed_at?->toIso8601String(),
             ],
-            // Why it cannot be deleted (something installed on it): set by the
-            // servers list (ServerController::data), null elsewhere.
-            'delete_blocked_by' => $this->deleteBlockedBy(),
             'can' => [
                 'update' => $actor?->can('update', $this->resource) ?? false,
                 'delete' => $actor?->can('delete', $this->resource) ?? false,
                 'check_reachability' => $actor?->can('checkReachability', $this->resource) ?? false,
             ],
         ];
-    }
-
-    private function deleteBlockedBy(): ?string
-    {
-        /** @var Server $server */
-        $server = $this->resource;
-        $reason = $server->getAttribute('delete_blocked_by');
-
-        return is_string($reason) ? $reason : null;
     }
 }
