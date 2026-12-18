@@ -100,14 +100,18 @@ return [
 
     'confirm' => [
         'title' => 'Supprimer le serveur :name ?',
-        'text' => 'Il disparaît du Suite Manager. Rien n’est installé dessus ; la machine elle-même n’est pas touchée.',
+        'text' => 'Il disparaît du Suite Manager, si aucun projet n’est installé dessus ; la machine elle-même n’est pas touchée.',
+        'deleting' => 'Suppression en cours',
+        'deleting_text' => 'Le Suite Manager vérifie qu’aucun projet n’est installé sur le serveur.',
     ],
 
     'flash' => [
         'created' => 'Le serveur :name est enregistré.',
         'updated' => 'Les informations de :name sont enregistrées.',
         'deleted' => 'Le serveur :name est supprimé.',
-        'not_deleted' => 'Le serveur :name n’est pas supprimé : :reason.',
+        'not_deleted' => 'Suppression impossible : des projets sont installés sur le serveur :name (:reason).',
+        'not_deleted_unknown' => 'Suppression impossible de :name : :reason',
+        'delete_failed' => 'La suppression n’a pas pu se faire. Réessayez.',
         'reachable' => 'Le serveur :name répond.',
         'unreachable' => 'Le serveur :name ne répond pas : :answer.',
     ],

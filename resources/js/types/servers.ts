@@ -22,8 +22,6 @@ export interface Server {
         checked_at: string | null;
         changed_at: string | null;
     };
-    // Why it cannot be deleted (something installed on it); set by the list only.
-    delete_blocked_by: string | null;
     can: {
         update: boolean;
         delete: boolean;

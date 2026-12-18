@@ -38,7 +38,7 @@ final class ServerController extends Controller
     /**
      * One page of the servers list (DataTables, sorted and searched on the server).
      */
-    public function data(ServerListRequest $request, ListServers $listServers, ReadServerInstallations $readInstallations): JsonResponse
+    public function data(ServerListRequest $request, ListServers $listServers): JsonResponse
     {
         Gate::authorize('viewAny', Server::class);
 
@@ -49,12 +49,6 @@ final class ServerController extends Controller
             $request->limit(),
             $request->hostingProviderId(),
         );
-
-        // Why each server cannot be deleted, if it cannot (its delete button says it).
-        $installations = $readInstallations->handle($list['servers']);
-        foreach ($list['servers'] as $server) {
-            $server->setAttribute('delete_blocked_by', $installations[$server->id]->blockReason());
-        }
 
         return $request->respond($list['total'], $list['filtered'], ServerResource::collection($list['servers']));
     }
@@ -111,26 +105,28 @@ final class ServerController extends Controller
     }
 
     /**
-     * Delete the server, when nothing is installed on it; otherwise say what is.
+     * Delete the server, when nothing is installed on it (read in GitHub, a
+     * few seconds). Asked by the list without a visit (useHttp): the answer is
+     * the message to show.
      */
-    public function destroy(Server $server, DeleteServer $deleteServer): RedirectResponse
+    public function destroy(Server $server, DeleteServer $deleteServer): JsonResponse
     {
         Gate::authorize('delete', $server);
 
         $kept = $deleteServer->handle($server);
 
-        if ($kept !== null) {
-            Inertia::flash('error', __('servers.flash.not_deleted', [
-                'name' => $server->name,
-                'reason' => mb_lcfirst(rtrim((string) $kept->blockReason(), '.')),
-            ]));
-
-            return back();
+        if ($kept === null) {
+            return response()->json(['deleted' => true, 'message' => __('servers.flash.deleted', ['name' => $server->name])]);
         }
 
-        Inertia::flash('success', __('servers.flash.deleted', ['name' => $server->name]));
+        $reason = rtrim((string) $kept->blockReason(), '.');
 
-        return to_route('servers.index');
+        return response()->json([
+            'deleted' => false,
+            'message' => $kept->count() > 0
+                ? __('servers.flash.not_deleted', ['name' => $server->name, 'reason' => mb_lcfirst($reason)])
+                : __('servers.flash.not_deleted_unknown', ['name' => $server->name, 'reason' => mb_lcfirst($reason)]),
+        ]);
     }
 
     /**

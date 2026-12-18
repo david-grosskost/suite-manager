@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
-import { LteCard } from '@adminlte/vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { LteCard, LteModal } from '@adminlte/vue';
+import { Head, Link, router, useHttp } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
@@ -56,18 +56,39 @@ const columns: ColumnOptions[] = [
     },
 ];
 
-// Deleting is confirmed in a modal first. The button is disabled while
-// something is installed on the server (its tooltip says what); the server
-// refuses it too.
+// Deleting is confirmed in a modal first. The server then checks that no
+// project is installed on it (read in GitHub, a few seconds) while a second
+// modal waits; its answer shows as a toast, and the list is read again.
 const serverToDelete = ref<Server | null>(null);
+const deleting = ref(false);
 
-function confirmDeletion(): void {
-    if (serverToDelete.value) {
-        router.delete(serverRoutes.destroy.url(serverToDelete.value.id), {
-            preserveScroll: true,
-            onFinish: () => table.value?.reload(),
-        });
-        serverToDelete.value = null;
+// Open for half a second at least: a modal closed while it opens stays on screen.
+const MODAL_MINIMUM_MS = 500;
+
+const http = useHttp<Record<string, never>, { deleted: boolean; message: string }>();
+
+async function confirmDeletion(): Promise<void> {
+    const server = serverToDelete.value;
+    if (!server || deleting.value) {
+        return;
+    }
+
+    serverToDelete.value = null;
+    deleting.value = true;
+    const minimum = new Promise((resolve) => setTimeout(resolve, MODAL_MINIMUM_MS));
+
+    try {
+        const [result] = await Promise.all([
+            http.delete(serverRoutes.destroy.url(server.id)),
+            minimum,
+        ]);
+        router.flash(result.deleted ? { success: result.message } : { error: result.message });
+    } catch {
+        await minimum;
+        router.flash({ error: trans('servers.flash.delete_failed') });
+    } finally {
+        deleting.value = false;
+        table.value?.reload();
     }
 }
 </script>
@@ -119,7 +140,6 @@ function confirmDeletion(): void {
                             <RemoveButton
                                 v-if="rowData.can.delete"
                                 action="delete"
-                                :disabled-reason="rowData.delete_blocked_by"
                                 @click="serverToDelete = rowData"
                             />
                         </div>
@@ -135,5 +155,21 @@ function confirmDeletion(): void {
             @close="serverToDelete = null"
             @confirm="confirmDeletion"
         />
+
+        <!-- While the server is deleted: nothing to click, it closes by itself. -->
+        <LteModal
+            :model-value="deleting"
+            :title="trans('servers.confirm.deleting')"
+            static-backdrop
+            centered
+        >
+            <template #header>
+                <span class="spinner-border text-danger mx-auto" aria-hidden="true"></span>
+            </template>
+            <div class="text-center px-2 pb-3">
+                <h2 class="h4 mb-2">{{ trans('servers.confirm.deleting') }}</h2>
+                <p class="mb-0 text-body-secondary">{{ trans('servers.confirm.deleting_text') }}</p>
+            </div>
+        </LteModal>
     </div>
 </template>

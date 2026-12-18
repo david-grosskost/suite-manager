@@ -88,8 +88,7 @@ describe('list', function (): void {
             ->assertJsonPath('recordsTotal', 2)
             ->assertJsonPath('data.0.name', 'vps-hostinger')
             ->assertJsonPath('data.1.name', 'vps-ovh')
-            ->assertJsonPath('data.0.can.delete', true)
-            ->assertJsonPath('data.0.delete_blocked_by', null);
+            ->assertJsonPath('data.0.can.delete', true);
     });
 
     it('searches the name, the address and the provider', function (): void {

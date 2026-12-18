@@ -69,68 +69,65 @@ function fakeGitHubClients(bool $acme = true): void
 }
 
 /**
- * vps-one's row in the servers list.
+ * Ask to delete vps-one, as the servers list does: its answer.
  *
- * @return array<string, mixed>
+ * @return array{deleted: bool, message: string}
  */
-function serverRow(): array
+function deleteServer(): array
 {
-    /** @var list<array<string, mixed>> $rows */
-    $rows = test()->actingAs(test()->admin)
-        ->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 25]))
+    /** @var array{deleted: bool, message: string} $answer */
+    $answer = test()->actingAs(test()->admin)
+        ->deleteJson(route('servers.destroy', test()->server))
         ->assertOk()
-        ->json('data');
+        ->json();
 
-    return collect($rows)->firstWhere('name', 'vps-one');
+    return $answer;
 }
 
 describe('delete', function (): void {
+    it('lists the servers without reading GitHub, every one with its delete button', function (): void {
+        $mockClient = MockClient::global([]);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 25]))
+            ->assertOk()
+            ->assertJsonPath('data.0.can.delete', true)
+            ->assertJsonMissingPath('data.0.delete_blocked_by');
+
+        $mockClient->assertNothingSent();
+    });
+
     it('deletes a server with nothing installed', function (): void {
         fakeGitHubClients(acme: false);
 
-        expect(serverRow()['delete_blocked_by'])->toBeNull();
-
-        $this->actingAs($this->admin)->delete(route('servers.destroy', $this->server))
-            ->assertRedirect(route('servers.index'))
-            ->assertInertiaFlash('success', 'Le serveur vps-one est supprimé.');
-
-        expect(Server::query()->count())->toBe(0);
+        expect(deleteServer())->toBe(['deleted' => true, 'message' => 'Le serveur vps-one est supprimé.'])
+            ->and(Server::query()->count())->toBe(0);
     });
 
     it('keeps a server with a demo, whatever its state', function (): void {
         fakeGitHubClients(acme: false);
         Demo::factory()->for($this->server)->failed()->create();
 
-        expect(serverRow()['delete_blocked_by'])->toBe('1 démo installée');
-
-        $this->actingAs($this->admin)->delete(route('servers.destroy', $this->server))
-            ->assertInertiaFlash('error', 'Le serveur vps-one n’est pas supprimé : 1 démo installée.');
-
-        expect($this->server->fresh())->not->toBeNull();
+        expect(deleteServer())->toBe([
+            'deleted' => false,
+            'message' => 'Suppression impossible : des projets sont installés sur le serveur vps-one (1 démo installée).',
+        ])->and($this->server->fresh())->not->toBeNull();
     });
 
     it('keeps a server a client is being created for', function (): void {
         fakeGitHubClients(acme: false);
         Client::factory()->create(['staging_server_id' => $this->server->id, 'step' => ClientStep::Init]);
 
-        expect(serverRow()['delete_blocked_by'])->toBe('1 préproduction installée');
-
-        $this->actingAs($this->admin)->delete(route('servers.destroy', $this->server))
-            ->assertInertiaFlash('error', 'Le serveur vps-one n’est pas supprimé : 1 préproduction installée.');
-
-        expect($this->server->fresh())->not->toBeNull();
+        expect(deleteServer()['message'])->toBe('Suppression impossible : des projets sont installés sur le serveur vps-one (1 préproduction installée).')
+            ->and($this->server->fresh())->not->toBeNull();
     });
 
     it('keeps a server GitHub deploys a production to, matched by its address', function (): void {
         fakeGitHubClients();
         Demo::factory()->for($this->server)->count(2)->create();
 
-        expect(serverRow()['delete_blocked_by'])->toBe('2 démos et 1 production installées');
-
-        $this->actingAs($this->admin)->delete(route('servers.destroy', $this->server))
-            ->assertInertiaFlash('error', 'Le serveur vps-one n’est pas supprimé : 2 démos et 1 production installées.');
-
-        expect($this->server->fresh())->not->toBeNull();
+        expect(deleteServer()['message'])->toBe('Suppression impossible : des projets sont installés sur le serveur vps-one (2 démos et 1 production installées).')
+            ->and($this->server->fresh())->not->toBeNull();
     });
 
     it('keeps every server while the clients cannot be read in GitHub', function (): void {
@@ -138,16 +135,16 @@ describe('delete', function (): void {
             ListInstallationRepositories::class => MockResponse::make(['message' => 'Bad credentials'], 401),
         ]);
 
-        expect(serverRow()['delete_blocked_by'])->toStartWith('Les clients n’ont pas pu être lus dans GitHub');
+        $answer = deleteServer();
 
-        $this->actingAs($this->admin)->delete(route('servers.destroy', $this->server));
-
-        expect($this->server->fresh())->not->toBeNull();
+        expect($answer['deleted'])->toBeFalse()
+            ->and($answer['message'])->toStartWith('Suppression impossible de vps-one : les clients n’ont pas pu être lus dans GitHub')
+            ->and($this->server->fresh())->not->toBeNull();
     });
 
     it('is refused to people who do not manage servers', function (): void {
         $this->actingAs(User::factory()->limitedToOwnDemos()->create())
-            ->delete(route('servers.destroy', $this->server))
+            ->deleteJson(route('servers.destroy', $this->server))
             ->assertForbidden();
 
         expect($this->server->fresh())->not->toBeNull();
