@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Clients;
 
 use App\Actions\Clients\StartClientRun;
+use App\Models\Extension;
 use App\Support\Clients\ClientState;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -56,7 +57,8 @@ abstract class ClientActionRequest extends FormRequest
     }
 
     /**
-     * The extensions ticked and typed, each once, in that order.
+     * The extensions ticked and typed, each once, with those they need
+     * before them (Extension::withRequirements()).
      *
      * @return list<string>
      */
@@ -66,7 +68,7 @@ abstract class ClientActionRequest extends FormRequest
         $ticked = $this->validated('extensions', []);
         $typed = preg_split('/\s+/', trim($this->string('other_extensions')->toString()), -1, PREG_SPLIT_NO_EMPTY);
 
-        return array_values(array_unique([...$ticked, ...($typed === false ? [] : $typed)]));
+        return Extension::withRequirements(array_values(array_unique([...$ticked, ...($typed === false ? [] : $typed)])));
     }
 
     /**

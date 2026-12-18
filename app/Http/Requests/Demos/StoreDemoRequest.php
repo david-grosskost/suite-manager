@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Demos;
 
-use App\Enums\DemoExtension;
 use App\Models\Demo;
+use App\Models\Extension;
 use App\Models\Server;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -50,7 +50,12 @@ final class StoreDemoRequest extends FormRequest
                 $this->reachableServerRule(),
             ],
             'extensions' => ['array'],
-            'extensions.*' => [Rule::enum(DemoExtension::class)],
+            'extensions.*' => [
+                'string',
+                Rule::exists(Extension::class, 'slug')->where(
+                    fn (Builder $query) => $query->where('active', true)->where('provided_by_core', false),
+                ),
+            ],
             'demo_data' => ['boolean'],
         ];
     }
@@ -102,7 +107,7 @@ final class StoreDemoRequest extends FormRequest
     /**
      * The fields to save.
      *
-     * @return array{client_name: string, server_id: int, prospect_first_name: string, prospect_last_name: string, prospect_email: string, extensions: list<DemoExtension>, demo_data: bool}
+     * @return array{client_name: string, server_id: int, prospect_first_name: string, prospect_last_name: string, prospect_email: string, extensions: list<string>, demo_data: bool}
      */
     public function details(): array
     {
@@ -112,9 +117,22 @@ final class StoreDemoRequest extends FormRequest
             'prospect_first_name' => $this->string('prospect_first_name')->toString(),
             'prospect_last_name' => $this->string('prospect_last_name')->toString(),
             'prospect_email' => $this->string('prospect_email')->toString(),
-            'extensions' => array_values($this->enums('extensions', DemoExtension::class)),
+            'extensions' => array_values(array_unique($this->extensionSlugs())),
             'demo_data' => $this->boolean('demo_data'),
         ];
+    }
+
+    /**
+     * The extensions ticked, as validated (slugs of offered extensions).
+     *
+     * @return list<string>
+     */
+    private function extensionSlugs(): array
+    {
+        /** @var list<string> $slugs */
+        $slugs = $this->validated('extensions', []);
+
+        return $slugs;
     }
 
     /**

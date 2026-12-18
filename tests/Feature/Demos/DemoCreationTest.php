@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\DemoExtension;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
@@ -143,7 +142,7 @@ describe('creation', function (): void {
             ->and($demo->run_id)->toBe(77)
             ->and($demo->user_id)->toBe($this->creator->id)
             ->and($demo->logo_url)->toBeNull()
-            ->and($demo->extensions->all())->toBe([DemoExtension::FrenchCompanyFields, DemoExtension::FrenchCompanyValidation]);
+            ->and($demo->extensions->pluck('slug')->all())->toBe(['french-company-fields', 'french-company-validation']);
 
         $password = null;
         $this->get(route('demos.show', $demo))->assertInertia(function (Assert $page) use (&$password): void {

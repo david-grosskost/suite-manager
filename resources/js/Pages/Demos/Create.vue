@@ -25,7 +25,9 @@ const form = useForm<DemoFormFields>({
     prospect_last_name: '',
     prospect_email: '',
     server_id: props.servers.find((server) => !server.unreachable)?.id,
-    extensions: [],
+    extensions: props.extensions
+        .filter((extension) => extension.default)
+        .map((extension) => extension.value),
     demo_data: true,
 });
 
@@ -62,7 +64,8 @@ function since(date: string | null): string {
 // An extension needed by a chosen one is installed with it.
 function isRequired(extension: DemoExtensionOption): boolean {
     return props.extensions.some(
-        (other) => other.requires === extension.value && form.extensions.includes(other.value),
+        (other) =>
+            other.requires.includes(extension.value) && form.extensions.includes(other.value),
     );
 }
 

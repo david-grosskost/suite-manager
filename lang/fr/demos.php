@@ -37,7 +37,7 @@ return [
         'server_help' => 'Seuls les serveurs ouverts aux démos sont proposés.',
         'server_unreachable' => 'ne répond pas depuis :time',
         'no_server' => 'Aucun serveur n’accueille de démos pour l’instant. Un administrateur doit en ajouter un dans la page Serveurs.',
-        'extensions_help' => 'Toujours installées : les correctifs de SuiteCRM, la traduction et les réglages français.',
+        'extensions_help' => 'Toujours installées : les correctifs de SuiteCRM, la traduction et les réglages français. Celles réglées « par défaut » dans la page Extensions sont déjà cochées.',
         'demo_data_help' => 'Des comptes, contacts et affaires d’exemple, en français. Sans eux, la démo est vide.',
     ],
 
@@ -157,37 +157,6 @@ return [
     'duration' => [
         'seconds' => ':seconds s',
         'minutes' => ':minutes min :seconds s',
-    ],
-
-    'extensions' => [
-        'custom-theme' => [
-            'label' => 'Thème du client',
-            'description' => 'Menu vertical, couleurs et logo du client',
-        ],
-        'french-company-fields' => [
-            'label' => 'Entreprise française',
-            'description' => 'SIRET, code NAF, forme juridique',
-        ],
-        'french-company-validation' => [
-            'label' => 'Contrôle SIRET et NAF',
-            'description' => 'Refuse un numéro invalide (ajoute « Entreprise française »)',
-        ],
-        'opportunity-reminders' => [
-            'label' => 'Relance des affaires',
-            'description' => 'Rappel des affaires sans nouvelles',
-        ],
-        'french-currency-format' => [
-            'label' => 'Montants à la française',
-            'description' => '1 234,56 €',
-        ],
-        'pwa' => [
-            'label' => 'Application mobile',
-            'description' => 'SuiteCRM installable sur téléphone',
-        ],
-        'login-background' => [
-            'label' => 'Fond de connexion',
-            'description' => 'Une image sur l’écran de connexion',
-        ],
     ],
 
     'errors' => [

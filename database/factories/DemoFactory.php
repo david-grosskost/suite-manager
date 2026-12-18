@@ -31,13 +31,22 @@ class DemoFactory extends Factory
             'prospect_first_name' => 'Claire',
             'prospect_last_name' => 'Martin',
             'prospect_email' => 'claire@example.com',
-            'extensions' => [],
             'demo_data' => false,
             'status' => DemoStatus::Creating,
             'run_id' => 4242,
             'run_url' => 'https://github.com/example/suitecrm-core/actions/runs/4242',
             'launched_at' => now(),
         ];
+    }
+
+    /**
+     * A demo with these extensions, in this order of installation.
+     *
+     * @param  list<string>  $slugs
+     */
+    public function withExtensions(array $slugs): static
+    {
+        return $this->afterCreating(fn (Demo $demo) => $demo->setExtensions($slugs));
     }
 
     /**

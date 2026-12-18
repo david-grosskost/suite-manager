@@ -1,0 +1,48 @@
+<?php
+
+// Projets › Extensions: the SuiteCRM extensions, read in their GitHub repositories.
+return [
+    'index' => [
+        'title' => 'Extensions',
+        'purpose' => 'La liste est lue chaque nuit dans les dépôts GitHub suitecrm-ext-*. Le nom, « par défaut » et « active » se règlent ici.',
+        'sync' => 'Synchroniser maintenant',
+        'last_sync' => 'Dernière synchronisation : :date.',
+        'never_synced' => 'Pas encore synchronisée : la liste est celle d’avant la synchronisation.',
+        'running' => 'Synchronisation en cours… Rechargez la page dans une minute.',
+        'failed' => 'La dernière synchronisation (:date) a échoué : :error',
+        'repository' => 'Voir le dépôt',
+        'core' => 'Fournie par le core',
+        'core_help' => 'Toujours installée : jamais proposée dans les formulaires.',
+        'missing' => 'Disparue de GitHub',
+        'no_release' => 'Aucune',
+        'rename' => 'Renommer',
+        'save' => 'Enregistrer',
+    ],
+
+    'fields' => [
+        'name' => 'Nom',
+        'description' => 'Description',
+        'latest_version' => 'Dernière version',
+        'requires' => 'Dépendances',
+        'is_default' => 'Par défaut',
+        'active' => 'Active',
+        'links' => 'Dépôt',
+    ],
+
+    'flash' => [
+        'updated' => 'Extension « :name » enregistrée.',
+        'queued' => 'Synchronisation lancée : la liste se met à jour dans une minute.',
+        'already_running' => 'Une synchronisation est déjà en cours.',
+    ],
+
+    'errors' => [
+        'no_repository' => 'Aucun dépôt suitecrm-ext-* trouvé dans l’installation de la GitHub App : rien n’a été changé.',
+    ],
+
+    'command' => [
+        'summary' => ':added ajoutée(s), :updated mise(s) à jour, :missing disparue(s).',
+        'added' => 'Ajoutées',
+        'updated' => 'Mises à jour',
+        'missing' => 'Disparues (désactivées)',
+    ],
+];

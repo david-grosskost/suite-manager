@@ -7,13 +7,14 @@ use App\Actions\Clients\FindClient;
 use App\Actions\Clients\InstallClientExtensions;
 use App\Actions\Clients\ListClientReleases;
 use App\Actions\Clients\PrepareClientStaging;
-use App\Enums\DemoExtension;
 use App\Exceptions\ClientBusy;
 use App\Http\Integrations\GitHub\Data\Release;
 use App\Http\Requests\Clients\DeployClientRequest;
 use App\Http\Requests\Clients\InstallExtensionsRequest;
 use App\Http\Requests\Clients\PrepareStagingRequest;
+use App\Http\Resources\ExtensionOptionResource;
 use App\Models\ClientRun;
+use App\Models\Extension;
 use App\Models\User;
 use App\Support\Clients\ClientState;
 use App\Support\GitHub\GitHubFailure;
@@ -95,17 +96,13 @@ final class ClientActionController extends Controller
     /**
      * What every action form shows: the client and the known extensions.
      *
-     * @return array{client: array{slug: string, repository: string}, knownExtensions: list<array{value: string, label: string, description: string}>}
+     * @return array{client: array{slug: string, repository: string}, knownExtensions: mixed}
      */
     private function formProps(ClientState $client): array
     {
         return [
             'client' => ['slug' => $client->slug(), 'repository' => $client->repository],
-            'knownExtensions' => array_map(fn (DemoExtension $extension): array => [
-                'value' => $extension->value,
-                'label' => $extension->label(),
-                'description' => $extension->description(),
-            ], DemoExtension::cases()),
+            'knownExtensions' => ExtensionOptionResource::collection(Extension::query()->offered()->orderBy('name')->get()),
         ];
     }
 

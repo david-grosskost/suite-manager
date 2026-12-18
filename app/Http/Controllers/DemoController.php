@@ -11,12 +11,13 @@ use App\Actions\Demos\ListDemos;
 use App\Actions\Demos\OpenDemoDatabase;
 use App\Actions\Demos\RenewProspectPassword;
 use App\Actions\Demos\RevealMailboxPassword;
-use App\Enums\DemoExtension;
 use App\Exceptions\LogoNotPublished;
 use App\Http\Requests\Demos\DemoListRequest;
 use App\Http\Requests\Demos\StoreDemoRequest;
 use App\Http\Resources\DemoResource;
+use App\Http\Resources\ExtensionOptionResource;
 use App\Models\Demo;
+use App\Models\Extension;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -88,12 +89,8 @@ final class DemoController extends Controller
                         ? $server->reachability_changed_at?->toIso8601String()
                         : null,
                 ]),
-            'extensions' => array_map(fn (DemoExtension $extension): array => [
-                'value' => $extension->value,
-                'label' => $extension->label(),
-                'description' => $extension->description(),
-                'requires' => $extension->requires()?->value,
-            ], DemoExtension::cases()),
+            // Those set « par défaut » are ticked from the start.
+            'extensions' => ExtensionOptionResource::collection(Extension::query()->offered()->orderBy('name')->get()),
         ]);
     }
 

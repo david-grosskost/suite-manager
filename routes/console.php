@@ -38,3 +38,11 @@ Schedule::command('servers:check-reachability')
     ->everyFiveMinutes()
     ->environments(['production'])
     ->withoutOverlapping();
+
+// The extensions offered in the forms, read in their suitecrm-ext-*
+// repositories: a new one shows the next morning. In production only, like
+// the other synchronisations (« Synchroniser maintenant » in the page).
+Schedule::command('extensions:sync')
+    ->dailyAt('04:47')
+    ->environments(['production'])
+    ->withoutOverlapping();

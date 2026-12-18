@@ -2,10 +2,10 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\DemoExtension;
 use App\Enums\DemoStage;
 use App\Enums\DemoStageStatus;
 use App\Models\Demo;
+use App\Models\Extension;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -46,7 +46,8 @@ final class DemoResource extends JsonResource
             'status' => $this->status->value,
             'failure' => $this->failure?->value,
             'server' => $this->server->name,
-            'extensions' => array_values($this->extensions->map(fn (DemoExtension $extension): string => $extension->label())->all()),
+            // A deactivated extension is still shown where it is installed.
+            'extensions' => array_values($this->extensions->map(fn (Extension $extension): string => $extension->name)->all()),
             'prospect' => [
                 'name' => trim("{$this->prospect_first_name} {$this->prospect_last_name}"),
                 'email' => $this->prospect_email,

@@ -13,8 +13,10 @@ export interface DemoExtensionOption {
     value: string;
     label: string;
     description: string;
-    // The extension installed with this one.
-    requires: string | null;
+    // The extensions installed with this one.
+    requires: string[];
+    // Ticked from the start (set « par défaut » in the Extensions page).
+    default: boolean;
 }
 
 export type DemoStageStatus = 'pending' | 'running' | 'done' | 'failed';
