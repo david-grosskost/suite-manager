@@ -32,16 +32,6 @@ class ServerFactory extends Factory
     }
 
     /**
-     * A server taken out of service.
-     */
-    public function retired(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'retired_at' => now(),
-        ]);
-    }
-
-    /**
      * A server that stopped answering on its SSH port 20 minutes ago.
      */
     public function unreachable(): static

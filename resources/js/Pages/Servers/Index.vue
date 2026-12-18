@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
+import { LteCard } from '@adminlte/vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DataTable from '@/Components/DataTable.vue';
 import EditButton from '@/Components/EditButton.vue';
-import IconButton from '@/Components/IconButton.vue';
 import PageContent from '@/Components/PageContent.vue';
 import RemoveButton from '@/Components/RemoveButton.vue';
 import ServerReachability from '@/Components/ServerReachability.vue';
@@ -16,16 +16,6 @@ import ServerUsages from '@/Components/ServerUsages.vue';
 import { home } from '@/routes';
 import serverRoutes from '@/routes/servers';
 import type { Server } from '@/types/servers';
-
-defineProps<{
-    counts: Record<StatusFilter, number>;
-}>();
-
-// Servers in service by default; retired ones on demand. The server filters:
-// the tab is a parameter of the list.
-type StatusFilter = 'active' | 'retired';
-const statusFilter = ref<StatusFilter>('active');
-const listParams = computed(() => ({ status: statusFilter.value }));
 
 const table = ref<{ reload: (resetPaging?: boolean) => void } | null>(null);
 
@@ -66,18 +56,18 @@ const columns: ColumnOptions[] = [
     },
 ];
 
-// The page's counts come back with the answer; the rows are asked again.
-function post(url: string): void {
-    router.post(url, {}, { preserveScroll: true, onSuccess: () => table.value?.reload() });
-}
+// Deleting is confirmed in a modal first. The button is disabled while
+// something is installed on the server (its tooltip says what); the server
+// refuses it too.
+const serverToDelete = ref<Server | null>(null);
 
-// Retiring is confirmed in a modal first.
-const serverToRetire = ref<Server | null>(null);
-
-function confirmRetirement(): void {
-    if (serverToRetire.value) {
-        post(serverRoutes.retire.url(serverToRetire.value.id));
-        serverToRetire.value = null;
+function confirmDeletion(): void {
+    if (serverToDelete.value) {
+        router.delete(serverRoutes.destroy.url(serverToDelete.value.id), {
+            preserveScroll: true,
+            onFinish: () => table.value?.reload(),
+        });
+        serverToDelete.value = null;
     }
 }
 </script>
@@ -100,80 +90,50 @@ function confirmRetirement(): void {
                 </Link>
             </template>
 
-            <div class="framed-tabs">
-                <ul class="nav nav-tabs" role="tablist" :aria-label="trans('servers.filter.label')">
-                    <li
-                        v-for="status in ['active', 'retired'] as const"
-                        :key="status"
-                        class="nav-item"
-                        role="presentation"
-                    >
-                        <button
-                            type="button"
-                            class="nav-link"
-                            :class="{ active: statusFilter === status }"
-                            role="tab"
-                            :aria-selected="statusFilter === status"
-                            @click="statusFilter = status"
-                        >
-                            {{ trans(`servers.filter.${status}`) }} ({{ counts[status] }})
-                        </button>
-                    </li>
-                </ul>
+            <LteCard>
+                <DataTable
+                    ref="table"
+                    :url="serverRoutes.data.url()"
+                    :columns="columns"
+                    :options="{ order: [[0, 'asc']] }"
+                >
+                    <template #name="{ rowData }: { rowData: Server }">
+                        <strong>{{ rowData.name }}</strong>
+                        <div class="text-body-secondary small">{{ rowData.host }}</div>
+                    </template>
 
-                <div class="tab-content" role="tabpanel">
-                    <DataTable
-                        ref="table"
-                        :url="serverRoutes.data.url()"
-                        :columns="columns"
-                        :params="listParams"
-                        :options="{ order: [[0, 'asc']] }"
-                    >
-                        <template #name="{ rowData }: { rowData: Server }">
-                            <strong>{{ rowData.name }}</strong>
-                            <div class="text-body-secondary small">{{ rowData.host }}</div>
-                        </template>
+                    <template #hosts="{ rowData }: { rowData: Server }">
+                        <ServerUsages :server="rowData" />
+                    </template>
 
-                        <template #hosts="{ rowData }: { rowData: Server }">
-                            <ServerUsages :server="rowData" />
-                        </template>
+                    <template #reachability="{ rowData }: { rowData: Server }">
+                        <ServerReachability :server="rowData" />
+                    </template>
 
-                        <template #reachability="{ rowData }: { rowData: Server }">
-                            <ServerReachability :server="rowData" />
-                        </template>
-
-                        <template #actions="{ rowData }: { rowData: Server }">
-                            <div class="d-inline-flex gap-1">
-                                <EditButton
-                                    v-if="rowData.can.update"
-                                    :href="serverRoutes.edit.url(rowData.id)"
-                                />
-                                <RemoveButton
-                                    v-if="rowData.can.retire"
-                                    action="deactivate"
-                                    :label="trans('servers.actions.retire')"
-                                    @click="serverToRetire = rowData"
-                                />
-                                <IconButton
-                                    v-if="rowData.can.reactivate"
-                                    icon="bi-arrow-counterclockwise"
-                                    theme="success"
-                                    :label="trans('servers.actions.reactivate')"
-                                    @click="post(serverRoutes.reactivate.url(rowData.id))"
-                                />
-                            </div>
-                        </template>
-                    </DataTable>
-                </div>
-            </div>
+                    <template #actions="{ rowData }: { rowData: Server }">
+                        <div class="d-inline-flex gap-1">
+                            <EditButton
+                                v-if="rowData.can.update"
+                                :href="serverRoutes.edit.url(rowData.id)"
+                            />
+                            <RemoveButton
+                                v-if="rowData.can.delete"
+                                action="delete"
+                                :disabled-reason="rowData.delete_blocked_by"
+                                @click="serverToDelete = rowData"
+                            />
+                        </div>
+                    </template>
+                </DataTable>
+            </LteCard>
         </PageContent>
 
         <ConfirmModal
-            :open="serverToRetire !== null"
-            :title="trans('servers.confirm.title', { name: serverToRetire?.name ?? '' })"
+            :open="serverToDelete !== null"
+            :title="trans('servers.confirm.title', { name: serverToDelete?.name ?? '' })"
             :text="trans('servers.confirm.text')"
-            @close="serverToRetire = null"
-            @confirm="confirmRetirement"
+            @close="serverToDelete = null"
+            @confirm="confirmDeletion"
         />
     </div>
 </template>

@@ -33,12 +33,12 @@ final class StartClientRequest extends FormRequest
      */
     public function rules(): array
     {
-        $active = fn (string $role) => Rule::exists('servers', 'id')->whereNull('retired_at')->where($role, true);
+        $hosting = fn (string $role) => Rule::exists('servers', 'id')->where($role, true);
 
         return [
             'name' => ['required', 'string', 'max:60'],
-            'production_server_id' => ['required', 'integer', $active('hosts_production')],
-            'staging_server_id' => ['required', 'integer', $active('hosts_staging')],
+            'production_server_id' => ['required', 'integer', $hosting('hosts_production')],
+            'staging_server_id' => ['required', 'integer', $hosting('hosts_staging')],
         ];
     }
 

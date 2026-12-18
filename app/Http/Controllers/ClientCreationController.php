@@ -25,7 +25,7 @@ final class ClientCreationController extends Controller
     {
         Gate::authorize('promote', $demo);
 
-        $servers = Server::query()->whereNull('retired_at')->orderBy('name')->get();
+        $servers = Server::query()->orderBy('name')->get();
 
         return Inertia::render('Clients/Create', [
             'demo' => [

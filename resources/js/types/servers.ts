@@ -16,19 +16,37 @@ export interface Server {
     hosts_staging: boolean;
     hosts_production: boolean;
     comment: string | null;
-    is_active: boolean;
     // The last check of its SSH port (null: never checked, always so in local).
     reachability: {
         reachable: boolean | null;
         checked_at: string | null;
         changed_at: string | null;
     };
+    // Why it cannot be deleted (something installed on it); set by the list only.
+    delete_blocked_by: string | null;
     can: {
         update: boolean;
-        retire: boolean;
-        reactivate: boolean;
+        delete: boolean;
         check_reachability: boolean;
     };
+}
+
+// One thing installed on a server: its name, address, state or version, and
+// its page in the Suite Manager.
+export interface Installation {
+    name: string;
+    url: string;
+    state: string;
+    href: string;
+}
+
+// The « Installations » tab of a server (App\Support\Servers\ServerInstallations).
+export interface ServerInstallations {
+    demos: Installation[];
+    stagings: Installation[];
+    productions: Installation[];
+    count: number;
+    error: string | null;
 }
 
 // The fields of the server form (creation and edition).

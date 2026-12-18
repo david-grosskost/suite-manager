@@ -303,7 +303,7 @@ describe('the steps', function (): void {
     it('knows the servers that could take the production over', function (): void {
         fakeCreationGitHub(repositoryExists: true);
         Server::factory()->create(['name' => 'vps-standby', 'host' => 'standby.example.com', 'hosts_production' => true, 'ssh_host_key' => 'ssh-ed25519 AAAAstandby']);
-        Server::factory()->retired()->create(['host' => 'old.example.com', 'hosts_production' => true]);
+        Server::factory()->create(['host' => 'demos-only.example.com', 'hosts_production' => false]);
         $gitHub = MockClient::getGlobal();
 
         runSteps(startedClient());

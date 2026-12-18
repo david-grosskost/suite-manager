@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Clients\ReadClients;
 use App\Models\HostingProvider;
 use App\Models\Server;
 use App\Models\User;
@@ -8,6 +9,9 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function (): void {
     $this->admin = User::factory()->administrator()->create();
     $this->ovh = HostingProvider::factory()->create(['name' => 'OVH']);
+
+    // The list reads the clients in GitHub (what is installed): none here.
+    cache()->put(ReadClients::CACHE_KEY, [], now()->addHour());
 });
 
 /**
@@ -38,7 +42,7 @@ function serverForm(array $fields = []): array
  */
 function serversPage(array $parameters = []): array
 {
-    return ['draw' => 1, 'start' => 0, 'length' => 25, 'status' => 'active', ...$parameters];
+    return ['draw' => 1, 'start' => 0, 'length' => 25, ...$parameters];
 }
 
 describe('access', function (): void {
@@ -50,7 +54,7 @@ describe('access', function (): void {
         $this->actingAs($user)->get(route('servers.data', serversPage()))->assertForbidden();
         $this->actingAs($user)->post(route('servers.store'), serverForm())->assertForbidden();
         $this->actingAs($user)->put(route('servers.update', $server), serverForm())->assertForbidden();
-        $this->actingAs($user)->post(route('servers.retire', $server))->assertForbidden();
+        $this->actingAs($user)->delete(route('servers.destroy', $server))->assertForbidden();
 
         expect(Server::query()->count())->toBe(1);
     });
@@ -69,33 +73,23 @@ describe('access', function (): void {
 });
 
 describe('list', function (): void {
-    it('gives the page the number of servers in each tab', function (): void {
-        Server::factory()->count(2)->create();
-        Server::factory()->retired()->create();
-
+    it('shows the servers page', function (): void {
         $this->actingAs($this->admin)->get(route('servers.index'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Servers/Index')
-                ->where('counts', ['active' => 2, 'retired' => 1]));
+            ->assertInertia(fn (Assert $page) => $page->component('Servers/Index'));
     });
 
-    it('sends the servers of the tab asked for, sorted by name', function (): void {
+    it('sends every server, sorted by name, each deletable when nothing is installed', function (): void {
         Server::factory()->create(['name' => 'vps-ovh']);
         Server::factory()->create(['name' => 'vps-hostinger']);
-        Server::factory()->retired()->create(['name' => 'vps-old']);
 
         $this->actingAs($this->admin)->getJson(route('servers.data', serversPage()))
             ->assertOk()
             ->assertJsonPath('recordsTotal', 2)
             ->assertJsonPath('data.0.name', 'vps-hostinger')
             ->assertJsonPath('data.1.name', 'vps-ovh')
-            ->assertJsonPath('data.0.can.retire', true);
-
-        $this->actingAs($this->admin)->getJson(route('servers.data', serversPage(['status' => 'retired'])))
-            ->assertJsonPath('recordsTotal', 1)
-            ->assertJsonPath('data.0.name', 'vps-old')
-            ->assertJsonPath('data.0.can.reactivate', true);
+            ->assertJsonPath('data.0.can.delete', true)
+            ->assertJsonPath('data.0.delete_blocked_by', null);
     });
 
     it('searches the name, the address and the provider', function (): void {
@@ -110,9 +104,9 @@ describe('list', function (): void {
         $search('ovh')->assertJsonPath('recordsFiltered', 1)->assertJsonPath('data.0.name', 'vps-ovh');
     });
 
-    it('sends the servers of one provider, in service and retired', function (): void {
+    it('sends the servers of one provider', function (): void {
         Server::factory()->for($this->ovh)->create(['name' => 'vps-a']);
-        Server::factory()->for($this->ovh)->retired()->create(['name' => 'vps-b']);
+        Server::factory()->for($this->ovh)->create(['name' => 'vps-b']);
         Server::factory()->for(HostingProvider::factory())->create(['name' => 'vps-c']);
 
         $this->actingAs($this->admin)
@@ -120,14 +114,10 @@ describe('list', function (): void {
             ->assertOk()
             ->assertJsonPath('recordsTotal', 2)
             ->assertJsonPath('data.0.name', 'vps-a')
-            ->assertJsonPath('data.0.is_active', true)
-            ->assertJsonPath('data.1.name', 'vps-b')
-            ->assertJsonPath('data.1.is_active', false);
+            ->assertJsonPath('data.1.name', 'vps-b');
     });
 
-    it('refuses a list without a tab or a provider, or with an unknown provider', function (): void {
-        $this->actingAs($this->admin)->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 25]))
-            ->assertJsonValidationErrors('status');
+    it('refuses an unknown provider', function (): void {
         $this->actingAs($this->admin)->getJson(route('servers.data', serversPage(['hosting_provider_id' => 999])))
             ->assertJsonValidationErrors('hosting_provider_id');
     });
@@ -174,8 +164,7 @@ describe('create', function (): void {
             ->and($server->hosts_demos)->toBeTrue()
             ->and($server->hosts_staging)->toBeFalse()
             ->and($server->hosts_production)->toBeTrue()
-            ->and($server->comment)->toBeNull()
-            ->and($server->isActive())->toBeTrue();
+            ->and($server->comment)->toBeNull();
     });
 
     it('keeps the comment, without surrounding spaces, and shows it in the edit form', function (): void {
@@ -234,7 +223,7 @@ describe('create', function (): void {
     });
 
     it('refuses a name or an address already taken', function (): void {
-        Server::factory()->retired()->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com']);
+        Server::factory()->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com']);
 
         $this->actingAs($this->admin)->post(route('servers.store'), serverForm())
             ->assertSessionHasErrors(['name', 'host']);
@@ -270,21 +259,5 @@ describe('edit', function (): void {
 
         $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['name' => 'vps-hostinger']))
             ->assertSessionHasErrors('name');
-    });
-});
-
-describe('retire and reactivate', function (): void {
-    it('takes a server out of service and back', function (): void {
-        $server = Server::factory()->create(['name' => 'vps-ovh']);
-
-        $this->actingAs($this->admin)->post(route('servers.retire', $server))
-            ->assertInertiaFlash('success', 'Le serveur vps-ovh est retiré du service.');
-        expect($server->refresh()->isActive())->toBeFalse();
-
-        $this->actingAs($this->admin)->post(route('servers.retire', $server))->assertForbidden();
-
-        $this->actingAs($this->admin)->post(route('servers.reactivate', $server))
-            ->assertInertiaFlash('success', 'Le serveur vps-ovh est remis en service.');
-        expect($server->refresh()->isActive())->toBeTrue();
     });
 });

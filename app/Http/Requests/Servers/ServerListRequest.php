@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests\Servers;
 
-use App\Enums\ServerStatus;
 use App\Http\Requests\DataTableRequest;
 use App\Models\HostingProvider;
 use Illuminate\Validation\Rule;
 
 /**
- * A page of the servers list: one tab (status), or the servers of one hosting
- * provider, in service and retired together.
+ * A page of the servers list: all of them, or the servers of one hosting
+ * provider.
  */
 final class ServerListRequest extends DataTableRequest
 {
@@ -29,24 +28,15 @@ final class ServerListRequest extends DataTableRequest
     }
 
     /**
-     * The tab shown or the provider.
+     * The provider, if any.
      *
      * @return array<string, array<mixed>>
      */
     protected function filterRules(): array
     {
         return [
-            'status' => ['required_without:hosting_provider_id', Rule::enum(ServerStatus::class)],
             'hosting_provider_id' => ['integer', Rule::exists(HostingProvider::class, 'id')],
         ];
-    }
-
-    /**
-     * The tab shown, or null for all the servers of a provider.
-     */
-    public function status(): ?ServerStatus
-    {
-        return $this->enum('status', ServerStatus::class);
     }
 
     /**

@@ -75,9 +75,8 @@ describe('check', function (): void {
 });
 
 describe('command', function (): void {
-    it('checks every server in service, not the retired ones', function (): void {
+    it('checks every server', function (): void {
         $silent = Server::factory()->create(['name' => 'vps-two', 'host' => 'vps-two.example.com']);
-        $retired = Server::factory()->retired()->create(['host' => 'old.example.com']);
         $probe = fakeProbe(PortAnswer::Open, ['vps-two.example.com' => PortAnswer::Refused]);
 
         $this->artisan('servers:check-reachability')
@@ -92,8 +91,7 @@ describe('command', function (): void {
 
         expect(array_column($probe->knocks, 'host'))->toBe(['vps-one.example.com', 'vps-two.example.com'])
             ->and($this->server->refresh()->reachable)->toBeTrue()
-            ->and($silent->refresh()->reachable)->toBeFalse()
-            ->and($retired->refresh()->reachable)->toBeNull();
+            ->and($silent->refresh()->reachable)->toBeFalse();
     });
 
     it('runs every 5 minutes, in production only, never twice at once', function (): void {
@@ -112,7 +110,7 @@ describe('servers pages', function (): void {
         $admin = User::factory()->administrator()->create();
         $this->server->forceFill(['reachable' => false, 'reachability_checked_at' => now(), 'reachability_changed_at' => now()])->save();
 
-        $this->actingAs($admin)->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 10, 'status' => 'active']))
+        $this->actingAs($admin)->getJson(route('servers.data', ['draw' => 1, 'start' => 0, 'length' => 10]))
             ->assertOk()
             ->assertJsonPath('data.0.reachability.reachable', false)
             ->assertJsonPath('data.0.reachability.checked_at', $this->server->reachability_checked_at?->toIso8601String());
@@ -139,14 +137,10 @@ describe('servers pages', function (): void {
             ])));
     });
 
-    it('refuses the check to people who do not manage servers, and on a retired server', function (): void {
+    it('refuses the check to people who do not manage servers', function (): void {
         $probe = fakeProbe();
 
         $this->actingAs(User::factory()->withPermissions(PermissionName::ViewAllDemos)->create())
-            ->post(route('servers.reachability', $this->server))->assertForbidden();
-
-        $this->server->forceFill(['retired_at' => now()])->save();
-        $this->actingAs(User::factory()->administrator()->create())
             ->post(route('servers.reachability', $this->server))->assertForbidden();
 
         expect($probe->knocks)->toBe([]);

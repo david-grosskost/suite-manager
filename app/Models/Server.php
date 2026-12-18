@@ -26,7 +26,6 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $reachability_checked_at
  * @property Carbon|null $reachability_changed_at since when it answers, or does not
  * @property string|null $comment free notes of the administrators
- * @property Carbon|null $retired_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -47,7 +46,6 @@ class Server extends Model
             'hosts_demos' => 'boolean',
             'hosts_staging' => 'boolean',
             'hosts_production' => 'boolean',
-            'retired_at' => 'datetime',
             'reachable' => 'boolean',
             'reachability_checked_at' => 'datetime',
             'reachability_changed_at' => 'datetime',
@@ -62,14 +60,6 @@ class Server extends Model
     public function hostingProvider(): BelongsTo
     {
         return $this->belongsTo(HostingProvider::class);
-    }
-
-    /**
-     * Whether the server is in service (not retired by an administrator).
-     */
-    public function isActive(): bool
-    {
-        return $this->retired_at === null;
     }
 
     /**

@@ -9,7 +9,7 @@ import ServerUsages from '@/Components/ServerUsages.vue';
 import serverRoutes from '@/routes/servers';
 import type { Server } from '@/types/servers';
 
-// The servers rented from a provider, in service and retired: the rows are
+// The servers rented from a provider: the rows are
 // asked to the server when this component appears. Each name leads to the
 // server's page.
 const props = defineProps<{
@@ -31,12 +31,6 @@ const columns: ColumnOptions[] = [
         data: null,
         orderable: false,
         render: { display: '#hosts' },
-    },
-    {
-        title: trans('servers.fields.status'),
-        data: null,
-        orderable: false,
-        render: { display: '#status' },
     },
 ];
 
@@ -65,12 +59,6 @@ function visit(url: string): void {
 
         <template #hosts="{ rowData }: { rowData: Server }">
             <ServerUsages :server="rowData" />
-        </template>
-
-        <template #status="{ rowData }: { rowData: Server }">
-            <span :class="`badge text-bg-${rowData.is_active ? 'success' : 'secondary'}`">
-                {{ trans(`servers.status.${rowData.is_active ? 'active' : 'retired'}`) }}
-            </span>
         </template>
     </DataTable>
 </template>

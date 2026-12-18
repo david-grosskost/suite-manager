@@ -111,8 +111,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [ServerController::class, 'store'])->name('store');
         Route::get('/{server}/edit', [ServerController::class, 'edit'])->name('edit');
         Route::put('/{server}', [ServerController::class, 'update'])->name('update');
-        Route::post('/{server}/retire', [ServerController::class, 'retire'])->name('retire');
-        Route::post('/{server}/reactivate', [ServerController::class, 'reactivate'])->name('reactivate');
+        Route::delete('/{server}', [ServerController::class, 'destroy'])->name('destroy');
         Route::post('/{server}/reachability', [ServerController::class, 'checkReachability'])->name('reachability');
     });
 
