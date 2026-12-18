@@ -9,6 +9,7 @@ import SidebarLink from '@/Components/SidebarLink.vue';
 import { configuration, home, logout } from '@/routes';
 import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
+import extensionRoutes from '@/routes/extensions';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import profileRoutes from '@/routes/profile';
 import serverRoutes from '@/routes/servers';
@@ -43,6 +44,12 @@ const menu = computed<MenuNode[]>(() => {
                 text: trans('common.menu.demos'),
                 href: demoRoutes.index.url(),
                 icon: 'bi-display',
+            },
+            can.manage_extensions && {
+                type: 'item',
+                text: trans('common.menu.extensions'),
+                href: extensionRoutes.index.url(),
+                icon: 'bi-puzzle',
             },
             // Every tab of the page lives under this address.
             can.manage_repositories && {

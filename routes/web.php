@@ -7,6 +7,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientCreationController;
 use App\Http\Controllers\ClientMailController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\ExtensionController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RepositorySettingsController;
@@ -90,6 +91,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/{slug}/extensions', [ClientActionController::class, 'createExtensions'])->name('extensions.create')->where('slug', ClientState::SLUG_PATTERN);
             Route::post('/{slug}/extensions', [ClientActionController::class, 'extensions'])->name('extensions.store')->where('slug', ClientState::SLUG_PATTERN);
         });
+    });
+
+    Route::middleware('permission:extensions.manage')->prefix('extensions')->name('extensions.')->group(function () {
+        Route::get('/', [ExtensionController::class, 'index'])->name('index');
+        Route::get('/data', [ExtensionController::class, 'data'])->name('data');
+        Route::post('/sync', [ExtensionController::class, 'sync'])->name('sync');
+        Route::patch('/{extension}', [ExtensionController::class, 'update'])->name('update');
     });
 
     Route::middleware('permission:users.manage')->prefix('users')->name('users.')->group(function () {

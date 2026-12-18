@@ -3,7 +3,6 @@
 namespace App\Actions\Clients\Creation;
 
 use App\Enums\ClientRunStatus;
-use App\Enums\DemoExtension;
 use App\Exceptions\ClientStepFailed;
 use App\Http\Integrations\GitHub\Data\DispatchedRun;
 use App\Http\Integrations\GitHub\Data\PullRequest;
@@ -67,14 +66,13 @@ final class InitializeClient
     }
 
     /**
-     * The extensions of the demo: the core's own (upstream-fixes,
-     * french-locale) are installed everywhere and never in DemoExtension.
+     * The extensions of the demo, in their order of installation: the core's
+     * own (upstream-fixes, french-locale) are installed everywhere and never
+     * among them.
      */
     public function extensions(Client $client): string
     {
-        $extensions = $client->demo?->extensions->map(fn (DemoExtension $extension): string => $extension->value)->all() ?? [];
-
-        return implode(' ', $extensions);
+        return $client->demo?->extensionList() ?? '';
     }
 
     /**

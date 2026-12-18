@@ -9,6 +9,7 @@ return [
         'projects' => 'Projets',
         'clients' => 'Clients',
         'demos' => 'Démos',
+        'extensions' => 'Extensions',
         'configuration' => 'Configuration',
         'hosting' => 'Hébergement',
         'servers' => 'Serveurs',

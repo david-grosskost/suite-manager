@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\DemoExtension;
 use App\Enums\DemoStageStatus;
 use App\Http\Integrations\GitHub\Data\WorkflowJob;
 use App\Models\Demo;
@@ -33,11 +32,6 @@ it('hashes a password in the format SuiteCRM stores', function (): void {
     expect($hash)->toMatch('/^\$2[aby]\$\d{2}\$[.\/A-Za-z0-9]{53}$/')
         // md5 of "secret".
         ->and(password_verify('5ebe2294ecd0e0f08eab7690d2a6ee69', $hash))->toBeTrue();
-});
-
-it('adds the extension another one needs, before it', function (): void {
-    expect(DemoExtension::withRequirements([DemoExtension::Pwa, DemoExtension::FrenchCompanyValidation]))
-        ->toBe([DemoExtension::FrenchCompanyFields, DemoExtension::FrenchCompanyValidation, DemoExtension::Pwa]);
 });
 
 it('reads the state of a stage from its job', function (string $status, ?string $conclusion, DemoStageStatus $expected): void {

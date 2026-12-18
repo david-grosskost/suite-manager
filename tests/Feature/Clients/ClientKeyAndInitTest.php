@@ -3,7 +3,6 @@
 use App\Enums\ClientRunStatus;
 use App\Enums\ClientStep;
 use App\Enums\ClientStepStatus;
-use App\Enums\DemoExtension;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetFileContent;
@@ -55,9 +54,8 @@ beforeEach(function (): void {
     Server::factory()->create(['name' => 'vps-b', 'host' => 'standby.example.com', 'hosts_production' => true, 'ssh_host_key' => 'ssh-ed25519 AAAAstandby']);
 
     Storage::disk('public')->put('logos/atelier.png', 'png');
-    $this->demo = Demo::factory()->ready()->create([
+    $this->demo = Demo::factory()->ready()->withExtensions(['pwa', 'custom-theme'])->create([
         'client_name' => 'Atelier Martin', 'slug' => 'atelier-martin', 'server_id' => $demoServer->id, 'user_id' => $this->admin->id,
-        'extensions' => [DemoExtension::Pwa, DemoExtension::CustomTheme],
         'logo_url' => Storage::disk('public')->url('logos/atelier.png'),
     ]);
 

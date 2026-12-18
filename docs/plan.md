@@ -332,7 +332,7 @@ pas : on les ajoutera avec leur écran.
 - **Projets**
   - Clients
   - Démos
-  - *Extensions*
+  - Extensions
   - Configuration : onglets « Dépôts GitHub » et « Fusions automatiques »
     (`/configuration/repositories`, `/configuration/auto-merge` ; les anciennes adresses
     `/repositories` et `/auto-merge` y redirigent)
@@ -351,3 +351,24 @@ pas : on les ajoutera avec leur écran.
 Listes sans onglets. Un serveur n'est plus « retiré » : il est **supprimé**, seulement si rien
 n'y est installé (démo, préproduction ou production d'un client, lue dans GitHub ; tant que
 GitHub ne répond pas, aucun ne l'est), et sa fiche a un onglet « Installations ».
+
+## Les extensions (18 décembre 2026)
+
+Elles ne sont plus une enum (`DemoExtension`, supprimée) mais la table `extensions`, lue
+dans GitHub par `php artisan extensions:sync` : chaque nuit en production (4 h 47), ou
+« Synchroniser maintenant » dans **Projets › Extensions** (permission `extensions.manage`,
+donnée à tous les rôles).
+
+- Dépôts `suitecrm-ext-*` de l'installation de la GitHub App (sans
+  `suitecrm-extension-template`). Pour chacun : `composer.json` (paquet, description, et
+  les `…/suitecrm-ext-*` de son `require` comme dépendances), titre du README (nom affiché
+  tant qu'il n'a pas été changé ici) et dernière release.
+- « Fournie par le core » : `extra.suitecrm.required-extensions` du `composer.json` de
+  `suitecrm-core`. Toujours installée, jamais proposée.
+- Le nom changé ici, « par défaut » et « active » ne sont jamais écrasés. Une extension qui
+  disparaît de GitHub est désactivée et gardée ; si elle revient, on la réactive à la main.
+- Formulaire de démo : extensions actives, celles « par défaut » cochées d'office. Les
+  dépendances sont ajoutées avant l'extension qui en a besoin (démo, « Installer des
+  extensions », préproduction).
+- Les démos gardent leurs extensions : la migration remplit `demo_extension` depuis
+  l'ancienne colonne `demos.extensions`. Les noms de l'enum sont repris (et gardés).

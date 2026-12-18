@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\DemoExtension;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStage;
 use App\Enums\DemoStatus;
@@ -13,12 +12,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 
 /**
  * A SuiteCRM demo created for a prospect by the platform's workflows.
@@ -33,7 +32,7 @@ use Illuminate\Support\Collection;
  * @property string|null $prospect_first_name
  * @property string $prospect_last_name
  * @property string $prospect_email
- * @property Collection<int, DemoExtension> $extensions
+ * @property-read Collection<int, Extension> $extensions in the order of installation
  * @property bool $demo_data
  * @property string|null $logo_url
  * @property string|null $mailpit_password the mailbox's password (decrypted), null: chosen on the server
@@ -50,7 +49,7 @@ use Illuminate\Support\Collection;
  */
 #[Fillable([
     'client_name', 'slug', 'server_id', 'user_id', 'prospect_first_name', 'prospect_last_name', 'prospect_email',
-    'extensions', 'demo_data', 'logo_url', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks', 'promoted_at',
+    'demo_data', 'logo_url', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks', 'promoted_at',
 ])]
 #[Hidden(['mailpit_password'])]
 class Demo extends Model
@@ -76,7 +75,6 @@ class Demo extends Model
     protected function casts(): array
     {
         return [
-            'extensions' => AsEnumCollection::of(DemoExtension::class),
             'demo_data' => 'boolean',
             'mailpit_password' => 'encrypted',
             'status' => DemoStatus::class,
@@ -149,11 +147,33 @@ class Demo extends Model
     }
 
     /**
+     * Its extensions, in the order of installation (each one after those it needs).
+     *
+     * @return BelongsToMany<Extension, $this>
+     */
+    public function extensions(): BelongsToMany
+    {
+        return $this->belongsToMany(Extension::class)->orderByPivot('id');
+    }
+
+    /**
      * Its extensions as the workflows take them: "custom-theme pwa".
      */
     public function extensionList(): string
     {
-        return $this->extensions->map(fn (DemoExtension $extension): string => $extension->value)->implode(' ');
+        return $this->extensions->pluck('slug')->implode(' ');
+    }
+
+    /**
+     * Give it these extensions, in this order (slugs not known are left out).
+     *
+     * @param  list<string>  $slugs
+     */
+    public function setExtensions(array $slugs): void
+    {
+        $this->extensions()->detach();
+        $this->extensions()->attach(Extension::inOrder($slugs)->modelKeys());
+        $this->unsetRelation('extensions');
     }
 
     /**

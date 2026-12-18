@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\DemoExtension;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
@@ -21,10 +20,9 @@ beforeEach(function (): void {
     $this->app->instance(GitHubCredentials::class, new FakeGitHubCredentials);
     config(['services.github.owner' => 'example']);
     $this->creator = User::factory()->limitedToOwnDemos()->create();
-    $this->demo = Demo::factory()->ready()->for($this->creator, 'creator')->create([
+    $this->demo = Demo::factory()->ready()->for($this->creator, 'creator')->withExtensions(['french-company-fields', 'pwa'])->create([
         'slug' => 'atelier-martin',
         'prospect_first_name' => 'Claire',
-        'extensions' => [DemoExtension::FrenchCompanyFields, DemoExtension::Pwa],
         'logo_url' => 'https://suite-manager.example.com/storage/logos/a.png',
         'run_id' => 1,
         'stages' => [
