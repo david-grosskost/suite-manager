@@ -14,13 +14,13 @@ use Illuminate\Support\Carbon;
 
 /**
  * A SuiteCRM extension (repository suitecrm-ext-<slug>), read from GitHub by
- * extensions:sync. Its name, « par défaut » and « active » are set in the
+ * extensions:sync. Its « par défaut » and « active » are set in the
  * Extensions page and never overwritten by the synchronisation.
  *
  * @property int $id
  * @property string $slug french-company-fields, as the workflows take it
  * @property string $name
- * @property bool $name_customized set in the page: the synchronisation keeps it
+ * @property bool $name_customized chosen by hand (the former enum's names): the synchronisation keeps it
  * @property string|null $description
  * @property string|null $package the Composer package: owner/suitecrm-ext-<slug>
  * @property string|null $repository suitecrm-ext-<slug>

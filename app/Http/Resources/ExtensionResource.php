@@ -47,7 +47,8 @@ final class ExtensionResource extends JsonResource
             'released_at' => $this->released_at?->toIso8601String(),
             'requires' => $this->requires,
             'provided_by_core' => $this->provided_by_core,
-            'is_default' => $this->is_default,
+            // The core's are installed everywhere: by default, always.
+            'is_default' => $this->is_default || $this->provided_by_core,
             'active' => $this->active,
             'missing' => $this->missing_since !== null,
         ];
