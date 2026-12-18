@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.2.0](https://github.com/david-grosskost/suite-manager/compare/v0.1.0...v0.2.0) (2026-12-18)
+
+
+### Features
+
+* check a server without reloading its page ([4c4c52a](https://github.com/david-grosskost/suite-manager/commit/4c4c52a324d74f4aec880bc47f050e544c49e16f))
+* check a server's projects when deleting it, not in the list ([37b3da2](https://github.com/david-grosskost/suite-manager/commit/37b3da21aeb72dd81b0050b77f4cc1db4ca36f13))
+* check and delete servers without reloading the page ([b13c435](https://github.com/david-grosskost/suite-manager/commit/b13c435fdd9bf6571d7dcac3c8d8b525ceca2c35))
+* delete servers with nothing installed instead of retiring them ([0c19cd6](https://github.com/david-grosskost/suite-manager/commit/0c19cd645c1934d7863f1e87181c813c2f52baf5))
+* delete servers with nothing installed instead of retiring them ([743a9e1](https://github.com/david-grosskost/suite-manager/commit/743a9e1b40d4c3b5a36cc66c4fb73203201b6745))
+* group the sidebar menu and gather the configuration pages ([549802c](https://github.com/david-grosskost/suite-manager/commit/549802ce18d696780347db4c1dffd3971b3d21e4))
+* group the sidebar menu and gather the configuration pages ([9a2d598](https://github.com/david-grosskost/suite-manager/commit/9a2d5982ec4fcfb5ee3e047d50ca15bf663ff413))
+* keep the extensions in the database, read from GitHub ([1ad05ff](https://github.com/david-grosskost/suite-manager/commit/1ad05ffd7d71a8ef1e7b00705be421bff4a08ff0))
+* keep the extensions in the database, read from GitHub ([e420257](https://github.com/david-grosskost/suite-manager/commit/e420257ac2f87d6e9f43d2559169b41eec00d557))
+* save extension settings without reloading the list ([0fbbc30](https://github.com/david-grosskost/suite-manager/commit/0fbbc30611d0b99d619a8bfd32098b34b60767cf))
+* save extension settings without reloading the list ([bb1ac92](https://github.com/david-grosskost/suite-manager/commit/bb1ac926b18aac37885faeea5e0e0f0a5cc2bca9))
+
+
+### Bug Fixes
+
+* say which extension preference was saved ([22ef02d](https://github.com/david-grosskost/suite-manager/commit/22ef02d320c62c0edd8c923c817b598e19c0fa4b))
+* show every toast, even the same message twice ([ad57fa4](https://github.com/david-grosskost/suite-manager/commit/ad57fa46e999a4d83a8643ec2cefd3e1f5e2cf8e))
+* wait for a client's first version at 1.0.0 ([eb82732](https://github.com/david-grosskost/suite-manager/commit/eb82732ebdded3da76a91473ac985ecd0ccbba5d))
+* wait for a client's first version at 1.0.0 ([4135cb2](https://github.com/david-grosskost/suite-manager/commit/4135cb24a4b3d16b42ab089c126157ec3b391e60))
+
 ## 0.1.0 (2026-12-17)
 
 
