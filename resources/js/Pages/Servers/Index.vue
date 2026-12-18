@@ -82,10 +82,12 @@ async function confirmDeletion(): Promise<void> {
             http.delete(serverRoutes.destroy.url(server.id)),
             minimum,
         ]);
-        router.flash(result.deleted ? { success: result.message } : { error: result.message });
+        router.flash(() =>
+            result.deleted ? { success: result.message } : { error: result.message },
+        );
     } catch {
         await minimum;
-        router.flash({ error: trans('servers.flash.delete_failed') });
+        router.flash(() => ({ error: trans('servers.flash.delete_failed') }));
     } finally {
         deleting.value = false;
         table.value?.reload();

@@ -2,9 +2,9 @@
 import type { ColumnOptions } from 'datatables.net-bs5';
 import DataTablesCore from 'datatables.net-bs5';
 import { LteCard } from '@adminlte/vue';
-import { Head, router, usePoll } from '@inertiajs/vue3';
+import { Head, router, useHttp, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
 
 import DataTable from '@/Components/DataTable.vue';
 import PageContent from '@/Components/PageContent.vue';
@@ -68,32 +68,41 @@ const columns: ColumnOptions[] = [
     },
 ];
 
-// Every change is saved at once, then the rows are read again.
-function save(
-    extension: Extension,
-    changes: Partial<Pick<Extension, 'name' | 'is_default' | 'active'>>,
-): void {
-    router.patch(extensionRoutes.update.url(extension.id), changes, {
-        preserveScroll: true,
-        preserveState: true,
-        onFinish: () => table.value?.reload(),
-    });
+// « Par défaut » and « active » are saved at once, without a visit (useHttp)
+// nor reading the rows again: the row keeps the saved values here, and the
+// message shows as a toast. While one is saved, the others wait (disabled).
+type Setting = 'is_default' | 'active';
+
+interface SavedSetting {
+    message: string;
+    extension: Extension;
 }
 
-// The name is changed in its cell.
-const editing = ref<number | null>(null);
-const draft = ref('');
+const saved = reactive<Record<number, Pick<Extension, Setting>>>({});
+const http = useHttp<Partial<Record<Setting, boolean>>, SavedSetting>({});
 
-function rename(extension: Extension): void {
-    editing.value = extension.id;
-    draft.value = extension.name;
+function value(extension: Extension, setting: Setting): boolean {
+    return saved[extension.id]?.[setting] ?? extension[setting];
 }
 
-function saveName(extension: Extension): void {
-    const name = draft.value.trim();
-    editing.value = null;
-    if (name !== '' && name !== extension.name) {
-        save(extension, { name });
+async function save(extension: Extension, setting: Setting, event: Event): Promise<void> {
+    const checkbox = event.target as HTMLInputElement;
+    const wanted = checkbox.checked;
+
+    try {
+        const result = await http
+            .transform(() => ({ [setting]: wanted }))
+            .patch(extensionRoutes.update.url(extension.id));
+        saved[extension.id] = {
+            is_default: result.extension.is_default,
+            active: result.extension.active,
+        };
+        router.flash(() => ({ success: result.message }));
+    } catch {
+        checkbox.checked = !wanted;
+        router.flash(() => ({
+            error: trans('extensions.index.save_failed', { name: extension.name }),
+        }));
     }
 }
 
@@ -107,6 +116,8 @@ watch(running, (isRunning, wasRunning) => {
     } else {
         stop();
         if (wasRunning) {
+            // The rows read again carry the saved settings.
+            Object.keys(saved).forEach((id) => delete saved[Number(id)]);
             table.value?.reload();
         }
     }
@@ -190,55 +201,18 @@ function day(date: string): string {
                     :options="{ order: [[0, 'asc']] }"
                 >
                     <template #name="{ rowData }: { rowData: Extension }">
-                        <form
-                            v-if="editing === rowData.id"
-                            class="d-flex gap-1"
-                            @submit.prevent="saveName(rowData)"
+                        <span class="fw-semibold">{{ rowData.name }}</span>
+                        <code class="d-block small">{{ rowData.slug }}</code>
+                        <span
+                            v-if="rowData.provided_by_core"
+                            class="badge text-bg-info"
+                            :title="trans('extensions.index.core_help')"
                         >
-                            <input
-                                v-model="draft"
-                                type="text"
-                                class="form-control form-control-sm"
-                                maxlength="100"
-                                :aria-label="trans('extensions.fields.name')"
-                                @keydown.escape="editing = null"
-                            />
-                            <button
-                                type="submit"
-                                class="btn btn-sm btn-primary"
-                                :title="trans('extensions.index.save')"
-                            >
-                                <i class="bi bi-check-lg" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{
-                                    trans('extensions.index.save')
-                                }}</span>
-                            </button>
-                        </form>
-                        <template v-else>
-                            <span class="fw-semibold">{{ rowData.name }}</span>
-                            <button
-                                type="button"
-                                class="btn btn-link btn-sm p-0 ms-1 align-baseline"
-                                :title="trans('extensions.index.rename')"
-                                @click="rename(rowData)"
-                            >
-                                <i class="bi bi-pencil" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{
-                                    trans('extensions.index.rename')
-                                }}</span>
-                            </button>
-                            <code class="d-block small">{{ rowData.slug }}</code>
-                            <span
-                                v-if="rowData.provided_by_core"
-                                class="badge text-bg-info"
-                                :title="trans('extensions.index.core_help')"
-                            >
-                                {{ trans('extensions.index.core') }}
-                            </span>
-                            <span v-if="rowData.missing" class="badge text-bg-warning">
-                                {{ trans('extensions.index.missing') }}
-                            </span>
-                        </template>
+                            {{ trans('extensions.index.core') }}
+                        </span>
+                        <span v-if="rowData.missing" class="badge text-bg-warning">
+                            {{ trans('extensions.index.missing') }}
+                        </span>
                     </template>
 
                     <template #version="{ rowData }: { rowData: Extension }">
@@ -266,10 +240,15 @@ function day(date: string): string {
                         <input
                             type="checkbox"
                             class="form-check-input"
-                            :checked="rowData.is_default"
-                            :disabled="rowData.provided_by_core"
+                            :checked="value(rowData, 'is_default')"
+                            :disabled="rowData.provided_by_core || http.processing"
+                            :title="
+                                rowData.provided_by_core
+                                    ? trans('extensions.index.core_help')
+                                    : undefined
+                            "
                             :aria-label="`${trans('extensions.fields.is_default')} : ${rowData.name}`"
-                            @change="save(rowData, { is_default: !rowData.is_default })"
+                            @change="save(rowData, 'is_default', $event)"
                         />
                     </template>
 
@@ -279,9 +258,10 @@ function day(date: string): string {
                                 type="checkbox"
                                 role="switch"
                                 class="form-check-input"
-                                :checked="rowData.active"
+                                :checked="value(rowData, 'active')"
+                                :disabled="http.processing"
                                 :aria-label="`${trans('extensions.fields.active')} : ${rowData.name}`"
-                                @change="save(rowData, { active: !rowData.active })"
+                                @change="save(rowData, 'active', $event)"
                             />
                         </div>
                     </template>

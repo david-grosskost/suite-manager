@@ -18,10 +18,10 @@ use Saloon\Exceptions\Request\Statuses\NotFoundException;
  * Brings the extensions in line with the suitecrm-ext-* repositories of the
  * GitHub App's installation: for each one, its composer.json (package,
  * description, the extensions it requires), the title of its README (the
- * name, until one is set in the page) and its latest release. The core's
+ * name, unless it was chosen by hand) and its latest release. The core's
  * composer.json tells which ones come with it (extra.suitecrm.required-extensions).
  *
- * The name set in the page, « par défaut » and « active » are never changed,
+ * A name chosen by hand, « par défaut » and « active » are never changed,
  * except that an extension no longer found is deactivated (kept, not deleted).
  */
 final class SyncExtensions

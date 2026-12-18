@@ -47,25 +47,43 @@ describe('page', function (): void {
         $this->actingAs($user)->patch(route('extensions.update', Extension::query()->first()), ['active' => false])->assertForbidden();
     });
 
-    it('saves the name, « par défaut » and « active »', function (): void {
+    it('saves « par défaut » and « active », and answers with the saved row', function (): void {
         $extension = Extension::query()->where('slug', 'pwa')->sole();
-        $extension->update(['name_customized' => false]);
 
         $this->actingAs($this->salesperson)
-            ->patch(route('extensions.update', $extension), ['is_default' => true])
-            ->assertRedirect(route('extensions.index'));
+            ->patchJson(route('extensions.update', $extension), ['is_default' => true])
+            ->assertOk()
+            ->assertJsonPath('message', 'Préférence pour l’extension « Application mobile » enregistrée.')
+            ->assertJsonPath('extension.is_default', true)
+            ->assertJsonPath('extension.active', true);
+
+        $this->actingAs($this->salesperson)
+            ->patchJson(route('extensions.update', $extension), ['active' => false])
+            ->assertJsonPath('extension.active', false);
 
         expect($extension->refresh()->is_default)->toBeTrue()
-            ->and($extension->name_customized)->toBeFalse();
+            ->and($extension->active)->toBeFalse();
+    });
 
-        $this->actingAs($this->salesperson)->patch(route('extensions.update', $extension), ['name' => ' Appli mobile ', 'active' => false]);
+    it('no longer changes the name', function (): void {
+        $extension = Extension::query()->where('slug', 'pwa')->sole();
 
-        expect($extension->refresh()->name)->toBe('Appli mobile')
-            ->and($extension->name_customized)->toBeTrue()
-            ->and($extension->active)->toBeFalse()
-            ->and($extension->is_default)->toBeTrue();
+        $this->actingAs($this->salesperson)->patchJson(route('extensions.update', $extension), ['name' => 'Autre nom'])->assertOk();
 
-        $this->actingAs($this->salesperson)->patch(route('extensions.update', $extension), ['name' => ''])->assertSessionHasErrors('name');
+        expect($extension->refresh()->name)->toBe('Application mobile');
+    });
+
+    it('shows the core\'s extensions « par défaut », and does not let it be changed', function (): void {
+        $locale = Extension::query()->where('slug', 'french-locale')->sole();
+
+        $this->actingAs($this->salesperson)
+            ->getJson(route('extensions.data', ['draw' => 1, 'start' => 0, 'length' => 25, 'search' => 'french-locale']))
+            ->assertJsonPath('data.0.provided_by_core', true)
+            ->assertJsonPath('data.0.is_default', true);
+
+        $this->actingAs($this->salesperson)
+            ->patchJson(route('extensions.update', $locale), ['is_default' => false])
+            ->assertJsonValidationErrors('is_default');
     });
 
     it('queues a synchronisation, once at a time', function (): void {

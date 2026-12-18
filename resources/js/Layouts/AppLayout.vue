@@ -3,7 +3,7 @@ import type { MenuNode, TopbarUser } from '@adminlte/vue';
 import { LteDashboardLayout, LteToast } from '@adminlte/vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import SidebarLink from '@/Components/SidebarLink.vue';
 import { configuration, home, logout } from '@/routes';
@@ -152,26 +152,31 @@ function signOut(): void {
     router.post(logout.url());
 }
 
-// Message of the last action (Inertia::flash), shown as a toast at the top right
-// that closes by itself. It opens after the first render: LteToast starts its
-// timer only when it is opened.
+// Message of the last action, shown as a toast at the top right that closes by
+// itself: sent by the server (Inertia::flash) or set in the page after a
+// request without a visit (router.flash). Inertia's « flash » event comes each
+// time, even with the same message as before. The toast opens after a render:
+// LteToast starts its timer only when it is opened.
 const flashMessage = ref<string | null>(null);
 const flashIsError = ref(false);
 const flashOpen = ref(false);
-watch(
-    () => page.flash.error ?? page.flash.success,
-    (message) => {
-        flashOpen.value = false;
-        flashMessage.value = message ?? null;
-        flashIsError.value = page.flash.error !== undefined;
-        if (message) {
-            void nextTick(() => {
-                flashOpen.value = true;
-            });
-        }
-    },
-    { immediate: true },
-);
+
+function showFlash(flash: { success?: string; error?: string }): void {
+    const message = flash.error ?? flash.success;
+    flashOpen.value = false;
+    flashMessage.value = message ?? null;
+    flashIsError.value = flash.error !== undefined;
+    if (message) {
+        void nextTick(() => {
+            flashOpen.value = true;
+        });
+    }
+}
+
+// The message of the page first shown, then each new one.
+onMounted(() => showFlash(page.flash));
+const stopFlashListener = router.on('flash', (event) => showFlash(event.detail.flash));
+onBeforeUnmount(stopFlashListener);
 </script>
 
 <template>

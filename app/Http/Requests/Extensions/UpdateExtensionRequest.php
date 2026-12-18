@@ -3,12 +3,14 @@
 namespace App\Http\Requests\Extensions;
 
 use App\Enums\PermissionName;
+use App\Models\Extension;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * One setting of an extension, changed in the list: its name, « par défaut »
- * or « active ». Only the fields sent change.
+ * One setting of an extension, changed in the list: « par défaut » or
+ * « active ». Only the fields sent change. An extension of the core is
+ * always installed: its « par défaut » cannot be changed.
  */
 final class UpdateExtensionRequest extends FormRequest
 {
@@ -27,9 +29,11 @@ final class UpdateExtensionRequest extends FormRequest
      */
     public function rules(): array
     {
+        $extension = $this->route('extension');
+        $fromCore = $extension instanceof Extension && $extension->provided_by_core;
+
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:100'],
-            'is_default' => ['sometimes', 'boolean'],
+            'is_default' => $fromCore ? ['prohibited'] : ['sometimes', 'boolean'],
             'active' => ['sometimes', 'boolean'],
         ];
     }
@@ -42,7 +46,6 @@ final class UpdateExtensionRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => __('extensions.fields.name'),
             'is_default' => __('extensions.fields.is_default'),
             'active' => __('extensions.fields.active'),
         ];
@@ -51,15 +54,11 @@ final class UpdateExtensionRequest extends FormRequest
     /**
      * The settings sent.
      *
-     * @return array{name?: string, is_default?: bool, active?: bool}
+     * @return array{is_default?: bool, active?: bool}
      */
     public function changes(): array
     {
         $changes = [];
-
-        if ($this->has('name')) {
-            $changes['name'] = trim($this->string('name')->toString());
-        }
 
         foreach (['is_default', 'active'] as $flag) {
             if ($this->has($flag)) {

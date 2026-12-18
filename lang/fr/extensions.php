@@ -4,19 +4,18 @@
 return [
     'index' => [
         'title' => 'Extensions',
-        'purpose' => 'La liste est lue chaque nuit dans les dépôts GitHub suitecrm-ext-*. Le nom, « par défaut » et « active » se règlent ici.',
+        'purpose' => 'La liste est lue chaque nuit dans les dépôts GitHub suitecrm-ext-*. « Par défaut » et « active » se règlent ici.',
         'sync' => 'Synchroniser maintenant',
         'last_sync' => 'Dernière synchronisation : :date.',
         'never_synced' => 'Pas encore synchronisée : la liste est celle d’avant la synchronisation.',
         'running' => 'Synchronisation en cours… Rechargez la page dans une minute.',
         'failed' => 'La dernière synchronisation (:date) a échoué : :error',
         'repository' => 'Voir le dépôt',
-        'core' => 'Fournie par le core',
-        'core_help' => 'Toujours installée : jamais proposée dans les formulaires.',
+        'core' => 'Par défaut dans le core',
+        'core_help' => 'Toujours installée avec le core : jamais proposée dans les formulaires.',
         'missing' => 'Disparue de GitHub',
         'no_release' => 'Aucune',
-        'rename' => 'Renommer',
-        'save' => 'Enregistrer',
+        'save_failed' => 'Le réglage de « :name » n’a pas pu être enregistré. Réessayez.',
     ],
 
     'fields' => [
@@ -30,7 +29,7 @@ return [
     ],
 
     'flash' => [
-        'updated' => 'Extension « :name » enregistrée.',
+        'updated' => 'Préférence pour l’extension « :name » enregistrée.',
         'queued' => 'Synchronisation lancée : la liste se met à jour dans une minute.',
         'already_running' => 'Une synchronisation est déjà en cours.',
     ],

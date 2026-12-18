@@ -61,10 +61,12 @@ async function checkReachability(): Promise<void> {
             minimum,
         ]);
         reachability.value = result.reachability;
-        router.flash(result.answered ? { success: result.message } : { error: result.message });
+        router.flash(() =>
+            result.answered ? { success: result.message } : { error: result.message },
+        );
     } catch {
         await minimum;
-        router.flash({ error: trans('servers.reachability.check_failed') });
+        router.flash(() => ({ error: trans('servers.reachability.check_failed') }));
     } finally {
         checking.value = false;
     }

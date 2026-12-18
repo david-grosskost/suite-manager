@@ -42,15 +42,17 @@ final class ExtensionController extends Controller
     }
 
     /**
-     * Change its name, « par défaut » or « active ».
+     * Change its « par défaut » or « active », from the list without a visit
+     * (useHttp): the answer is the message to show and the saved row.
      */
-    public function update(Extension $extension, UpdateExtensionRequest $request, UpdateExtension $updateExtension): RedirectResponse
+    public function update(Extension $extension, UpdateExtensionRequest $request, UpdateExtension $updateExtension): JsonResponse
     {
         $updateExtension->handle($extension, $request->changes());
 
-        Inertia::flash('success', __('extensions.flash.updated', ['name' => $extension->name]));
-
-        return to_route('extensions.index');
+        return response()->json([
+            'message' => __('extensions.flash.updated', ['name' => $extension->name]),
+            'extension' => (new ExtensionResource($extension))->resolve($request),
+        ]);
     }
 
     /**
