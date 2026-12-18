@@ -135,24 +135,25 @@ final class ServerController extends Controller
 
     /**
      * Check at once that the server answers, without waiting for the next
-     * scheduled check.
+     * scheduled check. Asked by the edit page without a visit (useHttp): the
+     * answer is the message to show and the new dates of its « Statut » card.
      */
-    public function checkReachability(Server $server, CheckServerReachability $checkReachability): RedirectResponse
+    public function checkReachability(Server $server, CheckServerReachability $checkReachability): JsonResponse
     {
         Gate::authorize('checkReachability', $server);
 
         $answer = $checkReachability->handle($server);
 
-        if ($answer->answered()) {
-            Inertia::flash('success', __('servers.flash.reachable', ['name' => $server->name]));
-        } else {
-            Inertia::flash('error', __('servers.flash.unreachable', [
-                'name' => $server->name,
-                'answer' => mb_lcfirst(__("servers.reachability.answers.{$answer->value}")),
-            ]));
-        }
-
-        return back();
+        return response()->json([
+            'answered' => $answer->answered(),
+            'message' => $answer->answered()
+                ? __('servers.flash.reachable', ['name' => $server->name])
+                : __('servers.flash.unreachable', [
+                    'name' => $server->name,
+                    'answer' => mb_lcfirst(__("servers.reachability.answers.{$answer->value}")),
+                ]),
+            'reachability' => (new ServerResource($server->load('hostingProvider')))->resolve(request())['reachability'],
+        ]);
     }
 
     /**

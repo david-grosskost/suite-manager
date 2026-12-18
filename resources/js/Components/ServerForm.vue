@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { LteCard, LteInput, LteInputSwitch, LteSelect, LteTextarea } from '@adminlte/vue';
-import { router } from '@inertiajs/vue3';
+import { LteCard, LteInput, LteInputSwitch, LteModal, LteSelect, LteTextarea } from '@adminlte/vue';
+import { router, useHttp } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import FormTab from '@/Components/FormTab.vue';
 import ServerReachability from '@/Components/ServerReachability.vue';
@@ -25,25 +25,49 @@ const props = defineProps<{
 
 const fields = defineModel<ServerFormFields>({ required: true });
 
-// Checked at once, without waiting for the next scheduled check (up to 5 s).
-// The fields being edited stay as they are.
-const checking = ref(false);
+// Checked at once, without waiting for the next scheduled check (up to 5 s),
+// and without reloading the page: a modal waits for the answer, then the
+// message shows as a toast and the « Statut » card takes the new dates. The
+// fields being edited stay as they are.
+interface ReachabilityCheck {
+    answered: boolean;
+    message: string;
+    reachability: Server['reachability'];
+}
 
-function checkReachability(): void {
-    if (!props.server) {
+const http = useHttp<Record<string, never>, ReachabilityCheck>();
+const reachability = ref<Server['reachability'] | null>(null);
+const shownServer = computed(() =>
+    props.server
+        ? { ...props.server, reachability: reachability.value ?? props.server.reachability }
+        : null,
+);
+
+// Open for half a second at least: a modal closed while it opens stays on screen.
+const checking = ref(false);
+const MODAL_MINIMUM_MS = 500;
+
+async function checkReachability(): Promise<void> {
+    if (!props.server || checking.value) {
         return;
     }
 
-    router.post(
-        serverRoutes.reachability.url(props.server.id),
-        {},
-        {
-            preserveState: true,
-            preserveScroll: true,
-            onStart: () => (checking.value = true),
-            onFinish: () => (checking.value = false),
-        },
-    );
+    checking.value = true;
+    const minimum = new Promise((resolve) => setTimeout(resolve, MODAL_MINIMUM_MS));
+
+    try {
+        const [result] = await Promise.all([
+            http.post(serverRoutes.reachability.url(props.server.id)),
+            minimum,
+        ]);
+        reachability.value = result.reachability;
+        router.flash(result.answered ? { success: result.message } : { error: result.message });
+    } catch {
+        await minimum;
+        router.flash({ error: trans('servers.reachability.check_failed') });
+    } finally {
+        checking.value = false;
+    }
 }
 </script>
 
@@ -133,7 +157,7 @@ function checkReachability(): void {
                     </button>
                 </template>
 
-                <ServerReachability :server="server" />
+                <ServerReachability v-if="shownServer" :server="shownServer" />
                 <p class="form-text mb-0">{{ trans('servers.reachability.help') }}</p>
             </LteCard>
         </div>
@@ -150,5 +174,23 @@ function checkReachability(): void {
                 />
             </LteCard>
         </div>
+
+        <!-- While the server is checked: nothing to click, it closes by itself. -->
+        <LteModal
+            :model-value="checking"
+            :title="trans('servers.reachability.checking')"
+            static-backdrop
+            centered
+        >
+            <template #header>
+                <span class="spinner-border text-primary mx-auto" aria-hidden="true"></span>
+            </template>
+            <div class="text-center px-2 pb-3">
+                <h2 class="h4 mb-2">{{ trans('servers.reachability.checking') }}</h2>
+                <p class="mb-0 text-body-secondary">
+                    {{ trans('servers.reachability.checking_text') }}
+                </p>
+            </div>
+        </LteModal>
     </FormTab>
 </template>
