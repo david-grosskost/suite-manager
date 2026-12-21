@@ -1,17 +1,17 @@
 <?php
 
-use App\Actions\Clients\ReadClients;
 use App\Models\HostingProvider;
 use App\Models\Server;
 use App\Models\User;
+use App\Support\Clients\ClientRefresh;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $this->admin = User::factory()->administrator()->create();
     $this->ovh = HostingProvider::factory()->create(['name' => 'OVH']);
 
-    // The list reads the clients in GitHub (what is installed): none here.
-    cache()->put(ReadClients::CACHE_KEY, [], now()->addHour());
+    // What is installed: the clients' snapshots, read once, none here.
+    cache()->forever(ClientRefresh::REFRESHED_AT_KEY, now()->toIso8601String());
 });
 
 /**
@@ -258,5 +258,45 @@ describe('edit', function (): void {
 
         $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['name' => 'vps-hostinger']))
             ->assertSessionHasErrors('name');
+    });
+});
+
+describe('standby server', function (): void {
+    it('offers every other server, and saves the one chosen', function (): void {
+        $standby = Server::factory()->create(['name' => 'vps-hostinger']);
+        $server = Server::factory()->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com']);
+
+        $this->actingAs($this->admin)->get(route('servers.edit', $server))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('server.standby_server_id', null)
+                ->where('standbyServers', [['value' => $standby->id, 'label' => 'vps-hostinger']]));
+
+        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['standby_server_id' => $standby->id]))
+            ->assertSessionHasNoErrors();
+
+        expect($server->refresh()->standbyServer?->is($standby))->toBeTrue();
+
+        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['standby_server_id' => null]))
+            ->assertSessionHasNoErrors();
+
+        expect($server->refresh()->standby_server_id)->toBeNull();
+    });
+
+    it('refuses the server itself and an unknown one', function (): void {
+        $server = Server::factory()->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com']);
+
+        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['standby_server_id' => $server->id]))
+            ->assertSessionHasErrors('standby_server_id');
+        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['standby_server_id' => 999]))
+            ->assertSessionHasErrors('standby_server_id');
+    });
+
+    it('is forgotten when that server is deleted', function (): void {
+        $standby = Server::factory()->create();
+        $server = Server::factory()->create(['standby_server_id' => $standby->id]);
+
+        $standby->delete();
+
+        expect($server->refresh()->standby_server_id)->toBeNull();
     });
 });

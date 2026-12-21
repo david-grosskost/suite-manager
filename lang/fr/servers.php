@@ -12,6 +12,7 @@ return [
         'hosts_demos' => 'Démos',
         'hosts_staging' => 'Préproduction',
         'hosts_production' => 'Production',
+        'standby_server' => 'Serveur de secours',
     ],
 
     'index' => [
@@ -26,6 +27,8 @@ return [
         'identity' => 'Identification',
         'status' => 'Statut',
         'hosts' => 'Usages',
+        'standby_none' => 'Aucun',
+        'standby_help' => 'Le serveur qui reprend ses prods s’il tombe en panne (STANDBY_HOST de /srv/server/.env sur ce serveur). Affiché sur la fiche des clients ; à régler aussi sur le serveur.',
         'host_placeholder' => 'vps-….david-grosskost.fr ou adresse IP',
         'ssh_host_key_help_before' => 'Pour l’obtenir, lancez la commande',
         'ssh_host_key_command' => 'ssh-keyscan -t ed25519 :host',
@@ -68,6 +71,7 @@ return [
         'and' => 'et',
         'installed' => '{1} :list installée|[2,*] :list installées',
         'unreadable' => 'Les clients n’ont pas pu être lus dans GitHub (:reason) : une production pourrait être installée sur ce serveur.',
+        'never_read' => 'jamais lus : ouvrez la page Clients, elle lance leur lecture',
         'never_deployed' => 'Jamais déployée',
         'in_creation' => 'En création : :step',
         'created' => 'Créée',

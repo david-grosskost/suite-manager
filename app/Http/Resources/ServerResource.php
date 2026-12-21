@@ -23,6 +23,7 @@ final class ServerResource extends JsonResource
      *     hosts_demos: bool,
      *     hosts_staging: bool,
      *     hosts_production: bool,
+     *     standby_server_id: int|null,
      *     comment: string|null,
      *     reachability: array{reachable: bool|null, checked_at: string|null, changed_at: string|null},
      *     can: array{update: bool, delete: bool, check_reachability: bool},
@@ -41,6 +42,7 @@ final class ServerResource extends JsonResource
             'hosts_demos' => $this->hosts_demos,
             'hosts_staging' => $this->hosts_staging,
             'hosts_production' => $this->hosts_production,
+            'standby_server_id' => $this->standby_server_id,
             'comment' => $this->comment,
             'reachability' => [
                 'reachable' => $this->reachable,
