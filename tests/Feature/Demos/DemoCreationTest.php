@@ -264,6 +264,13 @@ describe('creation', function (): void {
 });
 
 describe('follow-up', function (): void {
+    it('says on its page whether the demo was created with the demonstration data', function (bool $demoData): void {
+        $demo = Demo::factory()->create(['demo_data' => $demoData]);
+
+        $this->actingAs($demo->creator->addRole('salesperson'))->get(route('demos.show', $demo))
+            ->assertInertia(fn (Assert $page) => $page->component('Demos/Show')->where('demo.demo_data', $demoData));
+    })->with([true, false]);
+
     it('records the stages and comes back while the run goes on', function (): void {
         fakeGitHub(gitHubRun('in_progress', null, [
             ['id' => 1, 'name' => 'deploy / deploy', 'status' => 'completed', 'conclusion' => 'success', 'steps' => [], 'started_at' => '2026-12-12T09:30:00Z', 'completed_at' => '2026-12-12T09:30:52Z'],

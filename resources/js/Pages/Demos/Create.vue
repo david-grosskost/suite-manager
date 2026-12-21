@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { LteCard, LteInput, LteInputSwitch } from '@adminlte/vue';
+import { LteCard, LteInput } from '@adminlte/vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import DemoDataCard from '@/Components/DemoDataCard.vue';
 import FormLayout from '@/Components/FormLayout.vue';
 import FormTab from '@/Components/FormTab.vue';
 import LogoField from '@/Components/LogoField.vue';
@@ -201,13 +202,9 @@ function submit(): void {
             </FormTab>
 
             <FormTab id="technical" :title="trans('common.form.technical_tab')" icon="bi-gear">
-                <div class="col-lg-6">
-                    <LteCard
-                        :title="trans('demos.show.configuration')"
-                        icon="bi-sliders"
-                        class="h-100"
-                    >
-                        <fieldset v-if="servers.length > 0" class="border-0 p-0 mx-0 mt-0 mb-3">
+                <div class="col-lg-6 d-flex flex-column gap-3">
+                    <LteCard :title="trans('demos.show.hosting')" icon="bi-hdd-stack">
+                        <fieldset v-if="servers.length > 0" class="border-0 p-0 m-0">
                             <legend class="form-label fs-6 fw-normal float-none px-0">
                                 {{ trans('demos.fields.server') }}
                             </legend>
@@ -238,17 +235,12 @@ function submit(): void {
                             </div>
                             <p class="form-text mb-0">{{ trans('demos.create.server_help') }}</p>
                         </fieldset>
-
-                        <LteInputSwitch
-                            id="demo_data"
-                            v-model="form.demo_data"
-                            :label="trans('demos.fields.demo_data')"
-                            fgroup-class="mb-1"
-                        />
-                        <p class="form-text mt-0 mb-0">
-                            {{ trans('demos.create.demo_data_help') }}
+                        <p v-else class="text-body-secondary mb-0">
+                            {{ trans('demos.create.no_server') }}
                         </p>
                     </LteCard>
+
+                    <DemoDataCard v-model="form.demo_data" editable class="flex-grow-1" />
                 </div>
 
                 <div class="col-lg-6">

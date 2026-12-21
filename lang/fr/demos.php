@@ -45,6 +45,13 @@ return [
         'no_key' => 'La base ne peut pas être ouverte : la paire de clés n’existe pas encore (php artisan signon:generate-key).',
     ],
 
+    // « Données » card, on a demo's page and in the creation form.
+    'data' => [
+        'title' => 'Données',
+        'with' => 'Créée avec les données de démonstration',
+        'without' => 'Créée sans les données de démonstration',
+    ],
+
     'promoted' => 'Passée en prod',
 
     'show' => [
@@ -52,7 +59,7 @@ return [
         'installation' => 'Installation',
         'demo' => 'Démo',
         'credentials_pending' => 'Ces accès fonctionneront dès que la démo sera prête.',
-        'configuration' => 'Configuration',
+        'hosting' => 'Hébergement',
         'address' => 'Adresse',
         'login' => 'Identifiant',
         'password' => 'Mot de passe à usage unique',
@@ -71,7 +78,7 @@ return [
         'forget_question' => 'Retirer la démo de :name de la liste ?',
         'forget_consequence' => 'Rien n’est supprimé sur le serveur : la démo n’y est déjà plus. Son nom redevient libre.',
         'run' => 'Voir le détail sur GitHub',
-        'mailbox' => 'Boîte des e-mails',
+        'mailbox' => 'Emails',
         'mailbox_intro' => 'Tous les e-mails envoyés par SuiteCRM arrivent ici, et nulle part ailleurs. Le navigateur demande l’identifiant et le mot de passe.',
         'mailbox_address' => 'Adresse',
         'mailbox_login' => 'Identifiant',

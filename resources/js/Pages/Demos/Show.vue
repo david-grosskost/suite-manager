@@ -4,8 +4,9 @@ import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
-import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
+import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
+import DemoDataCard from '@/Components/DemoDataCard.vue';
 import DetailField from '@/Components/DetailField.vue';
 import ForgetDemoModal from '@/Components/ForgetDemoModal.vue';
 import FormTab from '@/Components/FormTab.vue';
@@ -463,17 +464,31 @@ function retry(): void {
                             </a>
                         </LteCard>
                     </div>
-                </FormTab>
 
-                <FormTab id="technical" :title="trans('common.form.technical_tab')" icon="bi-gear">
-                    <div v-if="demo.status === 'ready'" class="col-12">
-                        <LteCard :title="trans('demos.show.mailbox')" icon="bi-envelope">
+                    <div v-if="demo.status === 'ready'" class="col-lg-6">
+                        <LteCard
+                            :title="trans('demos.show.mailbox')"
+                            icon="bi-envelope"
+                            class="h-100"
+                        >
+                            <template #tools>
+                                <a
+                                    :href="demo.mailbox.url"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="btn btn-outline-primary"
+                                >
+                                    <i class="bi bi-envelope-open me-1" aria-hidden="true"></i>
+                                    {{ trans('demos.show.mailbox_open') }}
+                                </a>
+                            </template>
+
                             <p class="text-body-secondary">
                                 {{ trans('demos.show.mailbox_intro') }}
                             </p>
-                            <dl class="row">
+                            <dl class="row mb-n3">
                                 <DetailField
-                                    class="col-md-5"
+                                    class="col-12"
                                     :label="trans('demos.show.mailbox_address')"
                                 >
                                     <a :href="demo.mailbox.url" target="_blank" rel="noopener">{{
@@ -481,13 +496,13 @@ function retry(): void {
                                     }}</a>
                                 </DetailField>
                                 <DetailField
-                                    class="col-md-2"
+                                    class="col-md-4"
                                     :label="trans('demos.show.mailbox_login')"
                                 >
                                     <code class="fs-6">{{ demo.mailbox.login }}</code>
                                 </DetailField>
                                 <DetailField
-                                    class="col-md-5"
+                                    class="col-md-8"
                                     :label="trans('demos.show.mailbox_password')"
                                 >
                                     <span
@@ -539,22 +554,15 @@ function retry(): void {
                                     </div>
                                 </DetailField>
                             </dl>
-                            <a
-                                :href="demo.mailbox.url"
-                                target="_blank"
-                                rel="noopener"
-                                class="btn btn-outline-primary"
-                            >
-                                <i class="bi bi-envelope-open me-1" aria-hidden="true"></i>
-                                {{ trans('demos.show.mailbox_open') }}
-                            </a>
                         </LteCard>
                     </div>
+                </FormTab>
 
+                <FormTab id="technical" :title="trans('common.form.technical_tab')" icon="bi-gear">
                     <div class="col-lg-6">
                         <LteCard
-                            :title="trans('demos.show.configuration')"
-                            icon="bi-sliders"
+                            :title="trans('demos.show.hosting')"
+                            icon="bi-hdd-stack"
                             class="h-100"
                         >
                             <dl class="row mb-n3">
@@ -562,21 +570,17 @@ function retry(): void {
                                     {{ demo.server }}
                                 </DetailField>
                             </dl>
-                            <div v-if="demo.can.open_database" class="mt-3">
-                                <a
-                                    :href="demoRoutes.database.url(demo.id)"
-                                    class="btn btn-outline-secondary"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <i class="bi bi-database me-1" aria-hidden="true"></i>
-                                    {{ trans('demos.show.open_database') }}
-                                </a>
-                                <p class="form-text mb-0">
-                                    {{ trans('demos.show.open_database_help') }}
-                                </p>
-                            </div>
                         </LteCard>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <DemoDataCard
+                            :model-value="demo.demo_data"
+                            :database-url="
+                                demo.can.open_database ? demoRoutes.database.url(demo.id) : null
+                            "
+                            class="h-100"
+                        />
                     </div>
 
                     <div class="col-lg-6">
