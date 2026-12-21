@@ -8,14 +8,20 @@ import DataTable from '@/Components/DataTable.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
-import type { Client } from '@/types/clients';
+import type { Client, ClientRetirement } from '@/types/clients';
 
 const props = defineProps<{
     // When the last full reading of GitHub ended (null: never).
     refreshedAt: string | null;
     // A reading runs in the background.
     refreshing: boolean;
+    // « Retirer le client »: the latest ones (clients.retire only), kept as their trace.
+    retirements: ClientRetirement[];
 }>();
+
+function retiredOn(date: string | null): string {
+    return date ? new Date(date).toLocaleDateString('fr-FR') : '';
+}
 
 const table = ref<{ reload: (resetPaging?: boolean) => void } | null>(null);
 
@@ -228,6 +234,52 @@ function available(client: Client): string | null {
                     </a>
                 </template>
             </DataTable>
+
+            <div v-if="retirements.length" class="card mt-3">
+                <div class="card-header">
+                    <h2 class="card-title h6 mb-0">
+                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                        {{ trans('clients.retire.list_title') }}
+                    </h2>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li
+                        v-for="retirement in retirements"
+                        :key="retirement.id"
+                        class="list-group-item"
+                    >
+                        <template v-if="retirement.state === 'done'">
+                            {{
+                                trans('clients.retire.list_line', {
+                                    name: retirement.name,
+                                    date: retiredOn(retirement.finished_at),
+                                    by: retirement.launched_by,
+                                })
+                            }}
+                        </template>
+                        <Link v-else :href="clientRoutes.retirements.show.url(retirement.id)">
+                            {{
+                                trans('clients.retire.list_running', {
+                                    name: retirement.name,
+                                    date: retiredOn(retirement.created_at),
+                                    by: retirement.launched_by,
+                                })
+                            }}
+                        </Link>
+                        <ul
+                            v-if="retirement.state === 'done' && retirement.manual.length"
+                            class="small mb-0"
+                        >
+                            <li v-for="item in retirement.manual" :key="item.key">
+                                {{ item.text }}
+                                <a :href="item.url" target="_blank" rel="noopener">{{
+                                    item.url
+                                }}</a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
         </PageContent>
     </div>
 </template>

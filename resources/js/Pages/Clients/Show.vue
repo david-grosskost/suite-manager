@@ -6,6 +6,7 @@ import { computed, ref, watch } from 'vue';
 
 import ClientMoveCard from '@/Components/ClientMoveCard.vue';
 import ClientMoveModal from '@/Components/ClientMoveModal.vue';
+import ClientRetireModal from '@/Components/ClientRetireModal.vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import FormTab from '@/Components/FormTab.vue';
 import LocalInstallModal from '@/Components/LocalInstallModal.vue';
@@ -19,6 +20,7 @@ import type {
     ClientMoveOptions,
     ClientPromotion,
     ClientRelease,
+    ClientRetireTargets,
     ClientRunLine,
     FromGitHub,
     LocalInstall,
@@ -34,7 +36,11 @@ const props = defineProps<{
         mail: boolean;
         move: boolean;
         local_install: boolean;
+        retire: boolean;
     };
+    // « Retirer le client » (null without clients.retire), and one under way.
+    retireTargets: ClientRetireTargets | null;
+    retirementId: number | null;
     // « Installer en local » (null without local-install, or when it could not be prepared).
     localInstall: LocalInstall | null;
     // The latest move, and what a new one offers (null without clients.move).
@@ -77,6 +83,7 @@ function dateTime(date: string | null): string {
 
 const moving = ref(false);
 const installingLocally = ref(false);
+const retiring = ref(false);
 
 const mailSettings = computed<ClientMailSettings | null>(() =>
     props.mail && !Array.isArray(props.mail.items) ? props.mail.items : null,
@@ -169,8 +176,31 @@ function hostOf(url: string): string {
                         <i class="bi bi-laptop me-1" aria-hidden="true"></i>
                         {{ trans('local_install.button') }}
                     </button>
+                    <button
+                        v-if="can.retire && retireTargets && !retirementId"
+                        type="button"
+                        class="btn btn-danger"
+                        @click="retiring = true"
+                    >
+                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                        {{ trans('clients.retire.button') }}
+                    </button>
                 </div>
             </template>
+
+            <div
+                v-if="retirementId"
+                class="alert alert-danger d-flex flex-wrap gap-2 align-items-center"
+            >
+                <span>{{ trans('clients.retire.under_way') }}</span>
+                <Link
+                    v-if="can.retire"
+                    :href="clientRoutes.retirements.show.url(retirementId)"
+                    class="btn btn-sm btn-outline-danger"
+                >
+                    {{ trans('clients.retire.follow') }}
+                </Link>
+            </div>
 
             <LteCard
                 v-if="promotion"
@@ -586,6 +616,11 @@ function hostOf(url: string): string {
         </PageContent>
 
         <ClientMoveModal v-if="can.move && moveOptions" v-model="moving" :options="moveOptions" />
+        <ClientRetireModal
+            v-if="can.retire && retireTargets"
+            v-model="retiring"
+            :targets="retireTargets"
+        />
         <LocalInstallModal
             v-if="can.local_install"
             v-model="installingLocally"

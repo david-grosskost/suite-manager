@@ -15,13 +15,16 @@ use App\Http\Requests\Clients\ClientListRequest;
 use App\Http\Resources\ClientCreationResource;
 use App\Http\Resources\ClientMoveResource;
 use App\Http\Resources\ClientResource;
+use App\Http\Resources\ClientRetirementResource;
 use App\Http\Resources\ClientRunResource;
 use App\Http\Resources\ReleaseResource;
 use App\Models\Client;
 use App\Models\ClientMove;
+use App\Models\ClientRetirement;
 use App\Support\Clients\ClientRefresh;
 use App\Support\Clients\ClientServers;
 use App\Support\Clients\ClientState;
+use App\Support\Clients\RetirementTargets;
 use App\Support\GitHub\GitHubFailure;
 use App\Support\LocalInstall;
 use Illuminate\Http\JsonResponse;
@@ -43,19 +46,30 @@ final class ClientController extends Controller
     public const int RELEASES_SHOWN = 5;
 
     /**
+     * Latest retirements shown under the list of clients.
+     */
+    public const int RETIREMENTS_SHOWN = 10;
+
+    /**
      * The clients list page: its rows come from data(), page by page, read
      * in the snapshots. Never refreshed yet (a new installation): a refresh
      * starts by itself.
      */
-    public function index(ClientRefresh $refresh, RefreshClients $refreshClients): Response
+    public function index(Request $request, ClientRefresh $refresh, RefreshClients $refreshClients): Response
     {
         if ($refresh->refreshedAt() === null && ! $refresh->isRunning()) {
             $refreshClients->handle();
         }
 
+        $canRetire = $request->user()?->hasPermission(PermissionName::RetireClients) === true;
+
         return Inertia::render('Clients/Index', [
             'refreshedAt' => fn (): ?string => $refresh->refreshedAt()?->toIso8601String(),
             'refreshing' => fn (): bool => $refresh->isRunning(),
+            // « Retirer le client »: the latest ones, kept as their trace.
+            'retirements' => fn (): array => $canRetire
+                ? ClientRetirementResource::collection(ClientRetirement::query()->with('launcher')->latest('id')->limit(self::RETIREMENTS_SHOWN)->get())->resolve()
+                : [],
         ]);
     }
 
@@ -86,9 +100,17 @@ final class ClientController extends Controller
     ): Response {
         $creation = Client::query()->inCreation()->where('slug', $slug)->first();
 
+        $canRetire = $request->user()?->hasPermission(PermissionName::RetireClients) === true;
+
         if ($creation !== null) {
+            $creation->load(['demo', 'productionServer.standbyServer', 'stagingServer', 'launcher']);
+
             return Inertia::render('Clients/Creation', [
-                'client' => fn (): ClientCreationResource => new ClientCreationResource($creation->load(['demo', 'productionServer', 'stagingServer', 'launcher'])),
+                'client' => fn (): ClientCreationResource => new ClientCreationResource($creation),
+                // A creation that stopped can be retired; one at work cannot.
+                'canRetire' => $canRetire && $creation->hasFailed(),
+                'retireTargets' => $canRetire ? RetirementTargets::ofCreation($creation)->toArray() : null,
+                'retirementId' => fn (): ?int => self::retirementId($creation->repository),
             ]);
         }
 
@@ -117,7 +139,11 @@ final class ClientController extends Controller
                 'mail' => $canMail,
                 'move' => $canMove,
                 'local_install' => $canInstallLocally,
+                'retire' => $canRetire,
             ],
+            'retireTargets' => $canRetire ? RetirementTargets::ofRow($row)->toArray() : null,
+            // A retirement under way: followed on its own page.
+            'retirementId' => fn (): ?int => self::retirementId($client->repository),
             // « Installer en local »: the command, on the production's version.
             'localInstall' => $canInstallLocally ? LocalInstall::forClient($client) : null,
             // Taken to production by the suite-manager: where the admin password is.
@@ -150,6 +176,16 @@ final class ClientController extends Controller
         }
 
         return to_route('clients.index');
+    }
+
+    /**
+     * The retirement of the client not finished yet, if any.
+     */
+    private static function retirementId(string $repository): ?int
+    {
+        $id = ClientRetirement::query()->where('repository', $repository)->unfinished()->latest('id')->value('id');
+
+        return is_int($id) ? $id : null;
     }
 
     /**
