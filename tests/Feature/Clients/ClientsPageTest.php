@@ -387,6 +387,28 @@ describe('the column Version', function (): void {
             ->assertJsonPath('data.0.release.newer', true);
     });
 
+    it('shows the deployed version, not main installed by « Installer des extensions » after it', function (): void {
+        fakeClients()->addResponses([
+            ListDeployments::class => MockResponse::make([
+                ['id' => 5, 'ref' => 'main', 'created_at' => '2026-12-18T18:00:00Z'],
+                ['id' => 4, 'ref' => 'v0.6.2', 'created_at' => '2026-12-17T10:00:00Z'],
+            ]),
+            ListDeploymentStatuses::class => fn (PendingRequest $request): MockResponse => str_ends_with($request->getUrl(), '/deployments/5/statuses')
+                ? MockResponse::make([['state' => 'success', 'environment_url' => 'https://acme.example.test', 'created_at' => '2026-12-18T18:11:00Z']])
+                // GitHub marks the version's deployment inactive once main's succeeded.
+                : MockResponse::make([
+                    ['state' => 'inactive', 'environment_url' => 'https://acme.example.test', 'created_at' => '2026-12-18T18:11:00Z'],
+                    ['state' => 'success', 'environment_url' => 'https://acme.example.test', 'created_at' => '2026-12-17T10:06:00Z'],
+                ]),
+        ]);
+
+        app(RefreshClientSnapshots::class)->handle();
+
+        $this->actingAs($this->admin)->getJson(clientsPage())
+            ->assertJsonPath('data.0.slug', 'acme')
+            ->assertJsonPath('data.0.deployed', ['version' => 'v0.6.2', 'at' => '2026-12-17T10:06:00+00:00']);
+    });
+
     it('says nothing more when the latest version is deployed', function (): void {
         ClientSnapshot::factory()->create(['repository' => 'suitecrm-client-up', 'deployed_version' => 'v1.0.0', 'latest_release' => 'v1.0.0']);
 

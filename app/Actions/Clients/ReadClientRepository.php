@@ -32,7 +32,10 @@ final class ReadClientRepository
     /**
      * Deployments looked at to find the last one that succeeded.
      */
-    private const int DEPLOYMENTS_SCANNED = 10;
+    private const int DEPLOYMENTS_SCANNED = 30;
+
+    /** A published version: what deploy.yml deploys (extensions.yml deploys main). */
+    private const string VERSION_REF = '/^v\d+\.\d+\.\d+$/';
 
     public function __construct(
         private readonly GitHubConnector $github,
@@ -65,8 +68,10 @@ final class ReadClientRepository
     }
 
     /**
-     * The newest deployment whose latest state is a success (older ones turn
-     * inactive once a newer one succeeds), with that state.
+     * The newest deployment of a version (ref v1.2.3) that succeeded, with
+     * that state. Deployments of main (« Installer des extensions ») are
+     * skipped; so is the state inactive GitHub adds to a deployment once a
+     * newer one succeeds, as an extensions' deployment does after a version's.
      *
      * @return array{deployment: Deployment, status: DeploymentStatus}|null
      */
@@ -76,9 +81,13 @@ final class ReadClientRepository
         $deployments = $this->github->send(new ListDeployments($repository, self::ENVIRONMENT, self::DEPLOYMENTS_SCANNED))->dto();
 
         foreach ($deployments as $deployment) {
+            if (preg_match(self::VERSION_REF, $deployment->ref) !== 1) {
+                continue;
+            }
+
             /** @var list<DeploymentStatus> $statuses */
             $statuses = $this->github->send(new ListDeploymentStatuses($repository, $deployment->id))->dto();
-            $current = $statuses[0] ?? null;
+            $current = collect($statuses)->first(fn (DeploymentStatus $status): bool => $status->state !== 'inactive');
 
             if ($current?->succeeded() === true) {
                 return ['deployment' => $deployment, 'status' => $current];
