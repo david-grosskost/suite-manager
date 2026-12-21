@@ -559,27 +559,22 @@ function retry(): void {
                 </FormTab>
 
                 <FormTab id="technical" :title="trans('common.form.technical_tab')" icon="bi-gear">
-                    <div class="col-lg-6">
-                        <LteCard
-                            :title="trans('demos.show.hosting')"
-                            icon="bi-hdd-stack"
-                            class="h-100"
-                        >
+                    <!-- Hosting and data on the left, extensions on the right (as in the form). -->
+                    <div class="col-lg-6 d-flex flex-column gap-3">
+                        <LteCard :title="trans('demos.show.hosting')" icon="bi-hdd-stack">
                             <dl class="row mb-n3">
                                 <DetailField class="col-12" :label="trans('demos.fields.server')">
                                     {{ demo.server }}
                                 </DetailField>
                             </dl>
                         </LteCard>
-                    </div>
 
-                    <div class="col-lg-6">
                         <DemoDataCard
                             :model-value="demo.demo_data"
                             :database-url="
                                 demo.can.open_database ? demoRoutes.database.url(demo.id) : null
                             "
-                            class="h-100"
+                            class="flex-grow-1"
                         />
                     </div>
 
