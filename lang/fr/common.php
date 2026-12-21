@@ -29,7 +29,7 @@ return [
         'auto_merge' => 'Fusions automatiques',
         'auto_merge_purpose' => 'Les correctifs proposés par Dependabot pour le devkit et les extensions sont fusionnés automatiquement quand leurs contrôles passent. Cette page en garde l’historique.',
         'sales_account' => 'Compte commercial des démos',
-        'sales_account_purpose' => 'Ce compte est créé dans chaque nouvelle démo. Il est enregistré dans GitHub (variables du dépôt suitecrm-core), d’où le workflow « Créer une démo » le lit.',
+        'sales_account_purpose' => 'Ce compte est créé dans chaque nouvelle démo. Il est enregistré dans GitHub, dans le dépôt suitecrm-core (le mot de passe y est chiffré), d’où le workflow « Créer une démo » le lit.',
     ],
 
     'close' => 'Fermer',
