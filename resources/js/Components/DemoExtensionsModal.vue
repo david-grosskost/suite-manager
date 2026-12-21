@@ -3,28 +3,17 @@ import { LteModal } from '@adminlte/vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
+import ExtensionPicker from '@/Components/ExtensionPicker.vue';
 import demoRoutes from '@/routes/demos';
-import type { Demo, DemoExtensionOption } from '@/types/demos';
+import type { Demo } from '@/types/demos';
+import type { ExtensionOption } from '@/types/extensions';
 
-// « Ajouter des extensions »: those the demo does not have yet. An extension
-// needed by a ticked one is ticked and locked, as in the creation form.
-const props = defineProps<{ demo: Demo; extensions: DemoExtensionOption[] }>();
+// « Ajouter des extensions »: the catalogue, those the demo has shown ticked
+// and locked (ExtensionPicker).
+const props = defineProps<{ demo: Demo; extensions: ExtensionOption[] }>();
 const open = defineModel<boolean>({ required: true });
 
 const form = useForm<{ extensions: string[] }>({ extensions: [] });
-
-function isRequired(extension: DemoExtensionOption): boolean {
-    return props.extensions.some(
-        (other) =>
-            other.requires.includes(extension.value) && form.extensions.includes(other.value),
-    );
-}
-
-function toggle(extension: DemoExtensionOption): void {
-    form.extensions = form.extensions.includes(extension.value)
-        ? form.extensions.filter((value) => value !== extension.value)
-        : [...form.extensions, extension.value];
-}
 
 function close(): void {
     if (!form.processing) {
@@ -55,33 +44,14 @@ function submit(): void {
     >
         <form id="demo-extensions-form" @submit.prevent="submit">
             <p>{{ trans('demos.extensions.intro') }}</p>
-            <template v-if="extensions.length">
-                <p class="form-text mt-0">{{ trans('demos.extensions.required_help') }}</p>
-                <div v-for="extension in extensions" :key="extension.value" class="form-check mb-2">
-                    <input
-                        :id="`add-extension-${extension.value}`"
-                        type="checkbox"
-                        class="form-check-input"
-                        :checked="
-                            form.extensions.includes(extension.value) || isRequired(extension)
-                        "
-                        :disabled="isRequired(extension)"
-                        @change="toggle(extension)"
-                    />
-                    <label :for="`add-extension-${extension.value}`" class="form-check-label w-100">
-                        {{ extension.label }}
-                        <span class="d-block form-text mt-0">{{ extension.description }}</span>
-                    </label>
-                </div>
-            </template>
-            <p v-else class="text-body-secondary mb-0">{{ trans('demos.extensions.none_left') }}</p>
-            <div
-                v-for="(message, field) in form.errors"
-                :key="field"
-                class="invalid-feedback d-block"
-            >
-                {{ message }}
-            </div>
+            <p class="form-text mt-0">{{ trans('demos.extensions.required_help') }}</p>
+            <ExtensionPicker
+                v-model="form.extensions"
+                :extensions="extensions"
+                :installed="demo.extension_slugs"
+                :errors="form.errors"
+                id-prefix="add-extension"
+            />
         </form>
 
         <template #footer>

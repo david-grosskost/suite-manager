@@ -25,6 +25,7 @@ final class DemoResource extends JsonResource
      *     failure: string|null,
      *     server: string,
      *     extensions: list<string>,
+     *     extension_slugs: list<string>,
      *     pending_extensions: list<string>,
      *     demo_data: bool,
      *     prospect: array{name: string, email: string, login: string},
@@ -50,6 +51,8 @@ final class DemoResource extends JsonResource
             'server' => $this->server->name,
             // A deactivated extension is still shown where it is installed.
             'extensions' => array_values($this->extensions->map(fn (Extension $extension): string => $extension->name)->all()),
+            // For the extension picker: shown as installed.
+            'extension_slugs' => array_values($this->extensions->map(fn (Extension $extension): string => $extension->slug)->all()),
             // On their way (« Ajouter des extensions »), or to launch again after a failure.
             'pending_extensions' => array_values(Extension::inOrder($this->pending_extensions ?? [])
                 ->map(fn (Extension $extension): string => $extension->name)->all()),

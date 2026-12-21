@@ -11,7 +11,6 @@ return [
         'environment' => 'Environnement',
         'refresh' => 'Recopier la prod',
         'extensions' => 'Extensions',
-        'other_extensions' => 'Autres extensions',
         'action' => 'Action',
         'status' => 'État',
         'launched_by' => 'Lancée par',
@@ -84,8 +83,6 @@ return [
             'confirm_title' => 'Installer :extensions sur :environment ?',
             'confirm_text' => 'L’installation est lancée dans GitHub.',
         ],
-        'extensions_known' => 'Extensions connues',
-        'extensions_other_help' => 'Noms des paquets sans « suitecrm-ext- », en minuscules, séparés par des espaces (ex. pwa login-background).',
         'submit' => 'Lancer',
     ],
 

@@ -34,6 +34,21 @@ return [
         'already_running' => 'Une synchronisation est déjà en cours.',
     ],
 
+    // ExtensionPicker: wherever extensions are chosen.
+    'picker' => [
+        'installed' => 'Déjà installée',
+        'required_by' => 'Ajoutée pour :names',
+        'none' => 'Aucune extension proposée : voyez la page Extensions.',
+    ],
+
+    // OfferedExtension: wherever extensions are chosen.
+    'validation' => [
+        'unknown' => 'Extension inconnue : « :name ».',
+        'inactive' => 'L’extension « :name » n’est plus proposée.',
+        'core' => 'L’extension « :name » est déjà fournie par le core.',
+        'installed' => 'L’extension « :name » est déjà installée.',
+    ],
+
     'errors' => [
         'no_repository' => 'Aucun dépôt suitecrm-ext-* trouvé dans l’installation de la GitHub App : rien n’a été changé.',
     ],

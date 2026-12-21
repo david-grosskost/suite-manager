@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Extension;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -13,6 +14,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ExtensionOptionResource extends JsonResource
 {
+    /**
+     * The extensions a person may choose (Extension::offered(): active, not
+     * in the core), by name: what every extension picker receives.
+     */
+    public static function offered(): AnonymousResourceCollection
+    {
+        return self::collection(Extension::query()->offered()->orderBy('name')->get());
+    }
+
     /**
      * Transform the resource into an array.
      *

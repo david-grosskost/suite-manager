@@ -10,24 +10,21 @@ import FormLayout from '@/Components/FormLayout.vue';
 import FormTab from '@/Components/FormTab.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
-import type { ClientFormClient, KnownExtension } from '@/types/clients';
+import type { ClientFormClient } from '@/types/clients';
+import type { ExtensionOption } from '@/types/extensions';
 
 const props = defineProps<{
     client: ClientFormClient;
-    knownExtensions: KnownExtension[];
+    extensions: ExtensionOption[];
 }>();
 
-const form = useForm<{ refresh: boolean; extensions: string[]; other_extensions: string }>({
+const form = useForm<{ refresh: boolean; extensions: string[] }>({
     refresh: true,
     extensions: [],
-    other_extensions: '',
 });
 
-// extensions.0… errors shown under the list.
-const errors = computed<Partial<Record<string, string>>>(() => ({
-    ...form.errors,
-    extensions: Object.entries(form.errors).find(([key]) => key.startsWith('extensions'))?.[1],
-}));
+// Refused while another action runs on the staging (ClientActionRequest).
+const busy = computed(() => (form.errors as Partial<Record<string, string>>).environment);
 
 const confirming = ref(false);
 
@@ -72,8 +69,8 @@ function launch(): void {
                             :label="trans('clients.fields.refresh')"
                         />
                         <p class="form-text">{{ trans('clients.actions.staging.refresh_help') }}</p>
-                        <div v-if="errors.environment" class="text-danger small">
-                            {{ errors.environment }}
+                        <div v-if="busy" class="text-danger small">
+                            {{ busy }}
                         </div>
                     </LteCard>
                 </div>
@@ -84,10 +81,9 @@ function launch(): void {
                         class="h-100"
                     >
                         <ExtensionPicker
-                            v-model:ticked="form.extensions"
-                            v-model:other="form.other_extensions"
-                            :known="knownExtensions"
-                            :errors="errors"
+                            v-model="form.extensions"
+                            :extensions="extensions"
+                            :errors="form.errors"
                         />
                     </LteCard>
                 </div>

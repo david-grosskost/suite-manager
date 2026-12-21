@@ -53,12 +53,6 @@ export interface ClientFormClient {
     repository: string;
 }
 
-export interface KnownExtension {
-    value: string;
-    label: string;
-    description: string;
-}
-
 export type ClientEnvironment = 'production' | 'staging';
 
 // The demo a client is created from (« Passer en prod » form).

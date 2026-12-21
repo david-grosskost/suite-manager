@@ -86,14 +86,15 @@ function installedSlugs(Demo $demo): array
     return array_values($demo->refresh()->extensions->pluck('slug')->all());
 }
 
-it('offers the active extensions the demo does not have, with those they need', function (): void {
+it('offers the active extensions, those it has shown as installed', function (): void {
     $this->actingAs($this->creator)->get(route('demos.show', $this->demo))->assertInertia(fn (Assert $page) => $page
         ->where('demo.can.add_extensions', true)
         ->where('demo.can.retry_extensions', false)
         ->where('demo.pending_extensions', [])
-        // Not pwa (installed), not old-thing (inactive), not core-theme (in the core).
-        ->where('addableExtensions', fn ($options): bool => collect($options)->pluck('value')->all() === ['agenda', 'base-fields', 'invoices'])
-        ->where('addableExtensions.2.requires', ['base-fields', 'core-theme']));
+        ->where('demo.extension_slugs', ['pwa'])
+        // Not old-thing (inactive), not core-theme (in the core).
+        ->where('extensionOptions', fn ($options): bool => collect($options)->pluck('value')->all() === ['agenda', 'base-fields', 'invoices', 'pwa'])
+        ->where('extensionOptions.2.requires', ['base-fields', 'core-theme']));
 });
 
 it('sends the extensions and their requirements, and nothing else', function (): void {
@@ -140,7 +141,7 @@ it('sends the extensions and their requirements, and nothing else', function ():
         ->where('demo.can.add_extensions', false)
         ->where('demo.can.renew_prospect_password', false)
         ->where('demo.can.delete', false)
-        ->where('addableExtensions', []));
+        ->where('extensionOptions', []));
 });
 
 it('keeps the extensions in the demo list once the run succeeded, and tells who asked', function (): void {
@@ -230,7 +231,7 @@ describe('refusals', function (): void {
 
         $this->actingAs($viewer)->get(route('demos.show', $this->demo))->assertInertia(fn (Assert $page) => $page
             ->where('demo.can.add_extensions', false)
-            ->where('addableExtensions', []));
+            ->where('extensionOptions', []));
         $this->actingAs($viewer)->post(route('demos.extensions.store', $this->demo), ['extensions' => ['agenda']])->assertForbidden();
         $this->post(route('demos.extensions.retry', $this->demo))->assertForbidden();
 
@@ -263,10 +264,19 @@ describe('refusals', function (): void {
     it('refuses no extension, one it has, an inactive one or one of the core', function (): void {
         $gitHub = gitHubExtensions();
 
-        foreach ([[], ['pwa'], ['old-thing'], ['core-theme'], ['unknown']] as $extensions) {
+        $this->actingAs($this->creator)
+            ->post(route('demos.extensions.store', $this->demo), ['extensions' => []])
+            ->assertSessionHasErrors(['extensions' => __('demos.extensions.errors.none')]);
+
+        foreach ([
+            'pwa' => __('extensions.validation.installed', ['name' => 'PWA']),
+            'old-thing' => __('extensions.validation.inactive', ['name' => 'Old thing']),
+            'core-theme' => __('extensions.validation.core', ['name' => 'Core theme']),
+            'unknown' => __('extensions.validation.unknown', ['name' => 'unknown']),
+        ] as $slug => $message) {
             $this->actingAs($this->creator)
-                ->post(route('demos.extensions.store', $this->demo), ['extensions' => $extensions])
-                ->assertSessionHasErrors();
+                ->post(route('demos.extensions.store', $this->demo), ['extensions' => [$slug]])
+                ->assertSessionHasErrors(['extensions.0' => $message]);
         }
 
         $this->post(route('demos.extensions.retry', $this->demo))->assertForbidden();

@@ -5,18 +5,20 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import DemoDataCard from '@/Components/DemoDataCard.vue';
+import ExtensionPicker from '@/Components/ExtensionPicker.vue';
 import FormLayout from '@/Components/FormLayout.vue';
 import FormTab from '@/Components/FormTab.vue';
 import LogoField from '@/Components/LogoField.vue';
 import { home } from '@/routes';
 import demoRoutes from '@/routes/demos';
-import type { DemoExtensionOption, DemoFormFields, DemoServerOption } from '@/types/demos';
+import type { DemoFormFields, DemoServerOption } from '@/types/demos';
+import type { ExtensionOption } from '@/types/extensions';
 
 const props = defineProps<{
     domain: string;
     acceptsLogo: boolean;
     servers: DemoServerOption[];
-    extensions: DemoExtensionOption[];
+    extensions: ExtensionOption[];
 }>();
 
 const form = useForm<DemoFormFields>({
@@ -26,9 +28,7 @@ const form = useForm<DemoFormFields>({
     prospect_last_name: '',
     prospect_email: '',
     server_id: props.servers.find((server) => !server.unreachable)?.id,
-    extensions: props.extensions
-        .filter((extension) => extension.default)
-        .map((extension) => extension.value),
+    extensions: [],
     demo_data: true,
 });
 
@@ -60,20 +60,6 @@ function since(date: string | null): string {
     return moment.toDateString() === new Date().toDateString()
         ? time
         : `${moment.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })} ${time}`;
-}
-
-// An extension needed by a chosen one is installed with it.
-function isRequired(extension: DemoExtensionOption): boolean {
-    return props.extensions.some(
-        (other) =>
-            other.requires.includes(extension.value) && form.extensions.includes(other.value),
-    );
-}
-
-function toggle(extension: DemoExtensionOption): void {
-    form.extensions = form.extensions.includes(extension.value)
-        ? form.extensions.filter((value) => value !== extension.value)
-        : [...form.extensions, extension.value];
 }
 
 // A refused field must be seen: open the first tab that has one.
@@ -250,35 +236,12 @@ function submit(): void {
                         class="h-100"
                     >
                         <p class="form-text mt-0">{{ trans('demos.create.extensions_help') }}</p>
-                        <div
-                            v-for="extension in extensions"
-                            :key="extension.value"
-                            class="form-check mb-2"
-                        >
-                            <input
-                                :id="`extension-${extension.value}`"
-                                type="checkbox"
-                                class="form-check-input"
-                                :checked="
-                                    form.extensions.includes(extension.value) ||
-                                    isRequired(extension)
-                                "
-                                :disabled="isRequired(extension)"
-                                @change="toggle(extension)"
-                            />
-                            <label
-                                :for="`extension-${extension.value}`"
-                                class="form-check-label w-100"
-                            >
-                                {{ extension.label }}
-                                <span class="d-block form-text mt-0">
-                                    {{ extension.description }}
-                                </span>
-                            </label>
-                        </div>
-                        <div v-if="form.errors.extensions" class="invalid-feedback d-block">
-                            {{ form.errors.extensions }}
-                        </div>
+                        <ExtensionPicker
+                            v-model="form.extensions"
+                            :extensions="extensions"
+                            :errors="form.errors"
+                            preselect-defaults
+                        />
                     </LteCard>
                 </div>
             </FormTab>
