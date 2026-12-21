@@ -14,6 +14,9 @@ enum DemoStatus: string
     /** Configured again by configure-demo.yml (a new password for the prospect): ready again after. */
     case Configuring = 'configuring';
 
+    /** Extensions being added by add-demo-extensions.yml (« Ajouter des extensions »): ready again after. */
+    case AddingExtensions = 'adding_extensions';
+
     /** Its address no longer answers: deleted elsewhere than in the suite-manager. */
     case Missing = 'missing';
 
@@ -27,6 +30,6 @@ enum DemoStatus: string
      */
     public static function inProgress(): array
     {
-        return [self::Creating, self::Configuring, self::Deleting];
+        return [self::Creating, self::Configuring, self::AddingExtensions, self::Deleting];
     }
 }

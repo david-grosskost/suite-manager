@@ -32,10 +32,19 @@ export interface Demo {
     id: number;
     client_name: string;
     host: string;
-    status: 'creating' | 'ready' | 'failed' | 'deleting' | 'configuring' | 'missing';
-    failure: 'launch' | 'workflow' | 'lost' | 'configuration' | 'deletion' | null;
+    status:
+        | 'creating'
+        | 'ready'
+        | 'failed'
+        | 'deleting'
+        | 'configuring'
+        | 'adding_extensions'
+        | 'missing';
+    failure: 'launch' | 'workflow' | 'lost' | 'configuration' | 'extensions' | 'deletion' | null;
     server: string;
     extensions: string[];
+    // On their way (« Ajouter des extensions »), or to launch again after a failure.
+    pending_extensions: string[];
     // Created with the demonstration data.
     demo_data: boolean;
     prospect: { name: string; email: string; login: string };
@@ -52,6 +61,8 @@ export interface Demo {
         promote: boolean;
         retry: boolean;
         renew_prospect_password: boolean;
+        add_extensions: boolean;
+        retry_extensions: boolean;
         delete: boolean;
         forget: boolean;
         open_database: boolean;
@@ -65,6 +76,7 @@ export const demoStatusTheme = {
     failed: 'danger',
     deleting: 'secondary',
     configuring: 'info',
+    adding_extensions: 'info',
     missing: 'dark',
 } as const;
 

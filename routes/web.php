@@ -9,6 +9,7 @@ use App\Http\Controllers\ClientCreationController;
 use App\Http\Controllers\ClientMailController;
 use App\Http\Controllers\ClientMoveController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\DemoExtensionController;
 use App\Http\Controllers\ExtensionController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
@@ -48,6 +49,11 @@ Route::middleware('auth')->group(function () {
             Route::post('/', [DemoController::class, 'store'])->name('store');
             Route::post('/{demo}/retry', [DemoController::class, 'retry'])->name('retry');
             Route::post('/{demo}/prospect-password', [DemoController::class, 'renewProspectPassword'])->name('prospect-password');
+        });
+
+        Route::middleware('permission:demos.extensions')->group(function () {
+            Route::post('/{demo}/extensions', [DemoExtensionController::class, 'store'])->name('extensions.store');
+            Route::post('/{demo}/extensions/retry', [DemoExtensionController::class, 'retry'])->name('extensions.retry');
         });
 
         Route::get('/{demo}/database', [DemoController::class, 'openDatabase'])

@@ -35,6 +35,8 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Extension> $extensions in the order of installation
  * @property bool $demo_data
  * @property string|null $logo_url
+ * @property list<string>|null $pending_extensions slugs on their way (« Ajouter des extensions »), in the order of installation
+ * @property int|null $extensions_requested_by who asked for them: told when it is over
  * @property string|null $mailpit_password the mailbox's password (decrypted), null: chosen on the server
  * @property DemoStatus $status
  * @property DemoFailure|null $failure
@@ -49,7 +51,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'client_name', 'slug', 'server_id', 'user_id', 'prospect_first_name', 'prospect_last_name', 'prospect_email',
-    'demo_data', 'logo_url', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks', 'promoted_at',
+    'demo_data', 'logo_url', 'pending_extensions', 'extensions_requested_by', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks', 'promoted_at',
 ])]
 #[Hidden(['mailpit_password'])]
 class Demo extends Model
@@ -81,6 +83,8 @@ class Demo extends Model
             'failure' => DemoFailure::class,
             'run_id' => 'integer',
             'stages' => 'array',
+            'pending_extensions' => 'array',
+            'extensions_requested_by' => 'integer',
             'launched_at' => 'datetime',
             'promoted_at' => 'datetime',
             'missed_checks' => 'integer',
@@ -173,6 +177,20 @@ class Demo extends Model
     {
         $this->extensions()->detach();
         $this->extensions()->attach(Extension::inOrder($slugs)->modelKeys());
+        $this->unsetRelation('extensions');
+    }
+
+    /**
+     * Add these extensions after those it has, in this order (those it has
+     * already and slugs not known are left out).
+     *
+     * @param  list<string>  $slugs
+     */
+    public function addExtensions(array $slugs): void
+    {
+        /** @var list<string> $installed */
+        $installed = $this->extensions()->pluck('slug')->all();
+        $this->extensions()->attach(Extension::inOrder(array_values(array_diff($slugs, $installed)))->modelKeys());
         $this->unsetRelation('extensions');
     }
 

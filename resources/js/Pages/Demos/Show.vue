@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import DeleteDemoModal from '@/Components/DeleteDemoModal.vue';
 import DemoDataCard from '@/Components/DemoDataCard.vue';
+import DemoExtensionsModal from '@/Components/DemoExtensionsModal.vue';
 import DetailField from '@/Components/DetailField.vue';
 import ForgetDemoModal from '@/Components/ForgetDemoModal.vue';
 import FormTab from '@/Components/FormTab.vue';
@@ -14,10 +15,17 @@ import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
-import { type Demo, type DemoStageStatus, demoStatusTheme } from '@/types/demos';
+import {
+    type Demo,
+    type DemoExtensionOption,
+    type DemoStageStatus,
+    demoStatusTheme,
+} from '@/types/demos';
 
 const props = defineProps<{
     demo: Demo;
+    // « Ajouter des extensions »: those it does not have yet.
+    addableExtensions: DemoExtensionOption[];
 }>();
 
 // Received once, when the demo is launched: kept in this page only, so that the
@@ -39,7 +47,7 @@ const demoToDelete = ref<Demo | null>(null);
 const demoToForget = ref<Demo | null>(null);
 
 const inProgress = computed(() =>
-    ['creating', 'configuring', 'deleting'].includes(props.demo.status),
+    ['creating', 'configuring', 'adding_extensions', 'deleting'].includes(props.demo.status),
 );
 
 // The steps of the creation mean nothing once the deletion is asked.
@@ -54,7 +62,7 @@ const deleteLabel = computed(() =>
 
 // No credentials to hand over while the demo failed or goes away.
 const hasCredentials = computed(() =>
-    ['creating', 'configuring', 'ready'].includes(props.demo.status),
+    ['creating', 'configuring', 'adding_extensions', 'ready'].includes(props.demo.status),
 );
 
 // The page follows the creation, or the deletion, until its end. A deleted demo
@@ -62,7 +70,7 @@ const hasCredentials = computed(() =>
 const { start, stop } = usePoll(
     3000,
     {
-        only: ['demo'],
+        only: ['demo', 'addableExtensions'],
         onHttpException: (response) => {
             if (response.status === 404) {
                 router.visit(demoRoutes.index.url());
@@ -204,6 +212,20 @@ function renewPassword(): void {
 
 const retrying = ref(false);
 
+const addingExtensions = ref(false);
+const retryingExtensions = ref(false);
+
+function retryExtensions(): void {
+    router.post(
+        demoRoutes.extensions.retry.url(props.demo.id),
+        {},
+        {
+            onStart: () => (retryingExtensions.value = true),
+            onFinish: () => (retryingExtensions.value = false),
+        },
+    );
+}
+
 function retry(): void {
     router.post(
         demoRoutes.retry.url(props.demo.id),
@@ -283,7 +305,7 @@ function retry(): void {
             <div v-if="demo.failure" class="alert alert-danger" role="alert">
                 {{ trans(`demos.failure.${demo.failure}`) }}
                 <a
-                    v-if="isDeletion && demo.run_url"
+                    v-if="(isDeletion || demo.failure === 'extensions') && demo.run_url"
                     :href="demo.run_url"
                     target="_blank"
                     rel="noopener"
@@ -305,6 +327,20 @@ function retry(): void {
             <div v-if="demo.status === 'configuring'" class="alert alert-info" role="status">
                 <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                 {{ trans('demos.show.configuring') }}
+            </div>
+
+            <div v-if="demo.status === 'adding_extensions'" class="alert alert-info" role="status">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                {{ trans('demos.extensions.in_progress') }}
+                <a
+                    v-if="demo.run_url"
+                    :href="demo.run_url"
+                    target="_blank"
+                    rel="noopener"
+                    class="alert-link ms-1"
+                >
+                    {{ trans('demos.show.run') }}
+                </a>
             </div>
 
             <div v-if="demo.status === 'missing'" class="alert alert-warning" role="status">
@@ -584,12 +620,53 @@ function retry(): void {
                             icon="bi-puzzle"
                             class="h-100"
                         >
+                            <template v-if="demo.can.add_extensions" #tools>
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary"
+                                    @click="addingExtensions = true"
+                                >
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                                    {{ trans('demos.extensions.add') }}
+                                </button>
+                            </template>
+
                             <ul v-if="demo.extensions.length" class="mb-0 ps-3">
                                 <li v-for="extension in demo.extensions" :key="extension">
                                     {{ extension }}
                                 </li>
                             </ul>
                             <template v-else>{{ trans('demos.show.no_extension') }}</template>
+
+                            <div v-if="demo.pending_extensions.length" class="mt-3">
+                                <p class="fw-semibold mb-1">
+                                    {{
+                                        trans(
+                                            demo.status === 'adding_extensions'
+                                                ? 'demos.extensions.pending'
+                                                : 'demos.extensions.to_retry',
+                                        )
+                                    }}
+                                </p>
+                                <ul class="mb-2 ps-3 text-body-secondary">
+                                    <li
+                                        v-for="extension in demo.pending_extensions"
+                                        :key="extension"
+                                    >
+                                        {{ extension }}
+                                    </li>
+                                </ul>
+                                <button
+                                    v-if="demo.can.retry_extensions"
+                                    type="button"
+                                    class="btn btn-sm btn-primary"
+                                    :disabled="retryingExtensions"
+                                    @click="retryExtensions"
+                                >
+                                    <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+                                    {{ trans('demos.extensions.retry') }}
+                                </button>
+                            </div>
                         </LteCard>
                     </div>
                 </FormTab>
@@ -598,6 +675,12 @@ function retry(): void {
 
         <DeleteDemoModal v-model="demoToDelete" />
         <ForgetDemoModal v-model="demoToForget" />
+        <DemoExtensionsModal
+            v-if="demo.can.add_extensions"
+            v-model="addingExtensions"
+            :demo="demo"
+            :extensions="addableExtensions"
+        />
         <ConfirmModal
             :open="confirmingRenewal"
             :title="trans('demos.show.renew_password_question', { name: demo.client_name })"

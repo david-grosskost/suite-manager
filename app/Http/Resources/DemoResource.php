@@ -25,6 +25,7 @@ final class DemoResource extends JsonResource
      *     failure: string|null,
      *     server: string,
      *     extensions: list<string>,
+     *     pending_extensions: list<string>,
      *     demo_data: bool,
      *     prospect: array{name: string, email: string, login: string},
      *     mailbox: array{url: string, login: string, password_known: bool},
@@ -32,7 +33,7 @@ final class DemoResource extends JsonResource
      *     launched_at: string|null,
      *     stages: list<array{name: string, status: string, started_at: string|null, completed_at: string|null}>,
      *     run_url: string|null,
-     *     can: array{promote: bool, retry: bool, renew_prospect_password: bool, delete: bool, forget: bool, open_database: bool},
+     *     can: array{promote: bool, retry: bool, renew_prospect_password: bool, add_extensions: bool, retry_extensions: bool, delete: bool, forget: bool, open_database: bool},
      * }
      */
     public function toArray(Request $request): array
@@ -49,6 +50,9 @@ final class DemoResource extends JsonResource
             'server' => $this->server->name,
             // A deactivated extension is still shown where it is installed.
             'extensions' => array_values($this->extensions->map(fn (Extension $extension): string => $extension->name)->all()),
+            // On their way (« Ajouter des extensions »), or to launch again after a failure.
+            'pending_extensions' => array_values(Extension::inOrder($this->pending_extensions ?? [])
+                ->map(fn (Extension $extension): string => $extension->name)->all()),
             // Created with the demonstration data (accounts, contacts… in French).
             'demo_data' => $this->demo_data,
             'prospect' => [
@@ -78,6 +82,8 @@ final class DemoResource extends JsonResource
                 'promote' => $actor?->can('promote', $this->resource) ?? false,
                 'retry' => $actor?->can('retry', $this->resource) ?? false,
                 'renew_prospect_password' => $actor?->can('renewProspectPassword', $this->resource) ?? false,
+                'add_extensions' => $actor?->can('addExtensions', $this->resource) ?? false,
+                'retry_extensions' => $actor?->can('retryExtensions', $this->resource) ?? false,
                 'delete' => $actor?->can('delete', $this->resource) ?? false,
                 'forget' => $actor?->can('forget', $this->resource) ?? false,
                 'open_database' => $actor?->can('openDatabase', $this->resource) ?? false,

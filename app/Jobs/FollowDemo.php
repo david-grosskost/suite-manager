@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\Demos\NotifyDemoExtensionsAdded;
 use App\Actions\Demos\NotifyDemoFinished;
 use App\Actions\Demos\RefreshDemoProgress;
 use App\Enums\DemoFailure;
@@ -67,15 +68,22 @@ final class FollowDemo implements ShouldQueue
     {
         if ($this->isCurrent()) {
             $wasCreating = $this->demo->status === DemoStatus::Creating;
+            $wasAddingExtensions = $this->demo->status === DemoStatus::AddingExtensions;
 
             $this->demo->update(match ($this->demo->status) {
                 DemoStatus::Deleting => ['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion],
                 DemoStatus::Configuring => ['status' => DemoStatus::Ready, 'failure' => DemoFailure::Configuration],
+                // Not known to be installed: kept to launch again.
+                DemoStatus::AddingExtensions => ['status' => DemoStatus::Ready, 'failure' => DemoFailure::Extensions],
                 default => ['status' => DemoStatus::Failed, 'failure' => DemoFailure::Lost],
             });
 
             if ($wasCreating) {
                 app(NotifyDemoFinished::class)->handle($this->demo);
+            }
+
+            if ($wasAddingExtensions) {
+                app(NotifyDemoExtensionsAdded::class)->handle($this->demo, false);
             }
         }
     }
