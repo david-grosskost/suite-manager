@@ -6,6 +6,7 @@ use App\Actions\Clients\ReadClients;
 use App\Models\Client;
 use App\Models\Demo;
 use App\Models\Server;
+use App\Support\Clients\ClientRefresh;
 use App\Support\Clients\ClientRow;
 use App\Support\Clients\ClientServers;
 use App\Support\GitHub\GitHubFailure;
@@ -23,14 +24,16 @@ use Throwable;
  * - the productions: the clients GitHub deploys there (DEPLOY_HOST, matched by
  *   name or IP address like the clients list), and the clients being created
  *   for it (production_server_id), once each.
- * The clients are read in GitHub (ReadClients, cached): when they cannot be,
- * or one of them cannot, each server says so, and none can be deleted.
+ * The clients are their snapshots (ReadClients, as last read in GitHub): when
+ * they were never read, or one of them could not be, each server says so,
+ * and none can be deleted.
  */
 final class ReadServerInstallations
 {
     public function __construct(
         private readonly ReadClients $readClients,
         private readonly ClientServers $clientServers,
+        private readonly ClientRefresh $refresh,
         #[Config('demos.domain')] private readonly string $domain,
     ) {}
 
@@ -75,6 +78,10 @@ final class ReadServerInstallations
             $none = collect();
 
             return [$none, GitHubFailure::reason($exception)];
+        }
+
+        if ($this->refresh->refreshedAt() === null) {
+            return [$rows, __('servers.installations.never_read')];
         }
 
         $failed = $rows->first(fn (ClientRow $row): bool => $row->client->error !== null);

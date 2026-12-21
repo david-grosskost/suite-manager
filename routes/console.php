@@ -46,3 +46,11 @@ Schedule::command('extensions:sync')
     ->dailyAt('04:47')
     ->environments(['production'])
     ->withoutOverlapping();
+
+// The clients' productions, read in GitHub and recorded for the pages (which
+// never read GitHub themselves). Also after each action on a client, and with
+// « Actualiser ». In production only, like the other readings.
+Schedule::command('clients:refresh')
+    ->everyTenMinutes()
+    ->environments(['production'])
+    ->withoutOverlapping();

@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\Clients\ReadClients;
 use App\Enums\ClientRunStatus;
 use App\Enums\ClientStep;
 use App\Enums\ClientStepStatus;
@@ -27,11 +26,11 @@ use App\Http\Integrations\GitHub\Requests\PutEnvironmentSecret;
 use App\Http\Integrations\GitHub\Requests\SaveEnvironmentVariable;
 use App\Jobs\PrepareClient;
 use App\Models\Client;
+use App\Models\ClientSnapshot;
 use App\Models\Demo;
 use App\Models\Server;
 use App\Models\User;
 use App\Support\Clients\HostResolver;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -365,9 +364,8 @@ describe('the step promote', function (): void {
             ->and($client->stepStatus(ClientStep::Promote))->toBe(ClientStepStatus::Running);
     });
 
-    it('reaches done once promoted: the demo marked, the list read again', function (): void {
+    it('reaches done once promoted: the demo marked, the client read at once', function (): void {
         $client = prepareAgain($this->client);
-        Cache::put(ReadClients::CACHE_KEY, ['stale'], 300);
         $this->gitHub->runs[900] = ['completed', 'success'];
         $this->gitHub->jobs[900] = promoteJobs('success', 'success', ['Check the settings', 'Capture demo-atelier-martin', "Back up the production's server", 'Restore into atelier-martin', 'Smoke test', 'Summary']);
 
@@ -378,7 +376,7 @@ describe('the step promote', function (): void {
             ->and($client->isInCreation())->toBeFalse()
             ->and($this->demo->refresh()->promoted_at)->not->toBeNull()
             ->and($this->demo->exists)->toBeTrue()
-            ->and(Cache::has(ReadClients::CACHE_KEY))->toBeFalse();
+            ->and(ClientSnapshot::query()->where('repository', 'suitecrm-client-atelier-martin')->value('latest_release'))->toBe('v1.0.0');
 
         // The client's page now: where its production is, and the administrator's password.
         $this->actingAs($this->admin)->get(route('clients.show', 'atelier-martin'))
@@ -447,6 +445,7 @@ describe('the step promote', function (): void {
 describe('the e-mail server of a production', function (): void {
     beforeEach(function (): void {
         $this->client->update(['step' => ClientStep::Done, 'promoted_at' => now()]);
+        ClientSnapshot::factory()->create(['repository' => 'suitecrm-client-atelier-martin']);
     });
 
     it('sets the SMTP_* variables and seals the password into the environment production', function (): void {

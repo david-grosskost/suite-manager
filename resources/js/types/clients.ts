@@ -7,6 +7,10 @@ export interface Client {
     production_url: string | null;
     deploy_host: string | null;
     server: { id: number; name: string } | null;
+    // Set on the production's server: the one that takes it over.
+    standby_server: { id: number; name: string } | null;
+    // Its staging's DEPLOY_HOST and recorded server; null without a staging.
+    staging: { host: string; server: { id: number; name: string } | null } | null;
     deployed: { version: string; at: string | null } | null;
     release: { tag: string; at: string | null; newer: boolean } | null;
     error: string | null;

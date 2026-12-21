@@ -2,7 +2,7 @@
 
 namespace App\Actions\Clients\Creation;
 
-use App\Actions\Clients\RefreshClients;
+use App\Actions\Clients\RefreshClientSnapshots;
 use App\Enums\ClientRunStatus;
 use App\Exceptions\ClientStepFailed;
 use App\Http\Integrations\GitHub\Data\DispatchedRun;
@@ -35,7 +35,7 @@ final class PromoteClient
 
     public function __construct(
         private readonly GitHubConnector $github,
-        private readonly RefreshClients $refreshClients,
+        private readonly RefreshClientSnapshots $refreshSnapshots,
     ) {}
 
     /**
@@ -110,7 +110,8 @@ final class PromoteClient
         if ($status === ClientRunStatus::Success) {
             $client->update(['promoted_at' => now(), 'run_id' => null, 'run_status' => null, 'promote_stage' => null]);
             $client->demo?->update(['promoted_at' => now()]);
-            $this->refreshClients->handle();
+            // Its snapshot at once (this runs in the background): it shows in production.
+            $this->refreshSnapshots->handle($client->repository);
 
             return true;
         }

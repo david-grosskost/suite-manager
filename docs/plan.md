@@ -238,6 +238,8 @@ date (dernier déploiement GitHub `production` réussi), dernière version publi
 (`ReadClients`) et gardé 5 minutes ; « Actualiser » relit. Les permissions `clients.*` des
 lots suivants existent déjà, données à tous les rôles.
 
+**Liste rapide et fiche en onglets (21 décembre 2026)** : la liste et la fiche ne lisent plus GitHub mais un instantané en base (`client_snapshots`, `clients:refresh` toutes les 10 minutes en prod, après chaque action, « Actualiser » en tâche de fond) ; colonne unique « Version » ; fiche en onglets « Informations générales » (prod, Hébergement avec le serveur de secours réglé sur la fiche d'un serveur, e-mails) et « Historique ».
+
 **Lot 2, fait : les actions sur un client.** La liste mène à la fiche d'un client
 (`/clients/<slug>`) : sa prod, ses 5 dernières versions (liens vers les notes) et les 10
 dernières exécutions de `deploy.yml`, `staging.yml` et `extensions.yml` (action, version ou
