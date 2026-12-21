@@ -7,6 +7,7 @@ use App\Http\Controllers\ClientActionController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientCreationController;
 use App\Http\Controllers\ClientMailController;
+use App\Http\Controllers\ClientMoveController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\ExtensionController;
 use App\Http\Controllers\HostingProviderController;
@@ -92,6 +93,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:clients.mail')->group(function () {
             Route::get('/{slug}/mail', [ClientMailController::class, 'edit'])->name('mail.edit')->where('slug', ClientState::SLUG_PATTERN);
             Route::put('/{slug}/mail', [ClientMailController::class, 'update'])->name('mail.update')->where('slug', ClientState::SLUG_PATTERN);
+        });
+
+        Route::middleware('permission:clients.move')->group(function () {
+            Route::post('/{slug}/move', [ClientMoveController::class, 'store'])->name('move.store')->where('slug', ClientState::SLUG_PATTERN);
+            Route::post('/moves/{move}/retry', [ClientMoveController::class, 'retry'])->name('move.retry');
+            Route::post('/moves/{move}/cleaned', [ClientMoveController::class, 'cleaned'])->name('move.cleaned');
         });
 
         Route::middleware('permission:clients.extensions')->group(function () {

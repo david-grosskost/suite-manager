@@ -271,11 +271,13 @@ describe('the steps', function (): void {
         $gitHub->assertSentCount(2, SaveRuleset::class);
         $gitHub->assertSent(fn (SaveRuleset $request): bool => $request->getMethod() === Method::POST && $request->body()->all()['name'] === 'main');
 
-        // production: the reviewer, tags v* only; support: main only.
+        // production: the reviewer, tags v* and main; support: main only.
         $gitHub->assertSent(fn (PutEnvironment $request): bool => str_ends_with($request->resolveEndpoint(), '/environments/production')
             && $request->body()->all()['reviewers'] === [['type' => 'User', 'id' => 4242]]);
         $gitHub->assertSent(fn (CreateDeploymentBranchPolicy $request): bool => str_contains($request->resolveEndpoint(), '/environments/production/')
             && $request->body()->all() === ['name' => 'v*', 'type' => 'tag']);
+        $gitHub->assertSent(fn (CreateDeploymentBranchPolicy $request): bool => str_contains($request->resolveEndpoint(), '/environments/production/')
+            && $request->body()->all() === ['name' => 'main', 'type' => 'branch']);
         $gitHub->assertSent(fn (CreateDeploymentBranchPolicy $request): bool => str_contains($request->resolveEndpoint(), '/environments/support/')
             && $request->body()->all() === ['name' => 'main', 'type' => 'branch']);
 
@@ -297,7 +299,8 @@ describe('the steps', function (): void {
         ]);
 
         $secrets = array_map(fn (array $sent): string => basename($sent['url']), sentRequests($gitHub, PutRepositorySecret::class));
-        expect($secrets)->toBe(['SUITE_MANAGER_APP_PRIVATE_KEY', 'OVH_APPLICATION_KEY', 'OVH_APPLICATION_SECRET', 'OVH_CONSUMER_KEY', 'DEPLOY_SSH_KEY']);
+        // DEPLOY_SSH_KEY waits for « Autoriser une clé » (the step key goes on, its run queued).
+        expect($secrets)->toBe(['SUITE_MANAGER_APP_PRIVATE_KEY', 'OVH_APPLICATION_KEY', 'OVH_APPLICATION_SECRET', 'OVH_CONSUMER_KEY']);
     });
 
     it('knows the servers that could take the production over', function (): void {
@@ -344,7 +347,7 @@ describe('the steps', function (): void {
         $gitHub = fakeCreationGitHub(repositoryExists: true, responses: [
             ListRulesets::class => MockResponse::make([['id' => 11, 'name' => 'main'], ['id' => 12, 'name' => 'tags']]),
             ListDeploymentBranchPolicies::class => fn (PendingRequest $request): MockResponse => MockResponse::make(['branch_policies' => str_contains($request->getUrl(), '/production/')
-                ? [['id' => 21, 'name' => 'v*', 'type' => 'tag'], ['id' => 22, 'name' => 'main', 'type' => 'branch']]
+                ? [['id' => 21, 'name' => 'v*', 'type' => 'tag'], ['id' => 22, 'name' => 'release/*', 'type' => 'branch'], ['id' => 23, 'name' => 'main', 'type' => 'branch']]
                 : [['id' => 31, 'name' => 'main', 'type' => 'branch']]]),
             GetEnvironmentVariable::class => MockResponse::make(['name' => 'X', 'value' => 'old']),
         ]);
@@ -357,7 +360,7 @@ describe('the steps', function (): void {
         $gitHub->assertSent(fn (SaveRuleset $request): bool => $request->getMethod() === Method::PUT && str_ends_with($request->resolveEndpoint(), '/rulesets/11'));
         $gitHub->assertNotSent(fn (SaveRuleset $request): bool => $request->getMethod() === Method::POST);
         $gitHub->assertNotSent(CreateDeploymentBranchPolicy::class);
-        // Only what is not wanted goes: production's main.
+        // Only what is not wanted goes: production's release/*.
         $gitHub->assertSentCount(1, DeleteDeploymentBranchPolicy::class);
         $gitHub->assertSent(fn (DeleteDeploymentBranchPolicy $request): bool => str_ends_with($request->resolveEndpoint(), '/production/deployment-branch-policies/22'));
         $gitHub->assertSent(fn (SaveEnvironmentVariable $request): bool => $request->getMethod() === Method::PATCH);

@@ -275,7 +275,7 @@ le montre avec son étape.
   l'App (l'essai l'a montré possible : pas de jeton utilisateur), public comme les autres
   clients (un dépôt privé d'un compte gratuit n'a pas de règles).
 - **`settings`** : réglé comme Cyclo Simon : fusion en squash seulement, règles `main` et
-  `tags`, environnements `production` (relecteur, tags `v*`), `staging`, `support` (`main`)
+  `tags`, environnements `production` (relecteur, tags `v*` et `main`), `staging`, `support` (`main`)
   et leurs variables, `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (prod, staging, serveurs de
   secours, démo), `DEMO_DEPLOY_HOST`, la variable et le secret de l'App, les secrets
   `OVH_*` du `.env`.
@@ -286,11 +286,13 @@ refaire ce qui est fait. Suivantes, prévues dans `ClientStep` : `key`, `init` (
 
 **Lot 6, fait : la clé de déploiement et l'initialisation.**
 
-- **`key`** : une paire Ed25519 propre au client (sodium ; la clé privée au format OpenSSH
-  seulement le temps de la sceller dans le secret `DEPLOY_SSH_KEY`, la publique gardée
-  dans `clients.deploy_public_key`), puis « Autoriser une clé » du core avec la prod, le
-  staging, la démo et les autres serveurs de prod actifs. La fiche montre l'attente de
-  l'approbation de David ; un échec se relance avec une nouvelle paire.
+- **`key`** : une paire Ed25519 propre au client (sodium, la publique gardée dans
+  `clients.deploy_public_key`), puis « Autoriser une clé » du core avec la prod, le
+  staging, la démo et les autres serveurs de prod actifs. La clé privée (format OpenSSH)
+  attend chiffrée en base (`pending_deploy_key`) ; elle n'est scellée dans le secret
+  `DEPLOY_SSH_KEY` qu'**après la réussite** de l'autorisation, puis effacée : le secret
+  ouvre toujours les serveurs. La fiche montre l'attente de l'approbation de David ; un
+  échec se relance avec une nouvelle paire.
 - **`init`** : « Initialiser le client » avec le nom, les extensions de la démo (celles du
   core n'y sont jamais) et son logo s'il est encore publié ; la pull request `chore/init`
   est fusionnée par le Suite Manager quand tous ses contrôles sont verts (exception écrite
@@ -321,6 +323,32 @@ Avec, sur la fiche d'un client (`clients.mail`), son serveur d'envoi des e-mails
 et le secret `SMTP_PASSWORD` de l'environnement `production`, au prochain déploiement), et
 son nom partout (celui du Suite Manager, sinon le titre de son README, sinon le slug).
 Reste le lot 8 : un essai réel de bout en bout, puis le ménage.
+
+## Déménager un client (22 décembre 2026)
+
+Sur la fiche d'un client, card « Hébergement » : **« Modifier l'emplacement sur les
+serveurs »** (permission `clients.move`, tous les rôles). La popup propose le serveur de la
+prod (serveurs « Production » qui répondent), celui du staging (« Préproduction »), et
+montre en lecture seule le serveur de secours, réglé sur la fiche du serveur. Le slug du
+client est retapé si la prod change. Le job `MoveClient` (table `client_moves`) enchaîne,
+chaque étape relançable sans refaire ce qui est fait :
+
+1. **`key`** : la clé du client autorisée sur les nouveaux serveurs (« Autoriser une clé »
+   du core, **approbation de David**). Sautée si leur ligne est déjà dans
+   `DEPLOY_KNOWN_HOSTS`. Un client fait à la main (sans clé connue) reçoit une nouvelle
+   clé, autorisée sur tous ses serveurs ; elle ne remplace `DEPLOY_SSH_KEY` qu'après
+   l'approbation, ses déploiements ne sont jamais coupés en attendant.
+2. **`known_hosts`** : leurs clés d'hôte ajoutées à `DEPLOY_KNOWN_HOSTS`.
+3. **`production`** puis **`staging`** : « Déménager » (`move.yml` du devkit v0.42) sur
+   `main`, suivi jusqu'au bout, puis `DEPLOY_HOST` de l'environnement écrit (jamais
+   avant la réussite) et l'instantané du client relu.
+
+Un échec montre son message et le lien GitHub. « Relancer » n'est proposé que si rien n'a
+changé pour le client (lu dans les étapes du job GitHub : avant la bascule de l'adresse
+pour une prod, avant la suppression de l'ancien staging) ; sinon « À reprendre par un
+administrateur », avec la documentation du devkit. Après une prod déménagée, la fiche
+rappelle les commandes à lancer sur l'ancien serveur (`server.sh retire`, puis
+`standby@forget`), jusqu'à « C'est fait ». Une seule action à la fois par client.
 
 ## Le menu (17 décembre 2026)
 

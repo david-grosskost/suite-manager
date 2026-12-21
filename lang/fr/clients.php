@@ -75,6 +75,9 @@ return [
             'confirm_title' => 'Préparer le staging de :client ?',
             'confirm_text' => 'Le staging est mis à jour dans GitHub. Avec la recopie de la prod, rien ne se passe avant l’approbation dans GitHub.',
         ],
+        'move' => [
+            'label' => 'Déménager',
+        ],
         'extensions' => [
             'label' => 'Installer des extensions',
             'help' => 'Les extensions sont installées comme par le Chargeur de module, sur l’environnement choisi.',
@@ -105,7 +108,7 @@ return [
     ],
 
     'errors' => [
-        'busy' => 'Une action est déjà en cours sur cet environnement du client : attendez qu’elle se termine.',
+        'busy' => 'Une action est déjà en cours sur cet environnement du client, ou un déménagement : attendez qu’il se termine.',
         'unknown_tag' => 'La version « :tag » n’est pas une version publiée de ce client.',
     ],
 
@@ -113,6 +116,79 @@ return [
         'refresh_running' => 'Une actualisation est déjà en cours.',
         'launched' => 'L’action est lancée dans GitHub : elle est suivie ci-dessous.',
         'launch_failed' => 'GitHub n’a pas lancé l’action : :reason',
+    ],
+
+    // « Modifier l'emplacement sur les serveurs » (clients.move), run by MoveClient.
+    'move' => [
+        'button' => 'Modifier l’emplacement sur les serveurs',
+        'title' => 'Emplacement sur les serveurs',
+        'production_server' => 'Serveur de la prod',
+        'staging_server' => 'Serveur du staging',
+        'standby_server' => 'Serveur de secours de la prod',
+        'standby_help' => 'Il se règle sur la fiche du serveur de la prod.',
+        'standby_none' => 'Aucun indiqué sur ce serveur',
+        'no_staging' => 'Pas de staging',
+        'no_staging_help' => 'Le client n’a pas de staging : rien à déménager.',
+        'current' => ':name (actuel)',
+        'unknown_current' => 'Actuel : :host (serveur non enregistré)',
+        'nothing' => 'Choisissez un autre serveur pour la prod ou le staging.',
+        'production_text' => 'La prod change de serveur : coupure de quelques minutes pour le client, après l’approbation de David dans GitHub. L’ancienne instance reste arrêtée sur l’ancien serveur, à supprimer ensuite à la main.',
+        'staging_text' => 'Le staging est supprimé de son serveur et recréé sur le nouveau avec une copie de la prod (approbation de David dans GitHub).',
+        'key_text' => 'Si la clé de déploiement du client n’est pas encore sur un nouveau serveur, « Autoriser une clé » attend d’abord l’approbation de David.',
+        'confirm' => 'Pour confirmer, tapez le nom du client : :slug',
+        'card' => 'Déménagement',
+        'from_to' => ':from → :to',
+        'launched' => 'Lancé par :name le :date',
+        'steps' => [
+            'key' => 'Clé du client sur les nouveaux serveurs',
+            'known_hosts' => 'Clés des nouveaux serveurs dans GitHub',
+            'production' => 'Déménagement de la prod',
+            'staging' => 'Déménagement du staging',
+            'done' => 'Terminé',
+        ],
+        'step_status' => [
+            'done' => 'Fait',
+            'running' => 'En cours',
+            'waiting' => 'En attente d’approbation dans GitHub',
+            'failed' => 'Échoué',
+            'pending' => 'À venir',
+            'skipped' => 'Sans objet',
+        ],
+        'done' => 'Déménagement terminé.',
+        'retry' => 'Relancer',
+        'admin' => 'À reprendre par un administrateur',
+        'admin_help' => 'Le client a peut-être déjà changé de serveur : suivez la section « Déménager une instance » de la documentation du devkit.',
+        'doc' => 'Documentation du devkit',
+        'run_open' => 'Voir l’exécution dans GitHub',
+        'cleanup_title' => 'À faire sur l’ancien serveur de la prod',
+        'cleanup_text' => 'L’ancienne prod est arrêtée sur :host, pas supprimée. Quand tout va bien sur le nouveau serveur, connectez-vous à :host et lancez :',
+        'cleanup_script' => 'Le script téléchargé est celui du devkit v0.42.0 : celui de l’instance date de son dernier déploiement et ne sait pas encore supprimer une instance déménagée.',
+        'cleanup_done' => 'C’est fait',
+        'errors' => [
+            'busy' => 'Une action ou un déménagement est déjà en cours sur ce client : attendez qu’il se termine.',
+            'same' => 'Choisissez un autre serveur pour la prod ou le staging.',
+            'confirm' => 'Tapez le nom du client, :slug, pour déménager sa prod.',
+            'no_staging' => 'Le client n’a pas de staging à déménager.',
+            'unreachable' => 'Le serveur :server ne répond pas.',
+            'key_run' => '« Autoriser une clé » n’a pas abouti (:status) : rien n’a changé pour le client.',
+            'no_slug' => 'APP_SLUG manque dans l’environnement :environment du dépôt.',
+            'lost' => 'Le déménagement n’a pas pu être suivi jusqu’au bout.',
+            'github' => 'GitHub n’a pas répondu : :reason',
+            'run_failed_before' => [
+                'production' => 'Le déménagement de la prod a échoué (:status) avant la bascule de son adresse : rien n’a changé pour le client.',
+                'staging' => 'Le déménagement du staging a échoué (:status) avant sa suppression sur l’ancien serveur : rien n’a changé.',
+            ],
+            'run_failed_after' => [
+                'production' => 'Le déménagement de la prod a échoué (:status) pendant ou après la bascule de son adresse.',
+                'staging' => 'Le déménagement du staging a échoué (:status) après sa suppression sur l’ancien serveur.',
+            ],
+        ],
+        'flash' => [
+            'started' => 'Le déménagement est lancé : il est suivi ci-dessous.',
+            'retried' => 'Le déménagement reprend.',
+            'not_retryable' => 'Ce déménagement ne peut pas être relancé : il est à reprendre par un administrateur.',
+            'cleaned' => 'Rappel retiré.',
+        ],
     ],
 
     // The e-mail server of a client's production (clients.mail).

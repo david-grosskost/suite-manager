@@ -20,10 +20,12 @@ use Saloon\Exceptions\Request\Statuses\NotFoundException;
 
 /**
  * The step « key »: a deploy key of the client's own. The suite-manager makes
- * an Ed25519 pair, seals the private key into the client repository's secret
- * DEPLOY_SSH_KEY and forgets it at once; it keeps the public key, then
- * launches « Autoriser une clé » of the core, which puts it on the servers
- * once David approves (environment servers).
+ * an Ed25519 pair and launches « Autoriser une clé » of the core with the
+ * public key, which puts it on the servers once David approves (environment
+ * servers). Only once that run succeeded is the private key sealed into the
+ * client repository's secret DEPLOY_SSH_KEY: the key the workflows use always
+ * opens the servers. Meanwhile the private key waits encrypted
+ * (pending_deploy_key), erased as soon as the secret is written.
  *
  * Done when the run has succeeded and the secret is there. A run that failed
  * is not launched again by itself: « Relancer » makes a new pair, which
@@ -79,7 +81,13 @@ final class AuthorizeClientKey
             throw new ClientStepFailed(__('clients.creation.errors.key_run', ['status' => $status->label()]));
         }
 
-        $client->update(['key_authorized_at' => now(), 'run_id' => null, 'run_url' => null, 'run_status' => null]);
+        // The servers accept the key: now the workflows may use it. Written
+        // before the run is forgotten, so an error of GitHub tries it again.
+        if ($client->pending_deploy_key !== null) {
+            $this->writer->secret($client->gitHubRepository(), self::SECRET, $client->pending_deploy_key);
+        }
+
+        $client->update(['key_authorized_at' => now(), 'pending_deploy_key' => null, 'run_id' => null, 'run_url' => null, 'run_status' => null]);
 
         return true;
     }
@@ -91,12 +99,14 @@ final class AuthorizeClientKey
         $key = DeployKeyPair::generate();
 
         try {
-            $this->writer->secret($client->gitHubRepository(), self::SECRET, $key->privateKey($client->repository));
+            $client->update([
+                'deploy_public_key' => $key->publicKey(),
+                'pending_deploy_key' => $key->privateKey($client->repository),
+                'key_authorized_at' => null,
+            ]);
         } finally {
             $key->forget();
         }
-
-        $client->update(['deploy_public_key' => $key->publicKey(), 'key_authorized_at' => null]);
 
         /** @var DispatchedRun $run */
         $run = $this->github->send(new DispatchWorkflow(self::core(), self::WORKFLOW, 'main', [

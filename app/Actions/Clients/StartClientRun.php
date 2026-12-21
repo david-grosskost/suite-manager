@@ -4,10 +4,12 @@ namespace App\Actions\Clients;
 
 use App\Actions\GitHub\LaunchWorkflow;
 use App\Enums\ClientAction;
+use App\Enums\ClientMoveState;
 use App\Enums\ClientRunStatus;
 use App\Exceptions\ClientBusy;
 use App\Http\Integrations\GitHub\Data\Repository;
 use App\Jobs\FollowClientRun;
+use App\Models\ClientMove;
 use App\Models\ClientRun;
 use App\Models\User;
 use App\Support\Clients\ClientState;
@@ -83,14 +85,16 @@ final class StartClientRun
     }
 
     /**
-     * Whether a run launched here is still at work on this client and environment.
+     * Whether a run launched here is still at work on this client and
+     * environment, or a move on this client (it changes its servers).
      */
     public static function isBusy(string $repository, string $environment): bool
     {
-        return ClientRun::query()
-            ->where('repository', $repository)
-            ->where('environment', $environment)
-            ->inProgress()
-            ->exists();
+        return ClientMove::query()->where('repository', $repository)->where('state', ClientMoveState::Running)->exists()
+            || ClientRun::query()
+                ->where('repository', $repository)
+                ->where('environment', $environment)
+                ->inProgress()
+                ->exists();
     }
 }

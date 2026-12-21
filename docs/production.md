@@ -117,9 +117,10 @@ Sans la clé OVH, l'étape « Régler le dépôt » s'arrête avec ce qui manque
 Ensuite, deux étapes attendent GitHub (la fiche du client les suit, et la file d'attente
 les relit pendant 24 heures au plus ; au-delà, « Relancer ») :
 
-- **Clé de déploiement** : le Suite Manager crée une clé Ed25519 propre au client, pose sa
-  moitié privée dans le secret `DEPLOY_SSH_KEY` du dépôt (chiffrée pour GitHub, jamais
-  gardée ailleurs) et garde la moitié publique. Il lance « Autoriser une clé » du core,
+- **Clé de déploiement** : le Suite Manager crée une clé Ed25519 propre au client et garde
+  la moitié publique. La moitié privée attend, chiffrée dans sa base, la réussite de
+  l'autorisation : alors seulement elle va dans le secret `DEPLOY_SSH_KEY` du dépôt
+  (chiffrée pour GitHub), puis elle est effacée. Il lance « Autoriser une clé » du core,
   qui attend **l'approbation de David** (environnement `servers`) : la fiche affiche
   « En attente de l'approbation de David dans GitHub » avec le lien. Les serveurs qui la
   reçoivent : la prod, le staging, le serveur de la démo et les autres serveurs de prod
@@ -442,6 +443,22 @@ make app@start             # recrée les conteneurs avec le nouveau .env
 Sans ces lignes, la card affiche « Pas encore configurées sur le Suite Manager » et rien
 n'est envoyé. Un navigateur qui a retiré son autorisation est oublié au premier envoi
 refusé.
+
+## Déménager un client
+
+« Modifier l'emplacement sur les serveurs », sur la fiche d'un client, lance dans son
+dépôt le workflow « Déménager » (devkit v0.42 et plus : le dépôt doit l'avoir). Ce que
+David fait pendant ce temps :
+
+- **approuver** dans GitHub « Autoriser une clé » du core, si la clé du client n'est pas
+  encore sur le nouveau serveur, puis le job `production` de « Déménager » (la coupure
+  commence à l'approbation : quelques minutes) ;
+- **après un déménagement de prod**, quand tout va bien sur le nouveau serveur, lancer sur
+  l'**ancien** serveur les deux commandes que la fiche affiche (supprimer l'ancienne
+  instance arrêtée, puis ses anciennes copies de secours), puis « C'est fait ».
+
+Un échec affiché « À reprendre par un administrateur » se traite avec la section
+« Déménager une instance » de `docs/workflows.md` du devkit. Le premier essai : un staging.
 
 ## Mettre à jour
 

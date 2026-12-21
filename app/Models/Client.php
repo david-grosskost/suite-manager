@@ -9,6 +9,7 @@ use App\Http\Integrations\GitHub\Data\Repository;
 use App\Support\Clients\ClientState;
 use Database\Factories\ClientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -35,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property array<string, array{status: string, started_at: string|null, completed_at: string|null}>|null $steps by ClientStep value
  * @property string|null $failure why the current step failed
  * @property string|null $deploy_public_key « ssh-ed25519 … » of its deploy key (the private one is only in GitHub)
+ * @property string|null $pending_deploy_key the private one (encrypted), only until the servers accept the public one
  * @property Carbon|null $key_authorized_at when the servers accepted it
  * @property int|null $run_id the workflow run of the current step
  * @property string|null $run_url
@@ -51,9 +53,10 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'name', 'slug', 'repository', 'demo_id', 'production_server_id', 'staging_server_id', 'step', 'steps', 'failure', 'user_id',
-    'deploy_public_key', 'key_authorized_at', 'run_id', 'run_url', 'run_status', 'pull_request_url',
+    'deploy_public_key', 'pending_deploy_key', 'key_authorized_at', 'run_id', 'run_url', 'run_status', 'pull_request_url',
     'release_sha', 'promote_stage', 'retry_blocked', 'promoted_at',
 ])]
+#[Hidden(['pending_deploy_key'])]
 class Client extends Model
 {
     /** @use HasFactory<ClientFactory> */
@@ -69,6 +72,7 @@ class Client extends Model
         return [
             'step' => ClientStep::class,
             'steps' => 'array',
+            'pending_deploy_key' => 'encrypted',
             'key_authorized_at' => 'datetime',
             'run_id' => 'integer',
             'run_status' => ClientRunStatus::class,

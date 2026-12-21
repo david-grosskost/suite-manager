@@ -4,6 +4,8 @@ import { Deferred, Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
+import ClientMoveCard from '@/Components/ClientMoveCard.vue';
+import ClientMoveModal from '@/Components/ClientMoveModal.vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import FormTab from '@/Components/FormTab.vue';
 import PageContent from '@/Components/PageContent.vue';
@@ -12,6 +14,8 @@ import clientRoutes from '@/routes/clients';
 import type {
     Client,
     ClientMailSettings,
+    ClientMove,
+    ClientMoveOptions,
     ClientPromotion,
     ClientRelease,
     ClientRunLine,
@@ -21,7 +25,10 @@ import type {
 const props = defineProps<{
     client: Client;
     following: boolean;
-    can: { deploy: boolean; staging: boolean; extensions: boolean; mail: boolean };
+    can: { deploy: boolean; staging: boolean; extensions: boolean; mail: boolean; move: boolean };
+    // The latest move, and what a new one offers (null without clients.move).
+    move: ClientMove | null;
+    moveOptions: ClientMoveOptions | null;
     promotion: ClientPromotion | null;
     // Read from GitHub after the page (items: [] when it could not be).
     mail?: { items: ClientMailSettings | []; error: string | null } | null;
@@ -36,7 +43,7 @@ const inProgress = computed(
 );
 const { start, stop } = usePoll(
     10000,
-    { only: ['runs', 'following'] },
+    { only: ['runs', 'following', 'move', 'client'] },
     { autoStart: inProgress.value, mode: 'rest' },
 );
 watch(inProgress, (isInProgress) => (isInProgress ? start() : stop()));
@@ -56,6 +63,8 @@ function dateTime(date: string | null): string {
         ? ''
         : new Date(date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 }
+
+const moving = ref(false);
 
 const mailSettings = computed<ClientMailSettings | null>(() =>
     props.mail && !Array.isArray(props.mail.items) ? props.mail.items : null,
@@ -242,6 +251,17 @@ function hostOf(url: string): string {
                             icon="bi-hdd-network"
                             class="h-100"
                         >
+                            <template v-if="can.move && moveOptions" #tools>
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary btn-sm"
+                                    :disabled="following"
+                                    @click="moving = true"
+                                >
+                                    <i class="bi bi-truck me-1" aria-hidden="true"></i>
+                                    {{ trans('clients.move.button') }}
+                                </button>
+                            </template>
                             <dl class="row mb-0">
                                 <dt class="col-sm-5">
                                     {{ trans('clients.show.production_server') }}
@@ -286,6 +306,10 @@ function hostOf(url: string): string {
                                 </dd>
                             </dl>
                         </LteCard>
+                    </div>
+
+                    <div v-if="move" class="col-lg-6">
+                        <ClientMoveCard :move="move" :can-move="can.move" />
                     </div>
 
                     <div v-if="can.mail" class="col-lg-6">
@@ -539,6 +563,8 @@ function hostOf(url: string): string {
                 </FormTab>
             </LteTabs>
         </PageContent>
+
+        <ClientMoveModal v-if="can.move && moveOptions" v-model="moving" :options="moveOptions" />
 
         <ConfirmModal
             :open="confirmingRedeploy"
