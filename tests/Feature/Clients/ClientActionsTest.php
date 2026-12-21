@@ -1,7 +1,7 @@
 <?php
 
-use App\Actions\Clients\ReadClients;
 use App\Actions\Clients\RefreshClientRun;
+use App\Actions\Clients\RefreshClientSnapshots;
 use App\Enums\ClientAction;
 use App\Enums\ClientRunStatus;
 use App\Enums\PermissionName;
@@ -17,9 +17,9 @@ use App\Http\Integrations\GitHub\Requests\ListReleases;
 use App\Http\Integrations\GitHub\Requests\ListRepositoryRuns;
 use App\Jobs\FollowClientRun;
 use App\Models\ClientRun;
+use App\Models\ClientSnapshot;
 use App\Models\User;
 use App\Support\Clients\HostResolver;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 use Saloon\Http\Faking\MockClient;
@@ -52,7 +52,7 @@ afterEach(function (): void {
  */
 function fakeClientGitHub(array $responses = []): MockClient
 {
-    return MockClient::global([
+    $gitHub = MockClient::global([
         ListInstallationRepositories::class => MockResponse::make([
             'total_count' => 1,
             'repositories' => [[
@@ -74,6 +74,11 @@ function fakeClientGitHub(array $responses = []): MockClient
         DispatchWorkflow::class => MockResponse::make(['workflow_run_id' => 77, 'html_url' => 'https://github.com/example/suitecrm-client-acme/actions/runs/77']),
         ...$responses,
     ]);
+
+    // The pages find the client in its snapshot, as the scheduler records it.
+    app(RefreshClientSnapshots::class)->handle();
+
+    return $gitHub;
 }
 
 /**
@@ -253,19 +258,21 @@ describe('following', function (): void {
             ->and($run->finished_at)->toBeNull();
     });
 
-    it('records the end and forgets what the list read', function (): void {
+    it('records the end and reads the client again', function (): void {
         fakeClientGitHub([GetWorkflowRun::class => MockResponse::make([
             'id' => 77, 'name' => 'Deploy', 'status' => 'completed', 'conclusion' => 'success',
             'html_url' => 'https://github.com/example/suitecrm-client-acme/actions/runs/77', 'created_at' => '2026-12-17T10:00:00Z',
         ])]);
-        $run = ClientRun::factory()->create(['run_id' => 77, 'status' => ClientRunStatus::InProgress]);
-        Cache::put(ReadClients::CACHE_KEY, [], now()->addMinutes(5));
+        $run = ClientRun::factory()->create(['repository' => 'suitecrm-client-acme', 'run_id' => 77, 'status' => ClientRunStatus::InProgress]);
+        ClientSnapshot::query()->where('repository', 'suitecrm-client-acme')->update(['latest_release' => 'v0.1.0', 'updated_at' => now()->subHour()]);
 
         app(RefreshClientRun::class)->handle($run);
 
+        $snapshot = ClientSnapshot::query()->where('repository', 'suitecrm-client-acme')->sole();
         expect($run->refresh()->status)->toBe(ClientRunStatus::Success)
             ->and($run->finished_at)->not->toBeNull()
-            ->and(Cache::has(ReadClients::CACHE_KEY))->toBeFalse();
+            ->and($snapshot->latest_release)->toBe('v0.2.0')
+            ->and($snapshot->updated_at->isAfter(now()->subMinute()))->toBeTrue();
     });
 
     it('frees the client when the run cannot be followed', function (): void {

@@ -15,6 +15,8 @@ export interface Server {
     hosts_demos: boolean;
     hosts_staging: boolean;
     hosts_production: boolean;
+    // The server that takes its productions over (STANDBY_HOST of the server).
+    standby_server_id: number | null;
     comment: string | null;
     // The last check of its SSH port (null: never checked, always so in local).
     reachability: {
@@ -56,6 +58,7 @@ export interface ServerFormFields {
     hosts_demos: boolean;
     hosts_staging: boolean;
     hosts_production: boolean;
+    standby_server_id: number | null;
     comment: string;
 }
 

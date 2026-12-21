@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Clients\ReadClients;
+use App\Actions\Clients\RefreshClientSnapshots;
 use App\Enums\ClientStep;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\GetEnvironmentVariable;
@@ -10,6 +10,7 @@ use App\Http\Integrations\GitHub\Requests\ListDeployments;
 use App\Http\Integrations\GitHub\Requests\ListDeploymentStatuses;
 use App\Http\Integrations\GitHub\Requests\ListInstallationRepositories;
 use App\Models\Client;
+use App\Models\ClientSnapshot;
 use App\Models\Demo;
 use App\Models\Server;
 use App\Models\User;
@@ -66,6 +67,9 @@ function fakeGitHubClients(bool $acme = true): void
         GetLatestRelease::class => MockResponse::make(['tag_name' => 'v1.2.0', 'published_at' => '2026-12-09T12:00:00Z']),
         GetFileContent::class => MockResponse::make(['content' => base64_encode("# SuiteCRM de Acme Industries\n")]),
     ]);
+
+    // The pages read the clients' snapshots: as the scheduler would record them.
+    app(RefreshClientSnapshots::class)->handle();
 }
 
 /**
@@ -130,15 +134,27 @@ describe('delete', function (): void {
             ->and($this->server->fresh())->not->toBeNull();
     });
 
-    it('keeps every server while the clients cannot be read in GitHub', function (): void {
+    it('keeps every server while the clients were never read in GitHub', function (): void {
         MockClient::global([
             ListInstallationRepositories::class => MockResponse::make(['message' => 'Bad credentials'], 401),
         ]);
+        expect(fn () => app(RefreshClientSnapshots::class)->handle())->toThrow(Exception::class);
 
         $answer = deleteServer();
 
         expect($answer['deleted'])->toBeFalse()
             ->and($answer['message'])->toStartWith('Suppression impossible de vps-one : les clients n’ont pas pu être lus dans GitHub')
+            ->and($this->server->fresh())->not->toBeNull();
+    });
+
+    it('keeps every server while a client could not be read at the last refresh', function (): void {
+        fakeGitHubClients(acme: false);
+        ClientSnapshot::factory()->create(['repository' => 'suitecrm-client-beta', 'error' => 'GitHub : 502 Bad Gateway']);
+
+        $answer = deleteServer();
+
+        expect($answer['deleted'])->toBeFalse()
+            ->and($answer['message'])->toContain('suitecrm-client-beta')
             ->and($this->server->fresh())->not->toBeNull();
     });
 
@@ -161,7 +177,6 @@ describe('installations tab', function (): void {
             'staging_server_id' => $this->server->id,
             'step' => ClientStep::Done,
         ]);
-        cache()->forget(ReadClients::CACHE_KEY);
 
         $this->actingAs($this->admin)->get(route('servers.edit', $this->server))
             ->assertInertia(fn (Assert $page) => $page

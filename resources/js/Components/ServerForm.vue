@@ -18,6 +18,8 @@ import {
 // server (inside FormLayout).
 const props = defineProps<{
     providers: ProviderOption[];
+    /** The other servers, one of which may take this one's productions over. */
+    standbyServers: ProviderOption[];
     errors: Partial<Record<keyof ServerFormFields, string>>;
     /** The recorded server, in the edit form: whether it answers. */
     server?: Server;
@@ -143,6 +145,29 @@ async function checkReachability(): Promise<void> {
                     v-model="fields[flag]"
                     :label="trans(`servers.fields.${flag}`)"
                 />
+
+                <!-- Native select: « Aucun » is null, which LteSelect does not take. -->
+                <label for="standby_server_id" class="form-label mt-3">
+                    {{ trans('servers.fields.standby_server') }}
+                </label>
+                <select
+                    id="standby_server_id"
+                    v-model="fields.standby_server_id"
+                    class="form-select"
+                    :class="{ 'is-invalid': errors.standby_server_id }"
+                    aria-describedby="standby-server-help"
+                >
+                    <option :value="null">{{ trans('servers.form.standby_none') }}</option>
+                    <option v-for="other in standbyServers" :key="other.value" :value="other.value">
+                        {{ other.label }}
+                    </option>
+                </select>
+                <div v-if="errors.standby_server_id" class="invalid-feedback">
+                    {{ errors.standby_server_id }}
+                </div>
+                <p id="standby-server-help" class="form-text mb-0">
+                    {{ trans('servers.form.standby_help') }}
+                </p>
             </LteCard>
 
             <!-- Whether the recorded server answers: the edit form only. -->

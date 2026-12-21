@@ -8,7 +8,8 @@ use App\Models\Server;
 /**
  * A line of the clients list: the client's production, and the recorded
  * server its DEPLOY_HOST names (null when no recorded server has that address),
- * and, while the suite-manager creates it, where its creation stands.
+ * the one of its staging, and, while the suite-manager creates it, where its
+ * creation stands.
  */
 final readonly class ClientRow
 {
@@ -18,6 +19,8 @@ final readonly class ClientRow
         public ?Client $creation = null,
         /** The name of the client the suite-manager created (clients), creation over or not. */
         public ?string $recordedName = null,
+        /** The recorded server its staging's DEPLOY_HOST names. */
+        public ?Server $stagingServer = null,
     ) {}
 
     /**

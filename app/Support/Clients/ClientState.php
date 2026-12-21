@@ -7,8 +7,8 @@ use Carbon\CarbonImmutable;
 /**
  * Where a client's production stands, as GitHub tells it: its repository
  * (suitecrm-client-<slug>), the address and server of its environment
- * production, the version deployed there and the latest release. Error: what
- * could not be read (the other fields are then empty).
+ * production, the version deployed there, the latest release and the server
+ * of its staging. Error: what could not be read at the last refresh.
  */
 final readonly class ClientState
 {
@@ -34,12 +34,16 @@ final readonly class ClientState
         public ?string $error = null,
         /** Its name, from the title of its README (« # SuiteCRM de <Nom> », client@init). */
         public ?string $name = null,
+        /** DEPLOY_HOST of its environment staging: null without a staging. */
+        public ?string $stagingDeployHost = null,
+        /** @var list<string> the IPv4 addresses the staging's DEPLOY_HOST resolved to */
+        public array $stagingDeployAddresses = [],
     ) {}
 
     /**
-     * Plain values, for the cache (it keeps no objects: cache.serializable_classes).
+     * Plain values, as the snapshot of the client stores them (ClientSnapshot).
      *
-     * @return array{repository: string, html_url: string, app_host: string|null, deploy_host: string|null, deploy_addresses: list<string>, deployed_version: string|null, deployed_at: string|null, environment_url: string|null, latest_release: string|null, released_at: string|null, error: string|null, name?: string|null}
+     * @return array{repository: string, html_url: string, app_host: string|null, deploy_host: string|null, deploy_addresses: list<string>, deployed_version: string|null, deployed_at: string|null, environment_url: string|null, latest_release: string|null, released_at: string|null, error: string|null, name?: string|null, staging_deploy_host?: string|null, staging_deploy_addresses?: list<string>}
      */
     public function toArray(): array
     {
@@ -56,13 +60,15 @@ final readonly class ClientState
             'released_at' => $this->releasedAt?->toIso8601String(),
             'error' => $this->error,
             'name' => $this->name,
+            'staging_deploy_host' => $this->stagingDeployHost,
+            'staging_deploy_addresses' => $this->stagingDeployAddresses,
         ];
     }
 
     /**
      * Back from toArray().
      *
-     * @param  array{repository: string, html_url: string, app_host: string|null, deploy_host: string|null, deploy_addresses: list<string>, deployed_version: string|null, deployed_at: string|null, environment_url: string|null, latest_release: string|null, released_at: string|null, error: string|null, name?: string|null}  $values
+     * @param  array{repository: string, html_url: string, app_host: string|null, deploy_host: string|null, deploy_addresses: list<string>, deployed_version: string|null, deployed_at: string|null, environment_url: string|null, latest_release: string|null, released_at: string|null, error: string|null, name?: string|null, staging_deploy_host?: string|null, staging_deploy_addresses?: list<string>}  $values
      */
     public static function fromArray(array $values): self
     {
@@ -79,6 +85,8 @@ final readonly class ClientState
             releasedAt: $values['released_at'] !== null ? CarbonImmutable::parse($values['released_at']) : null,
             error: $values['error'],
             name: $values['name'] ?? null,
+            stagingDeployHost: $values['staging_deploy_host'] ?? null,
+            stagingDeployAddresses: $values['staging_deploy_addresses'] ?? [],
         );
     }
 

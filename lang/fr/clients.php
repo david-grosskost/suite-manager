@@ -1,13 +1,11 @@
 <?php
 
-// The clients' productions (« Clients »), read from GitHub.
+// The clients' productions (« Clients »), as last read in GitHub.
 return [
     'fields' => [
         'client' => 'Client',
         'production' => 'Adresse de la prod',
         'server' => 'Serveur',
-        'deployed' => 'Version déployée',
-        'release' => 'Dernière version',
         'repository' => 'Dépôt',
         'version' => 'Version',
         'environment' => 'Environnement',
@@ -27,22 +25,30 @@ return [
 
     'index' => [
         'title' => 'Clients',
-        'intro' => 'Les productions des clients, lues dans GitHub (dépôts suitecrm-client-*) et gardées :minutes minutes.',
+        'intro' => 'Les productions des clients, lues dans GitHub (dépôts suitecrm-client-*) toutes les 10 minutes et après chaque action.',
         'refresh' => 'Actualiser',
+        'refreshing' => 'Actualisation en cours…',
+        'refreshed_at' => 'Dernière actualisation : :date',
+        'never_refreshed' => 'Pas encore lue dans GitHub : la première actualisation est en cours.',
         'open_repository' => 'Ouvrir le dépôt :name dans GitHub',
-        'load_error' => 'GitHub n’a pas pu être lu. Réessayez dans un moment.',
     ],
 
     'state' => [
         'never_deployed' => 'Jamais déployé',
-        'no_release' => 'Aucune version',
         'unknown_server' => 'Serveur non enregistré',
-        'newer' => 'Plus récente',
-        'newer_title' => 'Cette version n’est pas encore en production.',
+        'available' => ':tag disponible',
+        'available_title' => 'Cette version n’est pas encore en production.',
     ],
 
     'show' => [
+        'history_tab' => 'Historique',
         'production' => 'La production',
+        'hosting' => 'Hébergement',
+        'production_server' => 'Serveur de la prod',
+        'standby_server' => 'Serveur de secours de la prod',
+        'standby_none' => 'Aucun indiqué sur le serveur de la prod',
+        'staging_server' => 'Serveur du staging',
+        'no_staging' => 'Pas de staging',
         'releases' => 'Dernières versions',
         'releases_none' => 'Aucune version publiée.',
         'release_notes' => 'Notes de la version :tag',
@@ -92,13 +98,19 @@ return [
         ],
     ],
 
+    // clients:refresh (scheduler, every 10 minutes in production).
+    'command' => [
+        'summary' => ':count client(s) lu(s) dans GitHub, :failed en erreur.',
+        'already_running' => 'Une actualisation est déjà en cours : rien à faire.',
+    ],
+
     'errors' => [
         'busy' => 'Une action est déjà en cours sur cet environnement du client : attendez qu’elle se termine.',
         'unknown_tag' => 'La version « :tag » n’est pas une version publiée de ce client.',
     ],
 
     'flash' => [
-        'refreshed' => 'Les clients vont être relus dans GitHub.',
+        'refresh_running' => 'Une actualisation est déjà en cours.',
         'launched' => 'L’action est lancée dans GitHub : elle est suivie ci-dessous.',
         'launch_failed' => 'GitHub n’a pas lancé l’action : :reason',
     ],

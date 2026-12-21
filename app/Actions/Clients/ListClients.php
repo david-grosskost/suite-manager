@@ -9,10 +9,10 @@ use App\Support\Clients\ClientState;
 use Illuminate\Support\Collection;
 
 /**
- * One page of the clients list. The clients come from GitHub (ReadClients,
- * cached), not from the database: they are matched with the recorded servers
- * by address (DEPLOY_HOST, or an IP address it resolves to, = Server.host),
- * then searched, sorted and paged here. The clients the suite-manager is
+ * One page of the clients list. The clients are their snapshots (ReadClients:
+ * the database, never GitHub), matched with the recorded servers by address
+ * (DEPLOY_HOST, or an IP address it resolved to, = Server.host), then
+ * searched, sorted and paged here. The clients the suite-manager is
  * creating are there too, with their step, their repository read or not.
  */
 final class ListClients
@@ -25,7 +25,7 @@ final class ListClients
     /**
      * Each search word must be found in the client, its address, its server's
      * name or address, or its versions. Orderings use the fields of
-     * ClientListRequest: name, deployed_at, released_at.
+     * ClientListRequest: name, deployed_at.
      *
      * @param  list<string>  $searchWords
      * @param  list<array{column: string, direction: 'asc'|'desc'}>  $orderings
@@ -62,7 +62,7 @@ final class ListClients
         }
 
         $rows = $rows->map(fn (ClientRow $row): ClientRow => $creations->has($row->client->repository)
-            ? new ClientRow($row->client, $row->server ?? $creations[$row->client->repository]->productionServer, $creations[$row->client->repository], $row->recordedName)
+            ? new ClientRow($row->client, $row->server ?? $creations[$row->client->repository]->productionServer, $creations[$row->client->repository], $row->recordedName, $row->stagingServer)
             : $row);
         $listed = $rows->map(fn (ClientRow $row): string => $row->client->repository)->all();
         $owner = config()->string('services.github.owner');
@@ -112,13 +112,12 @@ final class ListClients
     }
 
     /**
-     * The value a column sorts on; null (never deployed, no release) comes first.
+     * The value a column sorts on; null (never deployed) comes first.
      */
     private function value(ClientRow $row, string $column): ?string
     {
         return match ($column) {
             'deployed_at' => $row->client->deployedAt?->toIso8601String(),
-            'released_at' => $row->client->releasedAt?->toIso8601String(),
             default => $row->name(),
         };
     }

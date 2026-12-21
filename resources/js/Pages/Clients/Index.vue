@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ColumnOptions } from 'datatables.net-bs5';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import DataTable from '@/Components/DataTable.vue';
 import PageContent from '@/Components/PageContent.vue';
@@ -10,8 +10,11 @@ import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
 import type { Client } from '@/types/clients';
 
-defineProps<{
-    cacheMinutes: number;
+const props = defineProps<{
+    // When the last full reading of GitHub ended (null: never).
+    refreshedAt: string | null;
+    // A reading runs in the background.
+    refreshing: boolean;
 }>();
 
 const table = ref<{ reload: (resetPaging?: boolean) => void } | null>(null);
@@ -38,16 +41,10 @@ const columns: ColumnOptions[] = [
         render: { display: '#server' },
     },
     {
-        title: trans('clients.fields.deployed'),
+        title: trans('clients.fields.version'),
         name: 'deployed',
         data: null,
-        render: { display: '#deployed' },
-    },
-    {
-        title: trans('clients.fields.release'),
-        name: 'release',
-        data: null,
-        render: { display: '#release' },
+        render: { display: '#version' },
     },
     {
         title: trans('clients.fields.repository'),
@@ -58,18 +55,39 @@ const columns: ColumnOptions[] = [
     },
 ];
 
-const refreshing = ref(false);
+// The list reads the database only; a reading of GitHub runs in the
+// background, followed here until it ends, then the table is read again.
+const sending = ref(false);
+const busy = computed(() => props.refreshing || sending.value);
 
-// The cache is forgotten on the server; the table then reads GitHub again.
+const { start, stop } = usePoll(
+    3000,
+    { only: ['refreshing', 'refreshedAt'] },
+    { autoStart: props.refreshing },
+);
+watch(
+    () => props.refreshing,
+    (isRefreshing, wasRefreshing) => {
+        if (isRefreshing) {
+            start();
+        } else {
+            stop();
+
+            if (wasRefreshing) {
+                table.value?.reload();
+            }
+        }
+    },
+);
+
 function refresh(): void {
     router.post(
         clientRoutes.refresh.url(),
         {},
         {
             preserveScroll: true,
-            onStart: () => (refreshing.value = true),
-            onFinish: () => (refreshing.value = false),
-            onSuccess: () => table.value?.reload(),
+            onStart: () => (sending.value = true),
+            onFinish: () => (sending.value = false),
         },
     );
 }
@@ -82,6 +100,16 @@ function dateTime(date: string | null): string {
 
 function hostOf(url: string): string {
     return url.replace(/^https?:\/\//, '');
+}
+
+// A version not yet in production: newer than the one deployed, or any
+// release of a production never deployed.
+function available(client: Client): string | null {
+    if (client.release === null) {
+        return null;
+    }
+
+    return client.release.newer || client.deployed === null ? client.release.tag : null;
 }
 </script>
 
@@ -97,24 +125,24 @@ function hostOf(url: string): string {
             ]"
         >
             <template #actions>
-                <button
-                    type="button"
-                    class="btn btn-primary"
-                    :disabled="refreshing"
-                    @click="refresh"
-                >
+                <button type="button" class="btn btn-primary" :disabled="busy" @click="refresh">
                     <span
-                        v-if="refreshing"
+                        v-if="busy"
                         class="spinner-border spinner-border-sm me-1"
                         aria-hidden="true"
                     ></span>
                     <i v-else class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
-                    {{ trans('clients.index.refresh') }}
+                    {{ trans(busy ? 'clients.index.refreshing' : 'clients.index.refresh') }}
                 </button>
             </template>
 
-            <p class="text-body-secondary">
-                {{ trans('clients.index.intro', { minutes: String(cacheMinutes) }) }}
+            <p class="text-body-secondary mb-1">{{ trans('clients.index.intro') }}</p>
+            <p class="small text-body-secondary" role="status">
+                <template v-if="refreshedAt">
+                    {{ trans('clients.index.refreshed_at', { date: dateTime(refreshedAt) }) }}
+                </template>
+                <template v-else>{{ trans('clients.index.never_refreshed') }}</template>
+                <template v-if="refreshing"> · {{ trans('clients.index.refreshing') }}</template>
             </p>
 
             <DataTable
@@ -153,7 +181,7 @@ function hostOf(url: string): string {
                     <span v-else>–</span>
                 </template>
 
-                <template #deployed="{ rowData }: { rowData: Client }">
+                <template #version="{ rowData }: { rowData: Client }">
                     <span
                         v-if="rowData.creation"
                         class="badge"
@@ -161,34 +189,26 @@ function hostOf(url: string): string {
                     >
                         {{ trans('clients.creation.badge', { step: rowData.creation.label }) }}
                     </span>
-                    <template v-else-if="rowData.deployed">
-                        <strong>{{ rowData.deployed.version }}</strong>
-                        <div class="text-body-secondary small">
-                            {{ dateTime(rowData.deployed.at) }}
-                        </div>
-                    </template>
-                    <span v-else-if="!rowData.error" class="badge text-bg-secondary">
-                        {{ trans('clients.state.never_deployed') }}
-                    </span>
-                </template>
-
-                <template #release="{ rowData }: { rowData: Client }">
-                    <template v-if="rowData.release">
-                        {{ rowData.release.tag }}
-                        <span
-                            v-if="rowData.release.newer"
-                            class="badge text-bg-warning ms-1"
-                            :title="trans('clients.state.newer_title')"
-                        >
-                            {{ trans('clients.state.newer') }}
+                    <template v-else>
+                        <template v-if="rowData.deployed">
+                            <strong>{{ rowData.deployed.version }}</strong>
+                            <span class="text-body-secondary small ms-1">
+                                {{ dateTime(rowData.deployed.at) }}
+                            </span>
+                        </template>
+                        <span v-else-if="!rowData.error" class="badge text-bg-secondary">
+                            {{ trans('clients.state.never_deployed') }}
                         </span>
-                        <div class="text-body-secondary small">
-                            {{ dateTime(rowData.release.at) }}
+                        <div
+                            v-if="available(rowData)"
+                            class="small fst-italic"
+                            :title="trans('clients.state.available_title')"
+                        >
+                            {{
+                                trans('clients.state.available', { tag: available(rowData) ?? '' })
+                            }}
                         </div>
                     </template>
-                    <span v-else-if="!rowData.error" class="text-body-secondary">
-                        {{ trans('clients.state.no_release') }}
-                    </span>
                 </template>
 
                 <template #repository="{ rowData }: { rowData: Client }">

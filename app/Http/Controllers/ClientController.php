@@ -7,7 +7,6 @@ use App\Actions\Clients\ListClientReleases;
 use App\Actions\Clients\ListClientRuns;
 use App\Actions\Clients\ListClients;
 use App\Actions\Clients\Mail\ReadClientMail;
-use App\Actions\Clients\ReadClients;
 use App\Actions\Clients\RefreshClients;
 use App\Enums\PermissionName;
 use App\Http\Requests\Clients\ClientListRequest;
@@ -17,20 +16,20 @@ use App\Http\Resources\ClientRunResource;
 use App\Http\Resources\ReleaseResource;
 use App\Models\Client;
 use App\Models\ClientRun;
+use App\Support\Clients\ClientRefresh;
 use App\Support\Clients\ClientServers;
 use App\Support\Clients\ClientState;
 use App\Support\GitHub\GitHubFailure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
 
 /**
- * The clients' productions (« Clients »), read from GitHub, for people with
- * the clients.view permission (route middleware).
+ * The clients' productions (« Clients »), as last read in GitHub (their
+ * snapshots), for people with the clients.view permission (route middleware).
  */
 final class ClientController extends Controller
 {
@@ -40,35 +39,36 @@ final class ClientController extends Controller
     public const int RELEASES_SHOWN = 5;
 
     /**
-     * The clients list page: its rows come from data(), page by page.
+     * The clients list page: its rows come from data(), page by page, read
+     * in the snapshots. Never refreshed yet (a new installation): a refresh
+     * starts by itself.
      */
-    public function index(): Response
+    public function index(ClientRefresh $refresh, RefreshClients $refreshClients): Response
     {
+        if ($refresh->refreshedAt() === null && ! $refresh->isRunning()) {
+            $refreshClients->handle();
+        }
+
         return Inertia::render('Clients/Index', [
-            'cacheMinutes' => ReadClients::CACHE_MINUTES,
+            'refreshedAt' => fn (): ?string => $refresh->refreshedAt()?->toIso8601String(),
+            'refreshing' => fn (): bool => $refresh->isRunning(),
         ]);
     }
 
     /**
-     * One page of the clients list (DataTables). GitHub out of reach: an error
-     * the table shows, the reason in the log.
+     * One page of the clients list (DataTables), from the database only.
      */
     public function data(ClientListRequest $request, ListClients $listClients): JsonResponse
     {
-        try {
-            $list = $listClients->handle($request->searchWords(), $request->orderings(), $request->offset(), $request->limit());
-        } catch (Throwable $exception) {
-            Log::warning('Clients list: GitHub could not be read.', ['reason' => GitHubFailure::reason($exception)]);
-
-            return response()->json(['message' => __('clients.index.load_error')], 502);
-        }
+        $list = $listClients->handle($request->searchWords(), $request->orderings(), $request->offset(), $request->limit());
 
         return $request->respond($list['total'], $list['filtered'], ClientResource::collection($list['clients']));
     }
 
     /**
-     * A client's page: its production, its latest versions and the latest
-     * runs of its workflows (read from GitHub after the page is shown).
+     * A client's page: its production and where it is hosted (its snapshot),
+     * then its latest versions, the latest runs of its workflows and its
+     * e-mail server, read from GitHub after the page is shown.
      */
     public function show(
         string $slug,
@@ -122,13 +122,14 @@ final class ClientController extends Controller
     }
 
     /**
-     * Read GitHub again at the next page of the list.
+     * Read every client in GitHub again, in the background: the list follows
+     * until it is over.
      */
     public function refresh(RefreshClients $refreshClients): RedirectResponse
     {
-        $refreshClients->handle();
-
-        Inertia::flash('success', __('clients.flash.refreshed'));
+        if (! $refreshClients->handle()) {
+            Inertia::flash('error', __('clients.flash.refresh_running'));
+        }
 
         return to_route('clients.index');
     }

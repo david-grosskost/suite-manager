@@ -22,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property bool $hosts_demos offered in the demo form
  * @property bool $hosts_staging
  * @property bool $hosts_production
+ * @property int|null $standby_server_id the server that takes its productions over (STANDBY_HOST of /srv/server/.env)
+ * @property-read Server|null $standbyServer
  * @property bool|null $reachable whether it answered on its SSH port at the last check, null before the first one
  * @property Carbon|null $reachability_checked_at
  * @property Carbon|null $reachability_changed_at since when it answers, or does not
@@ -29,7 +31,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
-#[Fillable(['name', 'host', 'hosting_provider_id', 'ssh_host_key', 'hosts_demos', 'hosts_staging', 'hosts_production', 'comment'])]
+#[Fillable(['name', 'host', 'hosting_provider_id', 'ssh_host_key', 'hosts_demos', 'hosts_staging', 'hosts_production', 'standby_server_id', 'comment'])]
 class Server extends Model
 {
     /** @use HasFactory<ServerFactory> */
@@ -60,6 +62,18 @@ class Server extends Model
     public function hostingProvider(): BelongsTo
     {
         return $this->belongsTo(HostingProvider::class);
+    }
+
+    /**
+     * The server that takes its productions over when it fails. Recorded
+     * here to be shown; the server repository itself reads STANDBY_HOST in
+     * /srv/server/.env.
+     *
+     * @return BelongsTo<Server, $this>
+     */
+    public function standbyServer(): BelongsTo
+    {
+        return $this->belongsTo(Server::class, 'standby_server_id');
     }
 
     /**

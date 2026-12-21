@@ -10,14 +10,14 @@ use App\Models\ClientRun;
 
 /**
  * Reads where a client's run stands in GitHub and records it. Once it is
- * over, what the clients list read from GitHub is forgotten, so the new
- * version or state shows at once.
+ * over, the client's snapshot is read again (it runs in the background,
+ * FollowClientRun), so the new version or state shows at once.
  */
 final class RefreshClientRun
 {
     public function __construct(
         private readonly GitHubConnector $github,
-        private readonly RefreshClients $refreshClients,
+        private readonly RefreshClientSnapshots $refreshSnapshots,
     ) {}
 
     public function handle(ClientRun $clientRun): void
@@ -36,7 +36,7 @@ final class RefreshClientRun
         ]);
 
         if (! $status->isInProgress()) {
-            $this->refreshClients->handle();
+            $this->refreshSnapshots->handle($clientRun->repository);
         }
     }
 }

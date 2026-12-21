@@ -5,12 +5,12 @@ namespace App\Http\Requests\Clients;
 use App\Http\Requests\DataTableRequest;
 
 /**
- * A page of the clients list (read from GitHub, sorted by ListClients).
+ * A page of the clients list (their snapshots, sorted by ListClients).
  */
 final class ClientListRequest extends DataTableRequest
 {
     /**
-     * Client, version deployed (by date) and latest release (by date).
+     * Client, and version (by the date of its deployment).
      *
      * @return array<string, list<string>>
      */
@@ -19,7 +19,6 @@ final class ClientListRequest extends DataTableRequest
         return [
             'name' => ['name'],
             'deployed' => ['deployed_at'],
-            'release' => ['released_at'],
         ];
     }
 }

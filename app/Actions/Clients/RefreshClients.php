@@ -2,18 +2,25 @@
 
 namespace App\Actions\Clients;
 
-use Illuminate\Contracts\Cache\Repository as Cache;
+use App\Jobs\RefreshClientsInBackground;
+use App\Support\Clients\ClientRefresh;
 
 /**
- * Forgets what was read from GitHub about the clients: the list reads it again
- * at its next page (the « Actualiser » button).
+ * Asks for a refresh of every client's snapshot, in the background (the
+ * « Actualiser » button): false when one already runs.
  */
 final class RefreshClients
 {
-    public function __construct(private readonly Cache $cache) {}
+    public function __construct(private readonly ClientRefresh $refresh) {}
 
-    public function handle(): void
+    public function handle(): bool
     {
-        $this->cache->forget(ReadClients::CACHE_KEY);
+        if (! $this->refresh->start()) {
+            return false;
+        }
+
+        RefreshClientsInBackground::dispatch();
+
+        return true;
     }
 }

@@ -62,6 +62,7 @@ final class ServerController extends Controller
 
         return Inertia::render('Servers/Create', [
             'providers' => $this->providerOptions(),
+            'standbyServers' => $this->standbyOptions(),
         ]);
     }
 
@@ -87,6 +88,7 @@ final class ServerController extends Controller
         return Inertia::render('Servers/Edit', [
             'server' => new ServerResource($server->load('hostingProvider')),
             'providers' => $this->providerOptions(),
+            'standbyServers' => $this->standbyOptions($server),
             // Read in GitHub (the productions): after the page.
             'installations' => Inertia::defer(fn (): array => $readInstallations->handle(collect([$server]))[$server->id]->toArray()),
         ]);
@@ -150,6 +152,21 @@ final class ServerController extends Controller
                 ]),
             'reachability' => (new ServerResource($server->load('hostingProvider')))->resolve(request())['reachability'],
         ]);
+    }
+
+    /**
+     * The servers that may take this one's productions over: every other one.
+     *
+     * @return list<array{value: int, label: string}>
+     */
+    private function standbyOptions(?Server $server = null): array
+    {
+        return array_values(Server::query()
+            ->when($server !== null, fn ($query) => $query->whereKeyNot($server?->id))
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (Server $other): array => ['value' => $other->id, 'label' => $other->name])
+            ->all());
     }
 
     /**
