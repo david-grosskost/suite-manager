@@ -11,17 +11,21 @@ import DemoExtensionsModal from '@/Components/DemoExtensionsModal.vue';
 import DetailField from '@/Components/DetailField.vue';
 import ForgetDemoModal from '@/Components/ForgetDemoModal.vue';
 import FormTab from '@/Components/FormTab.vue';
+import LocalInstallModal from '@/Components/LocalInstallModal.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
 import { type Demo, type DemoStageStatus, demoStatusTheme } from '@/types/demos';
+import type { LocalInstall } from '@/types/clients';
 import type { ExtensionOption } from '@/types/extensions';
 
 const props = defineProps<{
     demo: Demo;
     // « Ajouter des extensions »: the catalogue (those it has are shown installed).
     extensionOptions: ExtensionOption[];
+    // « Installer en local », for a ready demo (null otherwise).
+    localInstall: LocalInstall | null;
 }>();
 
 // Received once, when the demo is launched: kept in this page only, so that the
@@ -209,6 +213,7 @@ function renewPassword(): void {
 const retrying = ref(false);
 
 const addingExtensions = ref(false);
+const installingLocally = ref(false);
 const retryingExtensions = ref(false);
 
 function retryExtensions(): void {
@@ -267,6 +272,15 @@ function retry(): void {
                 >
                     <i class="bi bi-x-lg me-1" aria-hidden="true"></i>
                     {{ trans('demos.show.forget') }}
+                </button>
+                <button
+                    v-if="demo.can.local_install"
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    @click="installingLocally = true"
+                >
+                    <i class="bi bi-laptop me-1" aria-hidden="true"></i>
+                    {{ trans('local_install.button') }}
                 </button>
                 <Link
                     v-if="demo.can.promote"
@@ -671,6 +685,13 @@ function retry(): void {
 
         <DeleteDemoModal v-model="demoToDelete" />
         <ForgetDemoModal v-model="demoToForget" />
+        <LocalInstallModal
+            v-if="demo.can.local_install"
+            v-model="installingLocally"
+            kind="demo"
+            :name="demo.client_name"
+            :install="localInstall"
+        />
         <DemoExtensionsModal
             v-if="demo.can.add_extensions"
             v-model="addingExtensions"

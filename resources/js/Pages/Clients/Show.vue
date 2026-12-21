@@ -8,6 +8,7 @@ import ClientMoveCard from '@/Components/ClientMoveCard.vue';
 import ClientMoveModal from '@/Components/ClientMoveModal.vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import FormTab from '@/Components/FormTab.vue';
+import LocalInstallModal from '@/Components/LocalInstallModal.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
@@ -20,12 +21,22 @@ import type {
     ClientRelease,
     ClientRunLine,
     FromGitHub,
+    LocalInstall,
 } from '@/types/clients';
 
 const props = defineProps<{
     client: Client;
     following: boolean;
-    can: { deploy: boolean; staging: boolean; extensions: boolean; mail: boolean; move: boolean };
+    can: {
+        deploy: boolean;
+        staging: boolean;
+        extensions: boolean;
+        mail: boolean;
+        move: boolean;
+        local_install: boolean;
+    };
+    // « Installer en local » (null without local-install, or when it could not be prepared).
+    localInstall: LocalInstall | null;
     // The latest move, and what a new one offers (null without clients.move).
     move: ClientMove | null;
     moveOptions: ClientMoveOptions | null;
@@ -65,6 +76,7 @@ function dateTime(date: string | null): string {
 }
 
 const moving = ref(false);
+const installingLocally = ref(false);
 
 const mailSettings = computed<ClientMailSettings | null>(() =>
     props.mail && !Array.isArray(props.mail.items) ? props.mail.items : null,
@@ -148,6 +160,15 @@ function hostOf(url: string): string {
                         <i class="bi bi-puzzle me-1" aria-hidden="true"></i>
                         {{ trans('clients.actions.extensions.label') }}
                     </Link>
+                    <button
+                        v-if="can.local_install"
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        @click="installingLocally = true"
+                    >
+                        <i class="bi bi-laptop me-1" aria-hidden="true"></i>
+                        {{ trans('local_install.button') }}
+                    </button>
                 </div>
             </template>
 
@@ -565,6 +586,13 @@ function hostOf(url: string): string {
         </PageContent>
 
         <ClientMoveModal v-if="can.move && moveOptions" v-model="moving" :options="moveOptions" />
+        <LocalInstallModal
+            v-if="can.local_install"
+            v-model="installingLocally"
+            kind="client"
+            :name="client.name"
+            :install="localInstall"
+        />
 
         <ConfirmModal
             :open="confirmingRedeploy"

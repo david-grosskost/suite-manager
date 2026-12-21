@@ -132,6 +132,17 @@ final class DemoPolicy
     }
 
     /**
+     * « Installer en local »: the command copying a ready demo they see to
+     * their own computer (local-install).
+     */
+    public function installLocally(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::LocalInstall)
+            && $this->view($actor, $demo)
+            && $demo->status === DemoStatus::Ready;
+    }
+
+    /**
      * Open the run on GitHub: for the people who see every demo.
      */
     public function viewRun(User $actor, Demo $demo): bool

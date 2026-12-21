@@ -55,6 +55,7 @@ export interface Demo {
         renew_prospect_password: boolean;
         add_extensions: boolean;
         retry_extensions: boolean;
+        local_install: boolean;
         delete: boolean;
         forget: boolean;
         open_database: boolean;

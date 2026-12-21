@@ -372,6 +372,10 @@ administrateur », avec la documentation du devkit. Après une prod déménagée
 rappelle les commandes à lancer sur l'ancien serveur (`server.sh retire`, puis
 `standby@forget`), jusqu'à « C'est fait ». Une seule action à la fois par client.
 
+## Installer en local (21 décembre 2026)
+
+« Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`, donnée à tous) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dossier `LocalInstall::PROJECTS_DIR`) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.
+
 ## Le menu (17 décembre 2026)
 
 Menu de gauche en groupes repliables (treeview d'AdminLTE). Le groupe de la page en cours

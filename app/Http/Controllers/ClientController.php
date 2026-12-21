@@ -23,6 +23,7 @@ use App\Support\Clients\ClientRefresh;
 use App\Support\Clients\ClientServers;
 use App\Support\Clients\ClientState;
 use App\Support\GitHub\GitHubFailure;
+use App\Support\LocalInstall;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,6 +96,7 @@ final class ClientController extends Controller
         $user = $request->user();
         $canMail = $user?->hasPermission(PermissionName::ManageClientMail) === true;
         $canMove = $user?->hasPermission(PermissionName::MoveClients) === true;
+        $canInstallLocally = $user?->hasPermission(PermissionName::LocalInstall) === true;
         $row = $servers->row($client);
         $promoted = Client::query()->where('repository', $client->repository)->whereNotNull('promoted_at')->with(['productionServer', 'demo'])->first();
 
@@ -114,7 +116,10 @@ final class ClientController extends Controller
                 'extensions' => $user?->hasPermission(PermissionName::InstallClientExtensions) === true,
                 'mail' => $canMail,
                 'move' => $canMove,
+                'local_install' => $canInstallLocally,
             ],
+            // « Installer en local »: the command, on the production's version.
+            'localInstall' => $canInstallLocally ? LocalInstall::forClient($client) : null,
             // Taken to production by the suite-manager: where the admin password is.
             'promotion' => $promoted === null || $promoted->promoted_at === null ? null : [
                 'at' => $promoted->promoted_at->toIso8601String(),
