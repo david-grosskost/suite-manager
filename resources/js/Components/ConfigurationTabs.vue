@@ -1,28 +1,45 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import autoMergeRoutes from '@/routes/auto-merge';
 import repositoryRoutes from '@/routes/repositories';
+import salesAccountRoutes from '@/routes/sales-account';
 
 // Projets › Configuration: one page whose tabs are its screens, each on its own
-// address. The active tab opens with a sentence saying what it is for.
+// address and shown only to the people allowed to open it. The active tab opens
+// with a sentence saying what it is for.
 const props = defineProps<{
-    active: 'repositories' | 'auto_merge';
+    active: 'repositories' | 'auto_merge' | 'sales_account';
 }>();
 
-const tabs = [
-    {
-        key: 'repositories',
-        href: repositoryRoutes.index.url(),
-        icon: 'bi-github',
-    },
-    {
-        key: 'auto_merge',
-        href: autoMergeRoutes.index.url(),
-        icon: 'bi-sign-merge-right',
-    },
-] as const;
+const page = usePage();
+
+const tabs = computed(() => {
+    const can = page.props.auth.can;
+
+    return [
+        {
+            key: 'repositories',
+            href: repositoryRoutes.index.url(),
+            icon: 'bi-github',
+            visible: can.manage_repositories,
+        },
+        {
+            key: 'auto_merge',
+            href: autoMergeRoutes.index.url(),
+            icon: 'bi-sign-merge-right',
+            visible: can.manage_repositories,
+        },
+        {
+            key: 'sales_account',
+            href: salesAccountRoutes.edit.url(),
+            icon: 'bi-person-badge',
+            visible: can.manage_sales_account,
+        },
+    ].filter((tab) => tab.visible);
+});
 </script>
 
 <template>

@@ -59,6 +59,7 @@ class HandleInertiaRequests extends Middleware
                     'manage_servers' => $user instanceof User && $user->hasPermission(PermissionName::ManageServers),
                     'manage_extensions' => $user instanceof User && $user->hasPermission(PermissionName::ManageExtensions),
                     'manage_repositories' => $user instanceof User && $user->hasPermission(PermissionName::ManageRepositories),
+                    'manage_sales_account' => $user instanceof User && $user->hasPermission(PermissionName::ManageSalesAccount),
                 ],
             ],
         ];

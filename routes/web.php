@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PermissionName;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\AutoMergeController;
 use App\Http\Controllers\ClientActionController;
@@ -11,9 +12,12 @@ use App\Http\Controllers\ExtensionController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RepositorySettingsController;
+use App\Http\Controllers\SalesAccountController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\UserController;
 use App\Support\Clients\ClientState;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Sign-in, sign-out and forgotten passwords: Fortify (FortifyServiceProvider).
@@ -133,10 +137,21 @@ Route::middleware('auth')->group(function () {
     });
 
     // Projets › Configuration: one page, one tab per screen (GitHub repositories,
-    // automatic merges). Their former addresses redirect to their tab.
-    Route::middleware('permission:repositories.manage')->prefix('configuration')->group(function () {
-        Route::redirect('/', '/configuration/repositories')->name('configuration');
+    // automatic merges, the salesperson's account of the demos), each with its
+    // own permission. Its address opens the first tab the person may see; the
+    // former addresses redirect to their tab.
+    Route::get('/configuration', fn (Request $request): RedirectResponse => redirect(
+        $request->user()?->hasPermission(PermissionName::ManageRepositories->value) === true
+            ? '/configuration/repositories'
+            : '/configuration/sales-account',
+    ))->middleware('permission:repositories.manage|configuration.sales-account')->name('configuration');
 
+    Route::middleware('permission:configuration.sales-account')->prefix('configuration/sales-account')->name('sales-account.')->group(function () {
+        Route::get('/', [SalesAccountController::class, 'edit'])->name('edit');
+        Route::put('/', [SalesAccountController::class, 'update'])->name('update');
+    });
+
+    Route::middleware('permission:repositories.manage')->prefix('configuration')->group(function () {
         Route::prefix('repositories')->name('repositories.')->group(function () {
             Route::get('/', [RepositorySettingsController::class, 'index'])->name('index');
             Route::post('/sync', [RepositorySettingsController::class, 'sync'])->name('sync');

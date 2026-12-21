@@ -394,6 +394,28 @@ pas même un serveur dont on sait qu'il est allumé, c'est la sortie des contene
 bloquée : à régler tout de suite, car plus aucun serveur ne serait proposé pour une
 nouvelle démo.
 
+## Le compte commercial des démos
+
+Chaque nouvelle démo reçoit un compte « commercial » (le même identifiant et le même mot de
+passe sur toutes les démos). Le workflow « Créer une démo » (`demo-configure.yml` du devkit)
+le lit dans les réglages **Actions** du dépôt des démos (`suitecrm-core`) :
+
+| Réglage | Type | Valeur |
+|---|---|---|
+| `SALES_FIRST_NAME`, `SALES_LAST_NAME`, `SALES_EMAIL` | variables | prénom, nom, e-mail |
+| `SALES_PASSWORD_HASH` | secret | l'empreinte du mot de passe, au format de SuiteCRM |
+
+**Ils ne se règlent plus à la main dans GitHub**, ni avec `make user@password-hash` : c'est
+**Projets › Configuration › Compte commercial des démos** (permission
+`configuration.sales-account`, tous les rôles pour l'instant). La page montre les valeurs
+lues dans GitHub, et seulement « Mot de passe défini » ou « Aucun mot de passe défini » : le
+Suite Manager calcule l'empreinte, l'envoie chiffrée pour le dépôt, et ne garde jamais le
+mot de passe. Laissé vide, le mot de passe défini reste. Un changement vaut pour les démos
+créées ensuite.
+
+Si GitHub refuse un réglage, la page dit lesquels étaient déjà enregistrés (GitHub les
+prend un par un) : enregistrer de nouveau.
+
 ## Mettre à jour
 
 ```bash
