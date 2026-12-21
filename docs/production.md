@@ -460,6 +460,37 @@ David fait pendant ce temps :
 Un échec affiché « À reprendre par un administrateur » se traite avec la section
 « Déménager une instance » de `docs/workflows.md` du devkit. Le premier essai : un staging.
 
+## Retirer un client
+
+**Clients › fiche › Retirer le client** (administrateurs seulement), à la fin d'un essai
+ou d'un contrat. La fenêtre liste ce qui sera effacé, avec les serveurs ; deux cases,
+cochées par défaut : supprimer les sauvegardes (plus aucune restauration possible) et
+supprimer le dépôt GitHub (décochée : il est archivé, code et historique gardés). Le slug
+du client est retapé pour valider. Le retrait se suit sur sa propre page, puis la liste des
+clients affiche « Le client X est retiré ».
+
+1. **Serveurs** : « Retirer le client » du dépôt client (devkit v0.44.0) : staging, prod,
+   adresses, ancienne copie d'un déménagement, sauvegardes et copies de secours. Il attend
+   **l'approbation de David** (environnement `production`). Sauté si le client n'a jamais
+   été déployé (aucun déploiement dans GitHub).
+2. **Clé** : « Autoriser une clé » du core, `mode` = `revoke`, sur tous les serveurs
+   enregistrés (**approbation de David**, environnement `servers`).
+3. **Image** : GitHub ne permet de supprimer une image de GHCR qu'avec un jeton
+   personnel (classique, `delete:packages`), pas avec la GitHub App. L'étape est donc
+   marquée « à faire à la main », avec le lien vers les réglages de l'image
+   (« Delete this package »).
+4. **Dépôt** : supprimé ou archivé par l'App (`Administration` en écriture).
+5. **Traces** : la fiche, l'instantané, les actions et les déménagements du client sont
+   effacés ; la démo d'origine n'est pas touchée. Le retrait reste (table
+   `client_retirements`, et le journal) : « retiré le … par … », sous la liste des clients.
+
+Une étape qui échoue s'affiche avec son lien et « Relancer » : ce qui est fait n'est jamais
+refait. Si le dépôt n'existe plus quand vient l'étape des serveurs, la page le dit : ce qui
+reste peut-être sur les serveurs est à retirer à la main (devkit, `docs/workflows.md`,
+« Retirer un client »).
+
+Pendant un retrait, aucune autre action n'est possible sur le client.
+
 ## Mettre à jour
 
 ```bash

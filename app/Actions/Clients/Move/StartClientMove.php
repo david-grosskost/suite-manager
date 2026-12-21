@@ -7,6 +7,7 @@ use App\Enums\ClientMoveStep;
 use App\Exceptions\ClientBusy;
 use App\Jobs\MoveClient;
 use App\Models\ClientMove;
+use App\Models\ClientRetirement;
 use App\Models\ClientRun;
 use App\Models\Server;
 use App\Models\User;
@@ -64,11 +65,13 @@ final class StartClientMove
     }
 
     /**
-     * Whether an action launched here, or a move, is at work on the client.
+     * Whether an action launched here, a move or a retirement (running or
+     * stopped on a step) is at work on the client.
      */
     public static function isBusy(string $repository): bool
     {
         return ClientMove::query()->where('repository', $repository)->where('state', ClientMoveState::Running)->exists()
+            || ClientRetirement::query()->where('repository', $repository)->unfinished()->exists()
             || ClientRun::query()->where('repository', $repository)->inProgress()->exists();
     }
 }

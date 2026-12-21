@@ -20,6 +20,9 @@ enum ClientAction: string
     /** move.yml, from main: production or staging moved to another server (MoveClient launches it). */
     case Move = 'move';
 
+    /** retire.yml, from main: the client removed from the servers (RetireClient launches it). */
+    case Retire = 'retire';
+
     /**
      * The workflow's file name in .github/workflows.
      */
@@ -30,6 +33,7 @@ enum ClientAction: string
             self::Staging => 'staging.yml',
             self::Extensions => 'extensions.yml',
             self::Move => 'move.yml',
+            self::Retire => 'retire.yml',
         };
     }
 
@@ -54,6 +58,7 @@ enum ClientAction: string
             self::Staging => PermissionName::RefreshClientStaging,
             self::Extensions => PermissionName::InstallClientExtensions,
             self::Move => PermissionName::MoveClients,
+            self::Retire => PermissionName::RetireClients,
         };
     }
 

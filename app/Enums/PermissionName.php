@@ -38,4 +38,6 @@ enum PermissionName: string
     case MoveClients = 'clients.move';
     /** « Installer en local »: the command copying a client's production, or a demo, to one's computer. */
     case LocalInstall = 'local-install';
+    /** « Retirer le client »: its instances, backups, key, image and repository removed (administrators only). */
+    case RetireClients = 'clients.retire';
 }

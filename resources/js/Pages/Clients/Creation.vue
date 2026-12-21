@@ -4,14 +4,22 @@ import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
+import ClientRetireModal from '@/Components/ClientRetireModal.vue';
 import DetailField from '@/Components/DetailField.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
-import type { ClientCreation, ClientStepStatus } from '@/types/clients';
+import type { ClientCreation, ClientRetireTargets, ClientStepStatus } from '@/types/clients';
 
-const props = defineProps<{ client: ClientCreation }>();
+const props = defineProps<{
+    client: ClientCreation;
+    // « Retirer le client »: a creation that stopped can be retired.
+    canRetire: boolean;
+    retireTargets: ClientRetireTargets | null;
+    retirementId: number | null;
+}>();
+const retiring = ref(false);
 
 // The page follows the steps while the suite-manager is at work.
 const working = computed(() => props.client.working);
@@ -59,6 +67,22 @@ function retry(): void {
                 <Link :href="clientRoutes.index.url()" class="btn btn-outline-secondary">
                     {{ trans('common.form.back') }}
                 </Link>
+                <Link
+                    v-if="retirementId && retireTargets"
+                    :href="clientRoutes.retirements.show.url(retirementId)"
+                    class="btn btn-outline-danger ms-2"
+                >
+                    {{ trans('clients.retire.follow') }}
+                </Link>
+                <button
+                    v-else-if="canRetire && retireTargets"
+                    type="button"
+                    class="btn btn-danger ms-2"
+                    @click="retiring = true"
+                >
+                    <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                    {{ trans('clients.retire.button') }}
+                </button>
                 <button
                     v-if="client.can.retry"
                     type="button"
@@ -212,6 +236,11 @@ function retry(): void {
                 </div>
             </div>
         </PageContent>
+        <ClientRetireModal
+            v-if="canRetire && retireTargets"
+            v-model="retiring"
+            :targets="retireTargets"
+        />
     </div>
 </template>
 

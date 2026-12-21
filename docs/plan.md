@@ -372,6 +372,17 @@ administrateur », avec la documentation du devkit. Après une prod déménagée
 rappelle les commandes à lancer sur l'ancien serveur (`server.sh retire`, puis
 `standby@forget`), jusqu'à « C'est fait ». Une seule action à la fois par client.
 
+## Retirer un client (24 décembre 2026)
+
+« Retirer le client » (permission `clients.retire`, administrateurs seulement), sur la fiche
+d'un client, y compris ceux faits avant le Suite Manager et une création arrêtée : une
+fenêtre liste ce qui sera effacé, deux cases (sauvegardes, dépôt supprimé ou archivé), le
+slug retapé. Le job `RetireClient` (table `client_retirements`) enchaîne, chaque étape
+relançable : `retire.yml` du client (devkit 0.44, approbation de la prod ; sauté si rien n'a
+jamais été déployé), la clé retirée de tous les serveurs (« Autoriser une clé » en
+`revoke`), l'image (l'App ne peut pas : « à faire à la main », avec le lien), le dépôt, puis
+les lignes du client ici. La ligne du retrait reste comme trace, listée sous les clients.
+
 ## Installer en local (21 décembre 2026)
 
 « Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`, donnée à tous) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dossier `LocalInstall::PROJECTS_DIR`) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.

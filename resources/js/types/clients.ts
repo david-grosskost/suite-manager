@@ -176,3 +176,42 @@ export interface LocalInstall {
     command: string;
     uninstall: string;
 }
+
+// « Retirer le client »: what it removes (App\Support\Clients\RetirementTargets).
+export interface ClientRetireTargets {
+    slug: string;
+    name: string;
+    repository: string;
+    image: string;
+    production: string | null;
+    standby: string | null;
+    staging: string | null;
+    key_servers: string[];
+}
+
+export type ClientRetirementStepStatus =
+    'done' | 'running' | 'waiting' | 'failed' | 'pending' | 'skipped' | 'manual';
+
+// A client's retirement (ClientRetirementResource).
+export interface ClientRetirement {
+    id: number;
+    slug: string;
+    name: string;
+    state: 'running' | 'failed' | 'done';
+    forget_backups: boolean;
+    delete_repository: boolean;
+    steps: {
+        step: string;
+        label: string;
+        status: ClientRetirementStepStatus;
+        note: string | null;
+    }[];
+    failure: string | null;
+    can_retry: boolean;
+    run_url: string | null;
+    manual: { key: string; text: string; url: string }[];
+    launched_by: string;
+    created_at: string;
+    finished_at: string | null;
+    doc_url: string;
+}

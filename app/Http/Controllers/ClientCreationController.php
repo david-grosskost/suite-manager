@@ -6,6 +6,7 @@ use App\Actions\Clients\Creation\RetryClient;
 use App\Actions\Clients\Creation\StartClient;
 use App\Http\Requests\Clients\StartClientRequest;
 use App\Models\Client;
+use App\Models\ClientRetirement;
 use App\Models\Demo;
 use App\Models\Server;
 use App\Models\User;
@@ -64,7 +65,8 @@ final class ClientCreationController extends Controller
 
     public function retry(Request $request, Client $client, RetryClient $retryClient): RedirectResponse
     {
-        if ($client->canRetry()) {
+        // Never while the client is being retired.
+        if ($client->canRetry() && ! ClientRetirement::query()->where('repository', $client->repository)->unfinished()->exists()) {
             $retryClient->handle($client);
             Inertia::flash('success', __('clients.creation.flash.retried'));
         }

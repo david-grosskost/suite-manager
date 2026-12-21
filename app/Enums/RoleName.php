@@ -38,7 +38,7 @@ enum RoleName: string
         return array_values(array_filter(
             PermissionName::cases(),
             fn (PermissionName $permission): bool => match ($permission) {
-                PermissionName::ManageRepositories => false,
+                PermissionName::ManageRepositories, PermissionName::RetireClients => false,
                 PermissionName::OpenDemoDatabase => $this === self::Support,
                 default => true,
             },

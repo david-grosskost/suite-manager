@@ -10,6 +10,7 @@ use App\Exceptions\ClientBusy;
 use App\Http\Integrations\GitHub\Data\Repository;
 use App\Jobs\FollowClientRun;
 use App\Models\ClientMove;
+use App\Models\ClientRetirement;
 use App\Models\ClientRun;
 use App\Models\User;
 use App\Support\Clients\ClientState;
@@ -91,6 +92,7 @@ final class StartClientRun
     public static function isBusy(string $repository, string $environment): bool
     {
         return ClientMove::query()->where('repository', $repository)->where('state', ClientMoveState::Running)->exists()
+            || ClientRetirement::query()->where('repository', $repository)->unfinished()->exists()
             || ClientRun::query()
                 ->where('repository', $repository)
                 ->where('environment', $environment)
