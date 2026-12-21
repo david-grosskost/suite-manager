@@ -15,17 +15,13 @@ import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
-import {
-    type Demo,
-    type DemoExtensionOption,
-    type DemoStageStatus,
-    demoStatusTheme,
-} from '@/types/demos';
+import { type Demo, type DemoStageStatus, demoStatusTheme } from '@/types/demos';
+import type { ExtensionOption } from '@/types/extensions';
 
 const props = defineProps<{
     demo: Demo;
-    // « Ajouter des extensions »: those it does not have yet.
-    addableExtensions: DemoExtensionOption[];
+    // « Ajouter des extensions »: the catalogue (those it has are shown installed).
+    extensionOptions: ExtensionOption[];
 }>();
 
 // Received once, when the demo is launched: kept in this page only, so that the
@@ -70,7 +66,7 @@ const hasCredentials = computed(() =>
 const { start, stop } = usePoll(
     3000,
     {
-        only: ['demo', 'addableExtensions'],
+        only: ['demo', 'extensionOptions'],
         onHttpException: (response) => {
             if (response.status === 404) {
                 router.visit(demoRoutes.index.url());
@@ -679,7 +675,7 @@ function retry(): void {
             v-if="demo.can.add_extensions"
             v-model="addingExtensions"
             :demo="demo"
-            :extensions="addableExtensions"
+            :extensions="extensionOptions"
         />
         <ConfirmModal
             :open="confirmingRenewal"

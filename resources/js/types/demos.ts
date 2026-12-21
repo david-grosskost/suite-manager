@@ -9,16 +9,6 @@ export interface DemoServerOption {
     unreachable_since: string | null;
 }
 
-export interface DemoExtensionOption {
-    value: string;
-    label: string;
-    description: string;
-    // The extensions installed with this one.
-    requires: string[];
-    // Ticked from the start (set « par défaut » in the Extensions page).
-    default: boolean;
-}
-
 export type DemoStageStatus = 'pending' | 'running' | 'done' | 'failed';
 
 export interface DemoStage {
@@ -43,6 +33,8 @@ export interface Demo {
     failure: 'launch' | 'workflow' | 'lost' | 'configuration' | 'extensions' | 'deletion' | null;
     server: string;
     extensions: string[];
+    // Their slugs, for the extension picker.
+    extension_slugs: string[];
     // On their way (« Ajouter des extensions »), or to launch again after a failure.
     pending_extensions: string[];
     // Created with the demonstration data.

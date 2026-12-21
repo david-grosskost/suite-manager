@@ -8,6 +8,7 @@ use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListRunJobs;
 use App\Jobs\FollowDemo;
 use App\Models\Demo;
+use App\Models\Extension;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Http\Testing\File;
@@ -252,6 +253,22 @@ describe('creation', function (): void {
         'unknown server' => ['server_id', 999],
         'logo that is not an image' => ['logo', fn () => UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml')],
         'logo too heavy' => ['logo', fn () => pngFile('logo.png')->size(2049)],
+    ]);
+
+    it('refuses an extension unknown, deactivated or of the core', function (string $slug, string $reason, string $name): void {
+        $gitHub = fakeGitHub();
+        Extension::factory()->inactive()->create(['slug' => 'old-thing', 'name' => 'Old thing']);
+
+        $this->actingAs($this->creator)
+            ->post(route('demos.store'), demoForm(['extensions' => ['pwa', $slug]]))
+            ->assertSessionHasErrors(['extensions.1' => __("extensions.validation.{$reason}", ['name' => $name])]);
+
+        expect(Demo::query()->count())->toBe(0);
+        $gitHub->assertNothingSent();
+    })->with([
+        'unknown' => ['nope', 'unknown', 'nope'],
+        'deactivated' => ['old-thing', 'inactive', 'Old thing'],
+        'of the core' => ['upstream-fixes', 'core', 'Correctifs de SuiteCRM'],
     ]);
 
     it('refuses a server that does not host demos', function (): void {

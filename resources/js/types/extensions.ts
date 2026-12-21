@@ -18,6 +18,18 @@ export interface Extension {
     missing: boolean;
 }
 
+// An extension a person may choose (App\Http\Resources\ExtensionOptionResource),
+// for ExtensionPicker.
+export interface ExtensionOption {
+    value: string;
+    label: string;
+    description: string;
+    // The extensions installed with this one.
+    requires: string[];
+    // Ticked from the start in a new demo (« par défaut » in the Extensions page).
+    default: boolean;
+}
+
 export interface ExtensionSync {
     status: 'running' | 'done' | 'failed';
     at: string;

@@ -2,12 +2,10 @@
 
 namespace App\Http\Requests\Demos;
 
-use App\Actions\Demos\ListAddableExtensions;
 use App\Models\Demo;
-use App\Models\Extension;
+use App\Rules\OfferedExtension;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
  * « Ajouter des extensions »: one or more of the extensions offered that the
@@ -30,14 +28,10 @@ final class AddDemoExtensionsRequest extends FormRequest
      */
     public function rules(): array
     {
-        $addable = app(ListAddableExtensions::class)->handle($this->demo())
-            ->map(fn (Extension $extension): string => $extension->slug)
-            ->all();
+        /** @var list<string> $installed */
+        $installed = $this->demo()->extensions()->pluck('slug')->all();
 
-        return [
-            'extensions' => ['required', 'array', 'min:1'],
-            'extensions.*' => ['string', 'distinct', Rule::in($addable)],
-        ];
+        return OfferedExtension::rules(required: true, installed: $installed);
     }
 
     /**
@@ -50,7 +44,6 @@ final class AddDemoExtensionsRequest extends FormRequest
         return [
             'extensions.required' => __('demos.extensions.errors.none'),
             'extensions.min' => __('demos.extensions.errors.none'),
-            'extensions.*.in' => __('demos.extensions.errors.unavailable'),
         ];
     }
 

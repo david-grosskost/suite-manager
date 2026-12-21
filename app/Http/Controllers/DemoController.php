@@ -7,7 +7,6 @@ use App\Actions\Demos\CreateDemo;
 use App\Actions\Demos\DeleteDemo;
 use App\Actions\Demos\ForgetDemo;
 use App\Actions\Demos\LaunchDemo;
-use App\Actions\Demos\ListAddableExtensions;
 use App\Actions\Demos\ListDemos;
 use App\Actions\Demos\OpenDemoDatabase;
 use App\Actions\Demos\RenewProspectPassword;
@@ -18,7 +17,6 @@ use App\Http\Requests\Demos\StoreDemoRequest;
 use App\Http\Resources\DemoResource;
 use App\Http\Resources\ExtensionOptionResource;
 use App\Models\Demo;
-use App\Models\Extension;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -91,7 +89,7 @@ final class DemoController extends Controller
                         : null,
                 ]),
             // Those set « par défaut » are ticked from the start.
-            'extensions' => ExtensionOptionResource::collection(Extension::query()->offered()->orderBy('name')->get()),
+            'extensions' => ExtensionOptionResource::offered(),
         ]);
     }
 
@@ -114,15 +112,15 @@ final class DemoController extends Controller
     /**
      * Follow the creation of a demo.
      */
-    public function show(Demo $demo, #[CurrentUser] User $user, ListAddableExtensions $listAddable): Response
+    public function show(Demo $demo, #[CurrentUser] User $user): Response
     {
         Gate::authorize('view', $demo);
 
         return Inertia::render('Demos/Show', [
             'demo' => new DemoResource($demo->load('server')),
-            // « Ajouter des extensions »: those it does not have yet.
-            'addableExtensions' => fn () => $user->can('addExtensions', $demo)
-                ? ExtensionOptionResource::collection($listAddable->handle($demo))
+            // « Ajouter des extensions »: the catalogue, those it has shown as installed.
+            'extensionOptions' => fn () => $user->can('addExtensions', $demo)
+                ? ExtensionOptionResource::offered()
                 : [],
         ]);
     }

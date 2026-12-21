@@ -3,8 +3,8 @@
 namespace App\Http\Requests\Demos;
 
 use App\Models\Demo;
-use App\Models\Extension;
 use App\Models\Server;
+use App\Rules\OfferedExtension;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -49,13 +49,7 @@ final class StoreDemoRequest extends FormRequest
                 ),
                 $this->reachableServerRule(),
             ],
-            'extensions' => ['array'],
-            'extensions.*' => [
-                'string',
-                Rule::exists(Extension::class, 'slug')->where(
-                    fn (Builder $query) => $query->where('active', true)->where('provided_by_core', false),
-                ),
-            ],
+            ...OfferedExtension::rules(required: false),
             'demo_data' => ['boolean'],
         ];
     }

@@ -423,6 +423,7 @@ donnée à tous les rôles).
   `suitecrm-core`. Toujours installée, jamais proposée.
 - Le nom changé ici, « par défaut » et « active » ne sont jamais écrasés. Une extension qui
   disparaît de GitHub est désactivée et gardée ; si elle revient, on la réactive à la main.
+- **Un seul choix d'extensions (21 décembre 2026)** : création d'une démo, « Ajouter des extensions », staging et « Installer des extensions » d'un client passent par `ExtensionPicker.vue`, `ExtensionOptionResource::offered()`, la règle `OfferedExtension` et `Extension::withRequirements()` ; plus de saisie libre pour un client.
 - Formulaire de démo : extensions actives, celles « par défaut » cochées d'office. Les
   dépendances sont ajoutées avant l'extension qui en a besoin (démo, « Installer des
   extensions », préproduction).

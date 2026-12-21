@@ -4,6 +4,7 @@ namespace App\Http\Requests\Clients;
 
 use App\Actions\Clients\StartClientRun;
 use App\Models\Extension;
+use App\Rules\OfferedExtension;
 use App\Support\Clients\ClientState;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,16 +13,11 @@ use Illuminate\Validation\Validator;
 /**
  * An action launched on a client's repository (route parameter slug): refused
  * while another one runs on the same client and environment. Extensions are
- * package names (custom-theme…): lower-case letters, digits and dashes,
- * ticked in the known list (extensions[]) or typed, separated by spaces
- * (other_extensions).
+ * chosen in the catalogue only (OfferedExtension); those already installed on
+ * the client are not known here.
  */
 abstract class ClientActionRequest extends FormRequest
 {
-    public const string EXTENSION_NAME = '[a-z0-9]+(?:-[a-z0-9]+)*';
-
-    public const int MAX_EXTENSIONS = 20;
-
     /**
      * The environment the action works on.
      */
@@ -47,18 +43,16 @@ abstract class ClientActionRequest extends FormRequest
      */
     protected function extensionRules(bool $required): array
     {
-        $names = '/^\s*'.self::EXTENSION_NAME.'(?:\s+'.self::EXTENSION_NAME.')*\s*$/';
-
         return [
-            'extensions' => ['array', 'max:'.self::MAX_EXTENSIONS],
-            'extensions.*' => ['string', 'regex:/^'.self::EXTENSION_NAME.'$/'],
-            'other_extensions' => [$required ? 'required_without:extensions' : 'nullable', 'nullable', 'string', 'max:255', "regex:{$names}"],
+            ...OfferedExtension::rules($required),
+            // Typed names are no longer taken: the catalogue only.
+            'other_extensions' => ['prohibited'],
         ];
     }
 
     /**
-     * The extensions ticked and typed, each once, with those they need
-     * before them (Extension::withRequirements()).
+     * The extensions ticked, with those they need before them
+     * (Extension::withRequirements()).
      *
      * @return list<string>
      */
@@ -66,9 +60,8 @@ abstract class ClientActionRequest extends FormRequest
     {
         /** @var list<string> $ticked */
         $ticked = $this->validated('extensions', []);
-        $typed = preg_split('/\s+/', trim($this->string('other_extensions')->toString()), -1, PREG_SPLIT_NO_EMPTY);
 
-        return Extension::withRequirements(array_values(array_unique([...$ticked, ...($typed === false ? [] : $typed)])));
+        return Extension::withRequirements($ticked);
     }
 
     /**
@@ -100,7 +93,6 @@ abstract class ClientActionRequest extends FormRequest
             'refresh' => __('clients.fields.refresh'),
             'extensions' => __('clients.fields.extensions'),
             'extensions.*' => __('clients.fields.extensions'),
-            'other_extensions' => __('clients.fields.other_extensions'),
         ];
     }
 }

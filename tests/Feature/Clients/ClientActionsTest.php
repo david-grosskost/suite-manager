@@ -18,6 +18,7 @@ use App\Http\Integrations\GitHub\Requests\ListRepositoryRuns;
 use App\Jobs\FollowClientRun;
 use App\Models\ClientRun;
 use App\Models\ClientSnapshot;
+use App\Models\Extension;
 use App\Models\User;
 use App\Support\Clients\HostResolver;
 use Illuminate\Support\Facades\Queue;
@@ -126,38 +127,46 @@ describe('launching', function (): void {
         Queue::assertPushed(FollowClientRun::class, fn (FollowClientRun $job): bool => $job->runId === 77);
     });
 
-    it('prepares the staging from main, with or without the copy', function (): void {
+    it('prepares the staging from main, with or without the copy, extensions with those they need', function (): void {
         $gitHub = fakeClientGitHub();
 
         $this->actingAs($this->admin)
             ->post(route('clients.staging.store', 'acme'), [
                 'refresh' => false,
-                'extensions' => ['pwa'],
-                'other_extensions' => ' login-background  pwa ',
+                'extensions' => ['pwa', 'french-company-validation'],
             ])
             ->assertRedirect(route('clients.show', 'acme'));
 
         expect(dispatched($gitHub))->toBe([
             'workflow' => 'staging.yml',
             'ref' => 'main',
-            'inputs' => ['refresh' => false, 'extensions' => 'pwa login-background'],
+            'inputs' => ['refresh' => false, 'extensions' => 'pwa french-company-fields french-company-validation'],
         ]);
         expect(ClientRun::query()->sole()->environment)->toBe('staging');
     });
 
-    it('installs extensions from main', function (): void {
+    it('installs extensions from main, with those they need', function (): void {
         $gitHub = fakeClientGitHub();
 
         $this->actingAs($this->admin)
-            ->post(route('clients.extensions.store', 'acme'), ['environment' => 'staging', 'other_extensions' => 'custom-theme'])
+            ->post(route('clients.extensions.store', 'acme'), ['environment' => 'staging', 'extensions' => ['french-company-validation', 'custom-theme']])
             ->assertRedirect(route('clients.show', 'acme'));
 
         expect(dispatched($gitHub))->toBe([
             'workflow' => 'extensions.yml',
             'ref' => 'main',
-            'inputs' => ['environment' => 'staging', 'extensions' => 'custom-theme'],
+            'inputs' => ['environment' => 'staging', 'extensions' => 'french-company-fields french-company-validation custom-theme'],
         ]);
     });
+
+    it('offers the catalogue in both forms', function (string $form): void {
+        fakeClientGitHub();
+
+        $this->actingAs($this->admin)->get(route($form, 'acme'))->assertInertia(fn (Assert $page) => $page
+            ->has('extensions', 7)
+            ->where('extensions', fn ($options): bool => ! collect($options)->pluck('value')->contains('upstream-fixes'))
+            ->missing('knownExtensions'));
+    })->with(['clients.staging.create', 'clients.extensions.create']);
 
     it('keeps nothing when GitHub refuses the launch', function (): void {
         fakeClientGitHub([DispatchWorkflow::class => MockResponse::make(['message' => 'Workflow does not have workflow_dispatch'], 422)]);
@@ -181,7 +190,7 @@ describe('refusals', function (): void {
         $this->actingAs($viewer)->get(route('clients.deploy.create', 'acme'))->assertForbidden();
         $this->actingAs($viewer)->post(route('clients.deploy.store', 'acme'), ['tag' => 'v0.2.0', 'environment' => 'staging'])->assertForbidden();
         $this->actingAs($viewer)->post(route('clients.staging.store', 'acme'), ['refresh' => false])->assertForbidden();
-        $this->actingAs($viewer)->post(route('clients.extensions.store', 'acme'), ['environment' => 'staging', 'other_extensions' => 'pwa'])->assertForbidden();
+        $this->actingAs($viewer)->post(route('clients.extensions.store', 'acme'), ['environment' => 'staging', 'extensions' => ['pwa']])->assertForbidden();
 
         $this->actingAs($viewer)->get(route('clients.show', 'acme'))
             ->assertOk()
@@ -220,21 +229,39 @@ describe('refusals', function (): void {
         $gitHub->assertNotSent(DispatchWorkflow::class);
     })->with(['unknown' => 'v9.9.9', 'draft' => 'v0.3.0', 'branch' => 'main']);
 
-    it('accepts only extension names', function (array $fields): void {
+    it('accepts only extensions of the catalogue, in both forms', function (string $route, array $fields, string $error): void {
         $gitHub = fakeClientGitHub();
+        Extension::factory()->inactive()->create(['slug' => 'old-thing', 'name' => 'Old thing']);
 
         $this->actingAs($this->admin)
-            ->post(route('clients.extensions.store', 'acme'), ['environment' => 'staging', ...$fields])
-            ->assertSessionHasErrors();
+            ->post(route($route, 'acme'), ['environment' => 'staging', 'refresh' => false, ...$fields])
+            ->assertSessionHasErrors([$error]);
 
         $gitHub->assertNotSent(DispatchWorkflow::class);
     })->with([
-        'none' => [[]],
-        'capitals' => [['other_extensions' => 'Custom-Theme']],
-        'commas' => [['other_extensions' => 'pwa,login-background']],
-        'an option' => [['other_extensions' => 'pwa --force']],
-        'a ticked one' => [['extensions' => ['../pwa']]],
+        'installation' => 'clients.extensions.store',
+        'staging' => 'clients.staging.store',
+    ])->with([
+        'unknown' => [['extensions' => ['nope']], 'extensions.0'],
+        'deactivated' => [['extensions' => ['old-thing']], 'extensions.0'],
+        'of the core' => [['extensions' => ['upstream-fixes']], 'extensions.0'],
+        'not a name' => [['extensions' => ['../pwa']], 'extensions.0'],
+        // Typed names are no longer taken, even with a ticked one.
+        'typed' => [['extensions' => ['pwa'], 'other_extensions' => 'login-background'], 'other_extensions'],
     ]);
+
+    it('needs one extension to install', function (): void {
+        $gitHub = fakeClientGitHub();
+
+        $this->actingAs($this->admin)
+            ->post(route('clients.extensions.store', 'acme'), ['environment' => 'staging'])
+            ->assertSessionHasErrors('extensions');
+        $this->actingAs($this->admin)
+            ->post(route('clients.extensions.store', 'acme'), ['environment' => 'staging', 'other_extensions' => 'pwa'])
+            ->assertSessionHasErrors(['extensions', 'other_extensions']);
+
+        $gitHub->assertNotSent(DispatchWorkflow::class);
+    });
 
     it('answers 404 for a client it does not know', function (): void {
         fakeClientGitHub();

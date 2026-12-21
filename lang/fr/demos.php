@@ -206,7 +206,6 @@ return [
         'title' => 'Ajouter des extensions à la démo de :name',
         'intro' => 'Seules les extensions cochées sont installées. Les données saisies, les mots de passe et le logo ne changent pas.',
         'required_help' => 'Les extensions nécessaires aux extensions cochées sont ajoutées d’office.',
-        'none_left' => 'Toutes les extensions proposées sont déjà installées sur cette démo.',
         'submit' => 'Ajouter',
         'in_progress' => 'Ajout d’extensions en cours : la démo reste utilisable, elles seront là dans quelques minutes.',
         'pending' => 'En cours d’ajout',
@@ -219,7 +218,6 @@ return [
         ],
         'errors' => [
             'none' => 'Cochez au moins une extension.',
-            'unavailable' => 'Cette extension ne peut pas être ajoutée à cette démo.',
         ],
     ],
 ];

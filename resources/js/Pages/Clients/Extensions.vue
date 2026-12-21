@@ -11,32 +11,28 @@ import FormLayout from '@/Components/FormLayout.vue';
 import FormTab from '@/Components/FormTab.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
-import type { ClientEnvironment, ClientFormClient, KnownExtension } from '@/types/clients';
+import type { ClientEnvironment, ClientFormClient } from '@/types/clients';
+import type { ExtensionOption } from '@/types/extensions';
 
 const props = defineProps<{
     client: ClientFormClient;
-    knownExtensions: KnownExtension[];
+    extensions: ExtensionOption[];
 }>();
 
 const form = useForm<{
     environment: ClientEnvironment;
     extensions: string[];
-    other_extensions: string;
 }>({
     environment: 'staging',
     extensions: [],
-    other_extensions: '',
 });
 
-const errors = computed<Partial<Record<string, string>>>(() => ({
-    ...form.errors,
-    extensions: Object.entries(form.errors).find(([key]) => key.startsWith('extensions'))?.[1],
-}));
-
-// The names as they will be sent, for the confirmation.
+// The extensions ticked, by name, for the confirmation (those they need come with them).
 const names = computed(() =>
-    [...form.extensions, ...form.other_extensions.split(/\s+/).filter((name) => name !== '')].join(
-        ' ',
+    new Intl.ListFormat('fr', { type: 'conjunction' }).format(
+        form.extensions.map(
+            (slug) => props.extensions.find((extension) => extension.value === slug)?.label ?? slug,
+        ),
     ),
 );
 
@@ -90,10 +86,9 @@ function launch(): void {
                         class="h-100"
                     >
                         <ExtensionPicker
-                            v-model:ticked="form.extensions"
-                            v-model:other="form.other_extensions"
-                            :known="knownExtensions"
-                            :errors="errors"
+                            v-model="form.extensions"
+                            :extensions="extensions"
+                            :errors="form.errors"
                         />
                     </LteCard>
                 </div>

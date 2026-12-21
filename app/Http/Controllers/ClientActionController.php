@@ -14,7 +14,6 @@ use App\Http\Requests\Clients\InstallExtensionsRequest;
 use App\Http\Requests\Clients\PrepareStagingRequest;
 use App\Http\Resources\ExtensionOptionResource;
 use App\Models\ClientRun;
-use App\Models\Extension;
 use App\Models\User;
 use App\Support\Clients\ClientState;
 use App\Support\GitHub\GitHubFailure;
@@ -94,15 +93,15 @@ final class ClientActionController extends Controller
     }
 
     /**
-     * What every action form shows: the client and the known extensions.
+     * What every action form shows: the client and the extensions offered.
      *
-     * @return array{client: array{slug: string, repository: string}, knownExtensions: mixed}
+     * @return array{client: array{slug: string, repository: string}, extensions: mixed}
      */
     private function formProps(ClientState $client): array
     {
         return [
             'client' => ['slug' => $client->slug(), 'repository' => $client->repository],
-            'knownExtensions' => ExtensionOptionResource::collection(Extension::query()->offered()->orderBy('name')->get()),
+            'extensions' => ExtensionOptionResource::offered(),
         ];
     }
 
