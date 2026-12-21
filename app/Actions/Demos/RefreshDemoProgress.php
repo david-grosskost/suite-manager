@@ -15,13 +15,15 @@ use Illuminate\Support\Str;
 
 /**
  * Reads where the creation, the new configuration or the deletion of a demo stands on GitHub and
- * records it. A demo whose deletion succeeded is forgotten.
+ * records it. A demo whose deletion succeeded is forgotten. At the end of a
+ * creation, ready or failed, its creator gets a push notification.
  */
 final class RefreshDemoProgress
 {
     public function __construct(
         private readonly GetWorkflowRunProgress $getProgress,
         private readonly RemoveLogo $removeLogo,
+        private readonly NotifyDemoFinished $notifyDemoFinished,
     ) {}
 
     public function handle(Demo $demo, int $runId): void
@@ -40,6 +42,7 @@ final class RefreshDemoProgress
         // A new configuration runs the configure stage only: the others stay as
         // the creation left them.
         $demo->stages = [...($demo->stages ?? []), ...$this->stages($progress->jobs)];
+        $wasCreating = $demo->status === DemoStatus::Creating;
 
         if ($progress->run->isCompleted()) {
             $succeeded = $progress->run->succeeded();
@@ -55,6 +58,10 @@ final class RefreshDemoProgress
         }
 
         $demo->save();
+
+        if ($wasCreating && $demo->status !== DemoStatus::Creating) {
+            $this->notifyDemoFinished->handle($demo);
+        }
     }
 
     private function recordDeletion(Demo $demo, WorkflowRun $run): void

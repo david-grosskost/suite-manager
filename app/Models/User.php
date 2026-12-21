@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -15,6 +16,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use Laratrust\Contracts\LaratrustUser;
 use Laratrust\Traits\HasRolesAndPermissions;
+use NotificationChannels\WebPush\HasPushSubscriptions;
+use NotificationChannels\WebPush\PushSubscription;
 
 /**
  * @property int $id
@@ -28,13 +31,14 @@ use Laratrust\Traits\HasRolesAndPermissions;
  * @property Carbon|null $deactivated_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read Collection<int, PushSubscription> $pushSubscriptions the browsers that receive push notifications
  */
 #[Fillable(['first_name', 'last_name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements LaratrustUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRolesAndPermissions, Notifiable;
+    use HasFactory, HasPushSubscriptions, HasRolesAndPermissions, Notifiable;
 
     /**
      * Get the attributes that should be cast.

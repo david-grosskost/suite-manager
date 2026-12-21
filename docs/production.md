@@ -416,6 +416,33 @@ créées ensuite.
 Si GitHub refuse un réglage, la page dit lesquels étaient déjà enregistrés (GitHub les
 prend un par un) : enregistrer de nouveau.
 
+## Les notifications push
+
+Quand la création d'une démo se termine (prête, en échec, ou perdue de vue), la personne
+qui l'a créée reçoit une notification de son navigateur, même onglet fermé, si elle l'a
+activée sur **Mon profil**, card « Notifications », « Activer sur ce navigateur ». Un clic
+ouvre la fiche de la démo. L'envoi passe par la file d'attente (`suite-manager-queue`), en
+HTTPS vers le service push du navigateur (Google, Mozilla, Apple).
+
+**Les clés VAPID** identifient le Suite Manager auprès de ces services. À générer **une
+seule fois** : en changer désabonne tous les navigateurs (chacun doit réactiver).
+
+```bash
+cd /srv/suite-manager
+docker exec suite-manager-app php artisan webpush:vapid --show   # affiche les deux lignes
+nano .env                  # coller VAPID_PUBLIC_KEY=… et VAPID_PRIVATE_KEY=…
+make app@start             # recrée les conteneurs avec le nouveau .env
+```
+
+| Ligne | Valeur |
+|---|---|
+| `VAPID_PUBLIC_KEY` | la clé publique affichée (elle part aussi vers les navigateurs) |
+| `VAPID_PRIVATE_KEY` | la clé privée affichée : secrète, jamais ailleurs que dans ce `.env` |
+
+Sans ces lignes, la card affiche « Pas encore configurées sur le Suite Manager » et rien
+n'est envoyé. Un navigateur qui a retiré son autorisation est oublié au premier envoi
+refusé.
+
 ## Mettre à jour
 
 ```bash

@@ -6,12 +6,14 @@ import { trans } from 'laravel-vue-i18n';
 import FormLayout from '@/Components/FormLayout.vue';
 import FormTab from '@/Components/FormTab.vue';
 import NewPasswordFields from '@/Components/NewPasswordFields.vue';
+import PushNotificationsCard from '@/Components/PushNotificationsCard.vue';
 import { home } from '@/routes';
 import profileRoutes from '@/routes/profile';
 import type { User } from '@/types/users';
 
 const props = defineProps<{
     user: User;
+    push: { public_key: string | null; subscriptions: number };
 }>();
 
 // The names: saved by the page's button.
@@ -155,6 +157,13 @@ function changePassword(): void {
                             />
                         </div>
                     </LteCard>
+                </div>
+
+                <div class="col-lg-6">
+                    <PushNotificationsCard
+                        :public-key="push.public_key"
+                        :subscriptions="push.subscriptions"
+                    />
                 </div>
             </FormTab>
         </FormLayout>

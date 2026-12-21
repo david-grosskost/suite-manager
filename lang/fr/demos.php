@@ -177,4 +177,16 @@ return [
         'server_unavailable' => 'Ce serveur n’accueille pas de démos.',
         'server_unreachable' => 'Ce serveur ne répond pas : choisissez-en un autre, ou réessayez quand il sera revenu.',
     ],
+
+    // Push notification to the creator at the end of a creation (DemoFinished).
+    'push' => [
+        'ready' => [
+            'title' => 'Démo prête : :name',
+            'body' => 'Elle est en ligne. Transmettez ses identifiants au prospect.',
+        ],
+        'failed' => [
+            'title' => 'Démo en échec : :name',
+            'body' => 'Ouvrez sa fiche pour la relancer.',
+        ],
+    ],
 ];

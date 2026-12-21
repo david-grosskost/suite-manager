@@ -23,8 +23,15 @@ final class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
+        $user = $this->currentUser($request);
+
         return Inertia::render('Profile/Edit', [
-            'user' => UserResource::make($this->currentUser($request)),
+            'user' => UserResource::make($user),
+            // Push notifications: off while the VAPID keys are not in the .env.
+            'push' => [
+                'public_key' => config('webpush.vapid.public_key') ?: null,
+                'subscriptions' => $user->pushSubscriptions()->count(),
+            ],
         ]);
     }
 

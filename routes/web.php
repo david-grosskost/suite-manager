@@ -11,6 +11,7 @@ use App\Http\Controllers\DemoController;
 use App\Http\Controllers\ExtensionController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RepositorySettingsController;
 use App\Http\Controllers\SalesAccountController;
 use App\Http\Controllers\ServerController;
@@ -37,6 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->middleware('throttle:6,1')
         ->name('profile.password.update');
+    Route::post('/profile/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('profile.push.store');
+    Route::delete('/profile/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('profile.push.destroy');
 
     Route::prefix('demos')->name('demos.')->group(function () {
         Route::middleware('permission:demos.create')->group(function () {

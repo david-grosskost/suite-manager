@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\Demos\NotifyDemoFinished;
 use App\Actions\Demos\RefreshDemoProgress;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
@@ -65,11 +66,17 @@ final class FollowDemo implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         if ($this->isCurrent()) {
+            $wasCreating = $this->demo->status === DemoStatus::Creating;
+
             $this->demo->update(match ($this->demo->status) {
                 DemoStatus::Deleting => ['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion],
                 DemoStatus::Configuring => ['status' => DemoStatus::Ready, 'failure' => DemoFailure::Configuration],
                 default => ['status' => DemoStatus::Failed, 'failure' => DemoFailure::Lost],
             });
+
+            if ($wasCreating) {
+                app(NotifyDemoFinished::class)->handle($this->demo);
+            }
         }
     }
 

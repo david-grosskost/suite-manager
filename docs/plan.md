@@ -199,6 +199,8 @@ Configuration). Si elle échoue, la démo reste prête, avec un avertissement : 
 dans la liste et sur sa fiche, avec un bouton « Retirer de la liste » (sans workflow, son logo
 est effacé). Une réponse, quelle qu'elle soit : elle redevient « Prête ».
 
+**Notification push (21 décembre 2026)** : à la fin de la création d'une démo (prête, en échec ou perdue), son créateur reçoit une notification du navigateur, activée sur « Mon profil » (card « Notifications », Web Push, clés VAPID dans le `.env`) ; un clic ouvre la fiche de la démo.
+
 ## Serveurs qui ne répondent pas (17 décembre 2026)
 
 Un serveur éteint, endormi ou coupé du réseau faisait attendre le commercial 2 minutes avant
