@@ -23,6 +23,7 @@ declare module '@inertiajs/core' {
                     manage_servers: boolean;
                     manage_extensions: boolean;
                     manage_repositories: boolean;
+                    manage_sales_account: boolean;
                 };
             };
         };

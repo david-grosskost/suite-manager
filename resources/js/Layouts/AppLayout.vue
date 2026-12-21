@@ -52,7 +52,7 @@ const menu = computed<MenuNode[]>(() => {
                 icon: 'bi-puzzle',
             },
             // Every tab of the page lives under this address.
-            can.manage_repositories && {
+            (can.manage_repositories || can.manage_sales_account) && {
                 type: 'item',
                 text: trans('common.menu.configuration'),
                 href: configuration.url(),

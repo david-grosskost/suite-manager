@@ -335,7 +335,9 @@ pas : on les ajoutera avec leur écran.
   - Extensions
   - Configuration : onglets « Dépôts GitHub » et « Fusions automatiques »
     (`/configuration/repositories`, `/configuration/auto-merge` ; les anciennes adresses
-    `/repositories` et `/auto-merge` y redirigent)
+    `/repositories` et `/auto-merge` y redirigent), et « Compte commercial des démos »
+    (`/configuration/sales-account`, 21 décembre 2026 : les variables `SALES_*` et le secret
+    `SALES_PASSWORD_HASH` du core se règlent ici, plus à la main dans GitHub)
 - **Hébergement**
   - Serveurs
   - Hébergeurs

@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\PermissionName;
 use App\Models\User;
 
 /*
- * Projets › Configuration: one page whose tabs are the « Dépôts GitHub » and
- * « Fusions automatiques » screens, with their former addresses redirected.
+ * Projets › Configuration: one page whose tabs are the « Dépôts GitHub »,
+ * « Fusions automatiques » and « Compte commercial des démos » screens, with
+ * their former addresses redirected.
  */
 
 it('opens the configuration on its first tab', function (): void {
@@ -15,7 +17,8 @@ it('opens the configuration on its first tab', function (): void {
 
 it('lives under /configuration, one address per tab', function (): void {
     expect(route('repositories.index', absolute: false))->toBe('/configuration/repositories')
-        ->and(route('auto-merge.index', absolute: false))->toBe('/configuration/auto-merge');
+        ->and(route('auto-merge.index', absolute: false))->toBe('/configuration/auto-merge')
+        ->and(route('sales-account.edit', absolute: false))->toBe('/configuration/sales-account');
 });
 
 it('redirects the former addresses to their tab', function (string $from, string $to): void {
@@ -28,8 +31,15 @@ it('redirects the former addresses to their tab', function (string $from, string
     ['/auto-merge', '/configuration/auto-merge'],
 ]);
 
-it('keeps the configuration to the people allowed to manage the repositories', function (): void {
-    $this->actingAs(User::factory()->salesperson()->create())
+it('opens on the salesperson account for the people who may not manage the repositories', function (): void {
+    $salesperson = User::factory()->salesperson()->create();
+
+    $this->actingAs($salesperson)->get('/configuration')->assertRedirect('/configuration/sales-account');
+    $this->actingAs($salesperson)->get('/configuration/repositories')->assertForbidden();
+});
+
+it('keeps the configuration to the people allowed to see one of its tabs', function (): void {
+    $this->actingAs(User::factory()->withPermissions(PermissionName::ViewAllDemos)->create())
         ->get('/configuration')
         ->assertForbidden();
 });
