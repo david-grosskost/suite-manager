@@ -25,6 +25,7 @@ final class DemoResource extends JsonResource
      *     failure: string|null,
      *     server: string,
      *     extensions: list<string>,
+     *     demo_data: bool,
      *     prospect: array{name: string, email: string, login: string},
      *     mailbox: array{url: string, login: string, password_known: bool},
      *     created_at: string,
@@ -48,6 +49,8 @@ final class DemoResource extends JsonResource
             'server' => $this->server->name,
             // A deactivated extension is still shown where it is installed.
             'extensions' => array_values($this->extensions->map(fn (Extension $extension): string => $extension->name)->all()),
+            // Created with the demonstration data (accounts, contacts… in French).
+            'demo_data' => $this->demo_data,
             'prospect' => [
                 'name' => trim("{$this->prospect_first_name} {$this->prospect_last_name}"),
                 'email' => $this->prospect_email,
