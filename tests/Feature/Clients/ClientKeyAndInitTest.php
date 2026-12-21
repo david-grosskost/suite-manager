@@ -180,13 +180,20 @@ function greenChecks(): array
 }
 
 describe('the step key', function (): void {
-    it('seals a new private key into DEPLOY_SSH_KEY and keeps only the public one', function (): void {
+    it('seals the new private key into DEPLOY_SSH_KEY only once the servers accept it, then keeps only the public one', function (): void {
         $logged = [];
         Event::listen(MessageLogged::class, function (MessageLogged $event) use (&$logged): void {
             $logged[] = $event->message.json_encode($event->context);
         });
 
+        // While « Autoriser une clé » waits: no secret, the private key encrypted.
         $client = prepare($this->client);
+        expect(sentTo($this->mock, PutRepositorySecret::class))->toBe([])
+            ->and($client->pending_deploy_key)->toStartWith('-----BEGIN '.DeployKeyPair::LABEL)
+            ->and(DB::table('clients')->value('pending_deploy_key'))->not->toContain('PRIVATE KEY');
+
+        $this->gitHub->runs[700] = 'success';
+        $client = prepare($client);
 
         $secret = sentTo($this->mock, PutRepositorySecret::class);
         expect($secret)->toHaveCount(1)
@@ -196,9 +203,10 @@ describe('the step key', function (): void {
         $privateKey = sodium_crypto_box_seal_open(base64_decode($secret[0]['body']['encrypted_value']), $this->secretBox);
         expect($privateKey)->toStartWith('-----BEGIN '.DeployKeyPair::LABEL."-----\n")
             ->toEndWith('-----END '.DeployKeyPair::LABEL."-----\n")
-            ->and($client->deploy_public_key)->toMatch('#^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}$#');
+            ->and($client->deploy_public_key)->toMatch('#^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}$#')
+            ->and($client->pending_deploy_key)->toBeNull();
 
-        // The private key's body is nowhere: not in the database, not in the logs.
+        // Once written, the private key's body is nowhere: not in the database, not in the logs.
         $body = substr(str_replace("\n", '', explode('-----', $privateKey)[2]), 100, 40);
         foreach (['clients', 'jobs', 'failed_jobs', 'cache'] as $table) {
             expect(json_encode(DB::table($table)->get()))->not->toContain($body)->not->toContain('PRIVATE KEY');
@@ -249,7 +257,9 @@ describe('the step key', function (): void {
         $client = prepare($client);
 
         expect($client->run_status)->toBe(ClientRunStatus::Waiting)
-            ->and($client->stepStatus(ClientStep::Key))->toBe(ClientStepStatus::Running);
+            ->and($client->stepStatus(ClientStep::Key))->toBe(ClientStepStatus::Running)
+            // The client's workflows keep a key the servers accept meanwhile.
+            ->and(sentTo($this->mock, PutRepositorySecret::class))->toBe([]);
 
         $this->actingAs($this->admin)
             ->get(route('clients.show', 'atelier-martin'))
@@ -285,7 +295,8 @@ describe('the step key', function (): void {
         $dispatched = sentTo($this->mock, DispatchWorkflow::class);
         expect($client->hasFailed())->toBeFalse()
             ->and($client->deploy_public_key)->not->toBe($firstKey)
-            ->and(sentTo($this->mock, PutRepositorySecret::class))->toHaveCount(2)
+            // Never accepted by the servers: never written.
+            ->and(sentTo($this->mock, PutRepositorySecret::class))->toBe([])
             ->and($dispatched)->toHaveCount(2)
             ->and($dispatched[1]['body']['inputs']['public_key'])->toBe($client->deploy_public_key)
             ->and($client->run_url)->toBe('https://github.com/example/runs/701');

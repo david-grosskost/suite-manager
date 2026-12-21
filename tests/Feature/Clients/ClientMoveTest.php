@@ -388,10 +388,12 @@ describe('the steps', function (): void {
             ->and($this->gitHub->deployHosts)->toBe(['production' => 'new.example.com', 'staging' => 'new-staging.example.com']);
     });
 
-    it('makes a new key for a client made by hand, authorized on all its servers', function (): void {
+    it('makes a new key for a client made by hand, authorized on all its servers before it is used', function (): void {
         $move = runMove(moveAcme($this->newProduction));
 
-        $this->mock->assertSent(PutRepositorySecret::class);
+        // Until the approval: the old key stays in DEPLOY_SSH_KEY, the new one waits encrypted.
+        $this->mock->assertNotSent(PutRepositorySecret::class);
+        expect($move->pending_deploy_key)->toContain('PRIVATE KEY');
         $inputs = moveDispatches($this->mock)[0][1];
         expect($inputs['public_key'])->toStartWith('ssh-ed25519 ')
             ->and($inputs['public_key'])->toBe($move->deploy_public_key)
@@ -407,10 +409,19 @@ describe('the steps', function (): void {
         expect($move->state)->toBe(ClientMoveState::Failed)->and($move->canRetry())->toBeTrue();
 
         $this->actingAs($this->admin)->post(route('clients.move.retry', $move));
-        runMove($move->refresh());
+        $move = runMove($move->refresh());
+
+        $this->mock->assertNotSent(PutRepositorySecret::class);
+        expect(moveDispatches($this->mock)[1][1]['public_key'])->toBe($move->deploy_public_key);
+
+        // Approved: the secret is written once, the private key erased, then the host key.
+        $this->gitHub->runs[501] = 'success';
+        $move = runMove($move);
 
         $this->mock->assertSentCount(1, PutRepositorySecret::class);
-        expect(moveDispatches($this->mock)[1][1]['public_key'])->toBe($move->deploy_public_key);
+        expect($move->pending_deploy_key)->toBeNull()
+            ->and($move->step)->toBe(ClientMoveStep::Production)
+            ->and($this->gitHub->knownHosts)->toContain('new.example.com ssh-ed25519 AAAAnew');
     });
 });
 

@@ -117,9 +117,10 @@ Sans la clé OVH, l'étape « Régler le dépôt » s'arrête avec ce qui manque
 Ensuite, deux étapes attendent GitHub (la fiche du client les suit, et la file d'attente
 les relit pendant 24 heures au plus ; au-delà, « Relancer ») :
 
-- **Clé de déploiement** : le Suite Manager crée une clé Ed25519 propre au client, pose sa
-  moitié privée dans le secret `DEPLOY_SSH_KEY` du dépôt (chiffrée pour GitHub, jamais
-  gardée ailleurs) et garde la moitié publique. Il lance « Autoriser une clé » du core,
+- **Clé de déploiement** : le Suite Manager crée une clé Ed25519 propre au client et garde
+  la moitié publique. La moitié privée attend, chiffrée dans sa base, la réussite de
+  l'autorisation : alors seulement elle va dans le secret `DEPLOY_SSH_KEY` du dépôt
+  (chiffrée pour GitHub), puis elle est effacée. Il lance « Autoriser une clé » du core,
   qui attend **l'approbation de David** (environnement `servers`) : la fiche affiche
   « En attente de l'approbation de David dans GitHub » avec le lien. Les serveurs qui la
   reçoivent : la prod, le staging, le serveur de la démo et les autres serveurs de prod

@@ -8,6 +8,7 @@ use App\Enums\ClientRunStatus;
 use App\Http\Integrations\GitHub\Data\Repository;
 use Database\Factories\ClientMoveFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $failure why the current step stopped
  * @property bool $retryable whether « Relancer » is safe after that failure
  * @property string|null $deploy_public_key « ssh-ed25519 … » made for this move, when none was known
+ * @property string|null $pending_deploy_key its private part (encrypted), until the servers accept it
  * @property int|null $run_id the GitHub run the current step follows
  * @property string|null $run_url
  * @property ClientRunStatus|null $run_status
@@ -47,9 +49,10 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'repository', 'user_id', 'production_server_id', 'staging_server_id', 'old_production_host', 'old_staging_host',
-    'production_slug', 'step', 'state', 'failure', 'retryable', 'deploy_public_key', 'run_id', 'run_url', 'run_status',
+    'production_slug', 'step', 'state', 'failure', 'retryable', 'deploy_public_key', 'pending_deploy_key', 'run_id', 'run_url', 'run_status',
     'production_moved_at', 'staging_moved_at', 'cleaned_at', 'finished_at',
 ])]
+#[Hidden(['pending_deploy_key'])]
 class ClientMove extends Model
 {
     /** @use HasFactory<ClientMoveFactory> */
@@ -66,6 +69,7 @@ class ClientMove extends Model
             'step' => ClientMoveStep::class,
             'state' => ClientMoveState::class,
             'retryable' => 'boolean',
+            'pending_deploy_key' => 'encrypted',
             'run_id' => 'integer',
             'run_status' => ClientRunStatus::class,
             'production_moved_at' => 'datetime',

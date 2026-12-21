@@ -9,7 +9,7 @@ use App\Models\Server;
 /**
  * What a client repository is set to, as suitecrm-client-cyclo-simon (read on
  * 17 December 2026): squash merges only, the rules of main and of the tags,
- * the environments production (a reviewer, tags only), staging and support
+ * the environments production (a reviewer; tags v* and main), staging and support
  * (main only, no reviewer), and their variables.
  */
 final readonly class ClientRepositorySettings
@@ -115,7 +115,9 @@ final readonly class ClientRepositorySettings
                     'prevent_self_review' => false,
                     'deployment_branch_policy' => $custom,
                 ],
-                'policies' => [['type' => 'tag', 'name' => 'v*']],
+                // Releases deploy from their tag; « Installer des extensions » and
+                // « Déménager » run from main. The reviewer approves either way.
+                'policies' => [['type' => 'tag', 'name' => 'v*'], ['type' => 'branch', 'name' => 'main']],
                 'variables' => $productionVariables,
             ],
             'staging' => [

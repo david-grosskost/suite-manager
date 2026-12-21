@@ -27,6 +27,9 @@ return new class extends Migration
             $table->text('failure')->nullable();
             $table->boolean('retryable')->default(false);
             $table->text('deploy_public_key')->nullable();
+            // A new deploy key's private part, encrypted, only until « Autoriser
+            // une clé » succeeded: then sealed into DEPLOY_SSH_KEY and erased.
+            $table->text('pending_deploy_key')->nullable();
             $table->unsignedBigInteger('run_id')->nullable();
             $table->string('run_url')->nullable();
             $table->string('run_status')->nullable();

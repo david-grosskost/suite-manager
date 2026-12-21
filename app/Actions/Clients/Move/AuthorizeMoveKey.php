@@ -26,10 +26,12 @@ use App\Support\GitHub\RepositorySettingsWriter;
  * there).
  *
  * The core needs the public key: the one recorded at the client's creation.
- * A client made by hand (none recorded) gets a new pair, sealed into
- * DEPLOY_SSH_KEY, and that key is authorized on every server of
- * DEPLOY_KNOWN_HOSTS as well, its old line replaced. « Relancer » after a
- * failed run sends the same public key again.
+ * A client made by hand (none recorded) gets a new pair, authorized on every
+ * server of DEPLOY_KNOWN_HOSTS as well, its old line replaced. Its private
+ * key is sealed into DEPLOY_SSH_KEY only once that run succeeded: until then
+ * the client's workflows keep the key the servers accept, and the new one
+ * waits encrypted (pending_deploy_key), erased once written. « Relancer »
+ * after a failed run sends the same public key again.
  */
 final class AuthorizeMoveKey
 {
@@ -77,6 +79,12 @@ final class AuthorizeMoveKey
             throw new ClientMoveFailed(__('clients.move.errors.key_run', ['status' => $status->label()]), retryable: true);
         }
 
+        // The servers accept the new key: now the workflows may use it.
+        if ($move->pending_deploy_key !== null) {
+            $this->writer->secret($move->gitHubRepository(), AuthorizeClientKey::SECRET, $move->pending_deploy_key);
+            $move->update(['pending_deploy_key' => null]);
+        }
+
         return true;
     }
 
@@ -113,20 +121,18 @@ final class AuthorizeMoveKey
     }
 
     /**
-     * A new pair: the private key sealed into DEPLOY_SSH_KEY and forgotten,
-     * the public one kept with the move.
+     * A new pair, kept with the move: the private key encrypted, to be sealed
+     * into DEPLOY_SSH_KEY once the servers accept the public one.
      */
     private function newKey(ClientMove $move): string
     {
         $key = DeployKeyPair::generate();
 
         try {
-            $this->writer->secret($move->gitHubRepository(), AuthorizeClientKey::SECRET, $key->privateKey($move->repository));
+            $move->update(['deploy_public_key' => $key->publicKey(), 'pending_deploy_key' => $key->privateKey($move->repository)]);
         } finally {
             $key->forget();
         }
-
-        $move->update(['deploy_public_key' => $key->publicKey()]);
 
         return $key->publicKey();
     }
