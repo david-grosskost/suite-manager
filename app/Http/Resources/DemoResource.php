@@ -34,7 +34,7 @@ final class DemoResource extends JsonResource
      *     launched_at: string|null,
      *     stages: list<array{name: string, status: string, started_at: string|null, completed_at: string|null}>,
      *     run_url: string|null,
-     *     can: array{promote: bool, retry: bool, renew_prospect_password: bool, add_extensions: bool, retry_extensions: bool, delete: bool, forget: bool, open_database: bool},
+     *     can: array{promote: bool, retry: bool, renew_prospect_password: bool, add_extensions: bool, retry_extensions: bool, local_install: bool, delete: bool, forget: bool, open_database: bool},
      * }
      */
     public function toArray(Request $request): array
@@ -87,6 +87,7 @@ final class DemoResource extends JsonResource
                 'renew_prospect_password' => $actor?->can('renewProspectPassword', $this->resource) ?? false,
                 'add_extensions' => $actor?->can('addExtensions', $this->resource) ?? false,
                 'retry_extensions' => $actor?->can('retryExtensions', $this->resource) ?? false,
+                'local_install' => $actor?->can('installLocally', $this->resource) ?? false,
                 'delete' => $actor?->can('delete', $this->resource) ?? false,
                 'forget' => $actor?->can('forget', $this->resource) ?? false,
                 'open_database' => $actor?->can('openDatabase', $this->resource) ?? false,

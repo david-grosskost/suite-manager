@@ -36,4 +36,6 @@ enum PermissionName: string
     case ManageClientMail = 'clients.mail';
     /** Move a client's production or staging to other servers (« Modifier l'emplacement sur les serveurs »). */
     case MoveClients = 'clients.move';
+    /** « Installer en local »: the command copying a client's production, or a demo, to one's computer. */
+    case LocalInstall = 'local-install';
 }

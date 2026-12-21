@@ -19,6 +19,7 @@ use App\Http\Resources\ExtensionOptionResource;
 use App\Models\Demo;
 use App\Models\Server;
 use App\Models\User;
+use App\Support\LocalInstall;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -122,6 +123,8 @@ final class DemoController extends Controller
             'extensionOptions' => fn () => $user->can('addExtensions', $demo)
                 ? ExtensionOptionResource::offered()
                 : [],
+            // « Installer en local »: the command, for a ready demo.
+            'localInstall' => fn (): ?array => $user->can('installLocally', $demo) ? LocalInstall::forDemo($demo) : null,
         ]);
     }
 
