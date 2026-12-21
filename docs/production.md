@@ -443,6 +443,22 @@ Sans ces lignes, la card affiche « Pas encore configurées sur le Suite Manager
 n'est envoyé. Un navigateur qui a retiré son autorisation est oublié au premier envoi
 refusé.
 
+## Déménager un client
+
+« Modifier l'emplacement sur les serveurs », sur la fiche d'un client, lance dans son
+dépôt le workflow « Déménager » (devkit v0.42 et plus : le dépôt doit l'avoir). Ce que
+David fait pendant ce temps :
+
+- **approuver** dans GitHub « Autoriser une clé » du core, si la clé du client n'est pas
+  encore sur le nouveau serveur, puis le job `production` de « Déménager » (la coupure
+  commence à l'approbation : quelques minutes) ;
+- **après un déménagement de prod**, quand tout va bien sur le nouveau serveur, lancer sur
+  l'**ancien** serveur les deux commandes que la fiche affiche (supprimer l'ancienne
+  instance arrêtée, puis ses anciennes copies de secours), puis « C'est fait ».
+
+Un échec affiché « À reprendre par un administrateur » se traite avec la section
+« Déménager une instance » de `docs/workflows.md` du devkit. Le premier essai : un staging.
+
 ## Mettre à jour
 
 ```bash

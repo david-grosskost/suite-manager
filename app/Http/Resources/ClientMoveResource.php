@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Enums\ClientMoveState;
+use App\Enums\ClientMoveStep;
+use App\Enums\ClientRunStatus;
+use App\Models\ClientMove;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * The latest move of a client, for its page: where it stands, why it
+ * stopped, and what is left to do by hand on the old server.
+ *
+ * @property ClientMove $resource
+ */
+final class ClientMoveResource extends JsonResource
+{
+    /**
+     * The devkit's guide to a move, its failures and their way back.
+     */
+    public const string DOC_URL = 'https://github.com/david-grosskost/suitecrm-devkit/blob/main/docs/workflows.md#d%C3%A9m%C3%A9nager-une-instance';
+
+    /**
+     * The devkit's server.sh that knows « retire »: the old instance's own
+     * one dates from its last deployment.
+     */
+    public const string SERVER_SCRIPT_URL = 'https://raw.githubusercontent.com/david-grosskost/suitecrm-devkit/v0.42.0/deploy/server.sh';
+
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array{
+     *     id: int,
+     *     state: string,
+     *     production: array{from: string|null, to: string}|null,
+     *     staging: array{from: string|null, to: string}|null,
+     *     steps: list<array{step: string, label: string, status: string}>,
+     *     failure: string|null,
+     *     can_retry: bool,
+     *     run_url: string|null,
+     *     launched_by: string,
+     *     created_at: string,
+     *     doc_url: string,
+     *     cleanup: array{host: string, commands: list<string>}|null,
+     * }
+     */
+    public function toArray(Request $request): array
+    {
+        $move = $this->resource;
+
+        return [
+            'id' => $move->id,
+            'state' => $move->state->value,
+            'production' => $move->productionServer === null ? null : ['from' => $move->old_production_host, 'to' => $move->productionServer->name],
+            'staging' => $move->stagingServer === null ? null : ['from' => $move->old_staging_host, 'to' => $move->stagingServer->name],
+            'steps' => array_map(fn (ClientMoveStep $step): array => [
+                'step' => $step->value,
+                'label' => $step->label(),
+                'status' => $this->stepStatus($move, $step),
+            ], [ClientMoveStep::Key, ClientMoveStep::KnownHosts, ClientMoveStep::Production, ClientMoveStep::Staging]),
+            'failure' => $move->failure,
+            'can_retry' => $move->canRetry(),
+            'run_url' => $move->run_url,
+            'launched_by' => $move->launcher->name,
+            'created_at' => $move->created_at->toIso8601String(),
+            'doc_url' => self::DOC_URL,
+            'cleanup' => $this->cleanup($move),
+        ];
+    }
+
+    private function stepStatus(ClientMove $move, ClientMoveStep $step): string
+    {
+        $skipped = ($step === ClientMoveStep::Production && $move->production_server_id === null)
+            || ($step === ClientMoveStep::Staging && $move->staging_server_id === null);
+
+        if ($skipped) {
+            return 'skipped';
+        }
+
+        $order = array_flip(array_map(fn (ClientMoveStep $case): string => $case->value, ClientMoveStep::cases()));
+
+        return match (true) {
+            $order[$step->value] < $order[$move->step->value] => 'done',
+            $order[$step->value] > $order[$move->step->value] => 'pending',
+            $move->state === ClientMoveState::Failed => 'failed',
+            $move->run_status === ClientRunStatus::Waiting => 'waiting',
+            default => 'running',
+        };
+    }
+
+    /**
+     * The commands that remove the old production from its old server, once
+     * it moved, until someone says it is done.
+     *
+     * @return array{host: string, commands: list<string>}|null
+     */
+    private function cleanup(ClientMove $move): ?array
+    {
+        $slug = $move->production_slug;
+
+        if ($move->production_moved_at === null || $move->cleaned_at !== null || $slug === null || $move->old_production_host === null) {
+            return null;
+        }
+
+        return [
+            'host' => $move->old_production_host,
+            'commands' => [
+                "cd /srv/suitecrm/{$slug} && curl -fsSLo server.sh ".self::SERVER_SCRIPT_URL." && bash server.sh retire {$slug}",
+                "cd /srv/server && make standby@forget INSTANCE={$slug}",
+            ],
+        ];
+    }
+}

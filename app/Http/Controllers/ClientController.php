@@ -7,15 +7,18 @@ use App\Actions\Clients\ListClientReleases;
 use App\Actions\Clients\ListClientRuns;
 use App\Actions\Clients\ListClients;
 use App\Actions\Clients\Mail\ReadClientMail;
+use App\Actions\Clients\Move\ListMoveOptions;
+use App\Actions\Clients\Move\StartClientMove;
 use App\Actions\Clients\RefreshClients;
 use App\Enums\PermissionName;
 use App\Http\Requests\Clients\ClientListRequest;
 use App\Http\Resources\ClientCreationResource;
+use App\Http\Resources\ClientMoveResource;
 use App\Http\Resources\ClientResource;
 use App\Http\Resources\ClientRunResource;
 use App\Http\Resources\ReleaseResource;
 use App\Models\Client;
-use App\Models\ClientRun;
+use App\Models\ClientMove;
 use App\Support\Clients\ClientRefresh;
 use App\Support\Clients\ClientServers;
 use App\Support\Clients\ClientState;
@@ -78,6 +81,7 @@ final class ClientController extends Controller
         ListClientReleases $listReleases,
         ListClientRuns $listRuns,
         ReadClientMail $readMail,
+        ListMoveOptions $moveOptions,
     ): Response {
         $creation = Client::query()->inCreation()->where('slug', $slug)->first();
 
@@ -90,17 +94,26 @@ final class ClientController extends Controller
         $client = $this->client($slug, $findClient);
         $user = $request->user();
         $canMail = $user?->hasPermission(PermissionName::ManageClientMail) === true;
+        $canMove = $user?->hasPermission(PermissionName::MoveClients) === true;
+        $row = $servers->row($client);
         $promoted = Client::query()->where('repository', $client->repository)->whereNotNull('promoted_at')->with(['productionServer', 'demo'])->first();
 
         return Inertia::render('Clients/Show', [
-            'client' => new ClientResource($servers->row($client)),
+            'client' => new ClientResource($row),
             // Launched here and not finished: the page keeps reading the runs.
-            'following' => fn (): bool => ClientRun::query()->where('repository', $client->repository)->inProgress()->exists(),
+            'following' => fn (): bool => StartClientMove::isBusy($client->repository),
+            'move' => function () use ($client): ?ClientMoveResource {
+                $move = ClientMove::query()->where('repository', $client->repository)->latest('id')->with(['productionServer', 'stagingServer', 'launcher'])->first();
+
+                return $move === null ? null : new ClientMoveResource($move);
+            },
+            'moveOptions' => $canMove ? $moveOptions->handle($row) : null,
             'can' => [
                 'deploy' => $user?->hasPermission(PermissionName::DeployClients) === true,
                 'staging' => $user?->hasPermission(PermissionName::RefreshClientStaging) === true,
                 'extensions' => $user?->hasPermission(PermissionName::InstallClientExtensions) === true,
                 'mail' => $canMail,
+                'move' => $canMove,
             ],
             // Taken to production by the suite-manager: where the admin password is.
             'promotion' => $promoted === null || $promoted->promoted_at === null ? null : [

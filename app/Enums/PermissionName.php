@@ -32,4 +32,6 @@ enum PermissionName: string
     case InstallClientExtensions = 'clients.extensions';
     /** Set a client's mail server (its SMTP settings in GitHub). */
     case ManageClientMail = 'clients.mail';
+    /** Move a client's production or staging to other servers (« Modifier l'emplacement sur les serveurs »). */
+    case MoveClients = 'clients.move';
 }

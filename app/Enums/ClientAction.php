@@ -17,6 +17,9 @@ enum ClientAction: string
     /** extensions.yml, from main: extensions installed on production or staging. */
     case Extensions = 'extensions';
 
+    /** move.yml, from main: production or staging moved to another server (MoveClient launches it). */
+    case Move = 'move';
+
     /**
      * The workflow's file name in .github/workflows.
      */
@@ -26,6 +29,7 @@ enum ClientAction: string
             self::Deploy => 'deploy.yml',
             self::Staging => 'staging.yml',
             self::Extensions => 'extensions.yml',
+            self::Move => 'move.yml',
         };
     }
 
@@ -49,6 +53,7 @@ enum ClientAction: string
             self::Deploy => PermissionName::DeployClients,
             self::Staging => PermissionName::RefreshClientStaging,
             self::Extensions => PermissionName::InstallClientExtensions,
+            self::Move => PermissionName::MoveClients,
         };
     }
 

@@ -25,10 +25,10 @@ export interface ClientRelease {
     html_url: string;
 }
 
-// A run of deploy.yml, staging.yml or extensions.yml (App\Http\Resources\ClientRunResource).
+// A run of deploy.yml, staging.yml, extensions.yml or move.yml (App\Http\Resources\ClientRunResource).
 export interface ClientRunLine {
     id: number;
-    action: 'deploy' | 'staging' | 'extensions';
+    action: 'deploy' | 'staging' | 'extensions' | 'move';
     action_label: string;
     version: string | null;
     environment: 'production' | 'staging' | null;
@@ -137,4 +137,38 @@ export interface ClientPromotion {
     server: string;
     path: string;
     demo: string | null;
+}
+
+// What « Modifier l'emplacement sur les serveurs » offers (ListMoveOptions).
+export interface ClientMoveOptions {
+    slug: string;
+    production: { id: number; name: string; standby: string | null }[];
+    // Null: the client has no staging.
+    staging: { id: number; name: string }[] | null;
+    current: {
+        production_id: number | null;
+        production_host: string | null;
+        staging_id: number | null;
+        staging_host: string | null;
+    };
+}
+
+export type ClientMoveStepStatus =
+    'done' | 'running' | 'waiting' | 'failed' | 'pending' | 'skipped';
+
+// The latest move of a client (App\Http\Resources\ClientMoveResource).
+export interface ClientMove {
+    id: number;
+    state: 'running' | 'failed' | 'done';
+    production: { from: string | null; to: string } | null;
+    staging: { from: string | null; to: string } | null;
+    steps: { step: string; label: string; status: ClientMoveStepStatus }[];
+    failure: string | null;
+    can_retry: boolean;
+    run_url: string | null;
+    launched_by: string;
+    created_at: string;
+    doc_url: string;
+    // What is left to do by hand on the old server of the production.
+    cleanup: { host: string; commands: string[] } | null;
 }
