@@ -104,6 +104,7 @@ return [
         'failed' => 'Échec',
         'deleting' => 'Suppression…',
         'configuring' => 'Nouveau mot de passe…',
+        'adding_extensions' => 'Ajout d’extensions…',
         'missing' => 'Introuvable',
     ],
 
@@ -112,6 +113,7 @@ return [
         'workflow' => 'La création s’est arrêtée en route. Vous pouvez la relancer : elle reprend la même démo, avec un nouveau mot de passe pour le prospect.',
         'lost' => 'La création n’a pas pu être suivie jusqu’au bout. Relancez-la ; si l’erreur revient, prévenez un administrateur.',
         'configuration' => 'Le nouveau mot de passe du prospect n’a peut-être pas été posé : ni l’ancien ni le nouveau ne sont sûrs de fonctionner. Redemandez un nouveau mot de passe ; si l’erreur revient, prévenez un administrateur.',
+        'extensions' => 'Les extensions n’ont pas pu être ajoutées : la démo fonctionne toujours, avec celles qu’elle avait. Relancez l’ajout ; si l’erreur revient, prévenez un administrateur.',
         'deletion' => 'La suppression n’a pas abouti : la démo existe peut-être encore. Relancez la suppression ; si l’erreur revient, prévenez un administrateur.',
     ],
 
@@ -187,6 +189,37 @@ return [
         'failed' => [
             'title' => 'Démo en échec : :name',
             'body' => 'Ouvrez sa fiche pour la relancer.',
+        ],
+        'extensions_added' => [
+            'title' => 'Extensions ajoutées : :name',
+            'body' => 'Elles sont installées sur la démo.',
+        ],
+        'extensions_failed' => [
+            'title' => 'Extensions non ajoutées : :name',
+            'body' => 'Ouvrez la fiche de la démo pour relancer.',
+        ],
+    ],
+
+    // « Ajouter des extensions » to a ready demo.
+    'extensions' => [
+        'add' => 'Ajouter des extensions',
+        'title' => 'Ajouter des extensions à la démo de :name',
+        'intro' => 'Seules les extensions cochées sont installées. Les données saisies, les mots de passe et le logo ne changent pas.',
+        'required_help' => 'Les extensions nécessaires aux extensions cochées sont ajoutées d’office.',
+        'none_left' => 'Toutes les extensions proposées sont déjà installées sur cette démo.',
+        'submit' => 'Ajouter',
+        'in_progress' => 'Ajout d’extensions en cours : la démo reste utilisable, elles seront là dans quelques minutes.',
+        'pending' => 'En cours d’ajout',
+        'to_retry' => 'Pas encore ajoutées',
+        'retry' => 'Relancer l’ajout',
+        'flash' => [
+            'launched' => 'L’ajout des extensions est lancé.',
+            'refused' => 'L’ajout des extensions n’a pas pu être lancé : rien n’a changé. Réessayez dans un instant.',
+            'server_unreachable' => 'Le serveur :server ne répond pas : rien n’a été lancé. Réessayez quand il sera revenu.',
+        ],
+        'errors' => [
+            'none' => 'Cochez au moins une extension.',
+            'unavailable' => 'Cette extension ne peut pas être ajoutée à cette démo.',
         ],
     ],
 ];

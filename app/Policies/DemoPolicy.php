@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
 use App\Enums\PermissionName;
+use App\Models\Client;
 use App\Models\Demo;
 use App\Models\User;
 
@@ -67,6 +68,29 @@ final class DemoPolicy
     public function renewProspectPassword(User $actor, Demo $demo): bool
     {
         return $this->create($actor) && $this->view($actor, $demo) && $demo->status === DemoStatus::Ready;
+    }
+
+    /**
+     * Add extensions to a ready demo (« Ajouter des extensions »): one run at
+     * a time (a demo at work is not ready). Not once it goes to production:
+     * « Passer en prod » takes its list when the client is initialized.
+     */
+    public function addExtensions(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::AddDemoExtensions) && $this->view($actor, $demo)
+            && $demo->status === DemoStatus::Ready
+            && $demo->promoted_at === null
+            && ! Client::query()->where('demo_id', $demo->id)->exists();
+    }
+
+    /**
+     * Launch again, with the same extensions, an addition that failed.
+     */
+    public function retryExtensions(User $actor, Demo $demo): bool
+    {
+        return $this->addExtensions($actor, $demo)
+            && $demo->failure === DemoFailure::Extensions
+            && $demo->pending_extensions !== null;
     }
 
     /**

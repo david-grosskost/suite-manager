@@ -7,6 +7,7 @@ use App\Actions\Demos\CreateDemo;
 use App\Actions\Demos\DeleteDemo;
 use App\Actions\Demos\ForgetDemo;
 use App\Actions\Demos\LaunchDemo;
+use App\Actions\Demos\ListAddableExtensions;
 use App\Actions\Demos\ListDemos;
 use App\Actions\Demos\OpenDemoDatabase;
 use App\Actions\Demos\RenewProspectPassword;
@@ -113,12 +114,16 @@ final class DemoController extends Controller
     /**
      * Follow the creation of a demo.
      */
-    public function show(Demo $demo): Response
+    public function show(Demo $demo, #[CurrentUser] User $user, ListAddableExtensions $listAddable): Response
     {
         Gate::authorize('view', $demo);
 
         return Inertia::render('Demos/Show', [
             'demo' => new DemoResource($demo->load('server')),
+            // « Ajouter des extensions »: those it does not have yet.
+            'addableExtensions' => fn () => $user->can('addExtensions', $demo)
+                ? ExtensionOptionResource::collection($listAddable->handle($demo))
+                : [],
         ]);
     }
 

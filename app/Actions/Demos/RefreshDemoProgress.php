@@ -14,9 +14,11 @@ use App\Models\Demo;
 use Illuminate\Support\Str;
 
 /**
- * Reads where the creation, the new configuration or the deletion of a demo stands on GitHub and
- * records it. A demo whose deletion succeeded is forgotten. At the end of a
- * creation, ready or failed, its creator gets a push notification.
+ * Reads where the creation, the new configuration, the added extensions or the
+ * deletion of a demo stand on GitHub and records it. A demo whose deletion
+ * succeeded is forgotten. At the end of a creation, ready or failed, its
+ * creator gets a push notification; at the end of added extensions, the
+ * person who asked for them.
  */
 final class RefreshDemoProgress
 {
@@ -24,6 +26,7 @@ final class RefreshDemoProgress
         private readonly GetWorkflowRunProgress $getProgress,
         private readonly RemoveLogo $removeLogo,
         private readonly NotifyDemoFinished $notifyDemoFinished,
+        private readonly NotifyDemoExtensionsAdded $notifyExtensionsAdded,
     ) {}
 
     public function handle(Demo $demo, int $runId): void
@@ -35,6 +38,12 @@ final class RefreshDemoProgress
 
         if ($demo->status === DemoStatus::Deleting) {
             $this->recordDeletion($demo, $progress->run);
+
+            return;
+        }
+
+        if ($demo->status === DemoStatus::AddingExtensions) {
+            $this->recordExtensions($demo, $progress->run);
 
             return;
         }
@@ -76,6 +85,31 @@ final class RefreshDemoProgress
         } else {
             $demo->update(['status' => DemoStatus::Failed, 'failure' => DemoFailure::Deletion]);
         }
+    }
+
+    /**
+     * The demo is ready either way. Only once the run succeeded do the
+     * extensions join its list; a failure keeps them to launch again.
+     */
+    private function recordExtensions(Demo $demo, WorkflowRun $run): void
+    {
+        if (! $run->isCompleted()) {
+            return;
+        }
+
+        $succeeded = $run->succeeded();
+
+        if ($succeeded) {
+            $demo->addExtensions($demo->pending_extensions ?? []);
+        }
+
+        $demo->update([
+            'status' => DemoStatus::Ready,
+            'failure' => $succeeded ? null : DemoFailure::Extensions,
+            'pending_extensions' => $succeeded ? null : $demo->pending_extensions,
+        ]);
+
+        $this->notifyExtensionsAdded->handle($demo, $succeeded);
     }
 
     /**

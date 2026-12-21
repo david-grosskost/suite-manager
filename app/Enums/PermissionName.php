@@ -13,6 +13,8 @@ enum PermissionName: string
     case DeleteDemos = 'demos.delete';
     /** Open a demo's phpMyAdmin, signed in (developers: administrators and support). */
     case OpenDemoDatabase = 'demos.open-database';
+    /** « Ajouter des extensions » to a ready demo. */
+    case AddDemoExtensions = 'demos.extensions';
     case ManageServers = 'servers.manage';
     case ManageUsers = 'users.manage';
     case ManageRepositories = 'repositories.manage';

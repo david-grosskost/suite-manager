@@ -193,6 +193,28 @@ workflow « Reconfigurer une démo » du core (`configure-demo.yml`, qui n'appel
 L'exécution est suivie comme une création (état « Nouveau mot de passe… », étape
 Configuration). Si elle échoue, la démo reste prête, avec un avertissement : on redemande.
 
+**Ajouter des extensions (23 décembre 2026)** : bouton dans l'en-tête de la card
+« Extensions installées » d'une démo prête (permission `demos.extensions`, donnée à tous les
+rôles). La popup propose les extensions actives, hors core, que la démo n'a pas encore ; celles
+dont une extension cochée a besoin sont cochées d'office, comme à la création. Le workflow
+« Ajouter des extensions à une démo » du core (`add-demo-extensions.yml`, qui appelle
+`demo-extensions.yml` du devkit v0.42.1) ne reçoit que la démo, les extensions et son serveur :
+il ne lance que `server.sh extensions`, après avoir vérifié qu'elles sont toutes dans l'image
+de la démo. Ni mot de passe, ni logo, ni données ne changent. Plutôt qu'un mode de
+`demo-configure.yml`, qui redonnerait un mot de passe au prospect si une entrée manquait.
+
+- Suivi comme les autres (état « Ajout d'extensions… », lien GitHub pour ceux qui voient toutes
+  les démos), une seule exécution à la fois : la démo doit être prête.
+- Les extensions attendent dans `demos.pending_extensions` et ne rejoignent la liste de la démo
+  (table `demo_extension`, reprise par « Passer en prod ») qu'**après la réussite**. En cas
+  d'échec, la démo reste prête avec ses extensions d'avant, et « Relancer l'ajout » renvoie les
+  mêmes.
+- À la fin, réussite ou échec, la personne qui les a demandées reçoit une notification push.
+- Refusé une fois le passage en prod commencé (un client existe pour la démo) : la liste est
+  déjà reprise.
+- Le Suite Manager ne connaît pas la version du core de chaque démo : il propose le catalogue
+  actif, et le workflow refuse tout, sans rien installer, si une extension manque à l'image.
+
 **Démo supprimée ailleurs** : chaque heure (production seulement), `demos:check-presence`
 (avec `--dry-run`) appelle l'adresse de chaque démo prête. Trois fois de suite sans réponse
 (nom inconnu, connexion impossible, 404 du reverse-proxy) : la démo passe « Introuvable »,

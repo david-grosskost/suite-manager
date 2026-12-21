@@ -22,6 +22,12 @@ enum DemoFailure: string
      */
     case Configuration = 'configuration';
 
+    /**
+     * Adding extensions did not succeed: the demo is still there, with the
+     * extensions it had; those asked for are kept to launch again.
+     */
+    case Extensions = 'extensions';
+
     /** The deletion did not succeed: what is left of the demo is unknown. */
     case Deletion = 'deletion';
 }
