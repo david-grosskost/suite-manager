@@ -11,6 +11,7 @@ use App\Http\Controllers\ClientMoveController;
 use App\Http\Controllers\ClientRetirementController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DemoExtensionController;
+use App\Http\Controllers\DemoUpdateController;
 use App\Http\Controllers\ExtensionController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\ProfileController;
@@ -56,6 +57,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/{demo}/extensions', [DemoExtensionController::class, 'store'])->name('extensions.store');
             Route::post('/{demo}/extensions/retry', [DemoExtensionController::class, 'retry'])->name('extensions.retry');
         });
+
+        Route::post('/{demo}/update', [DemoUpdateController::class, 'store'])
+            ->middleware('permission:demos.update')
+            ->name('update');
 
         Route::get('/{demo}/database', [DemoController::class, 'openDatabase'])
             ->middleware('permission:demos.open-database')

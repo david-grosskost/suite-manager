@@ -28,6 +28,12 @@ enum DemoFailure: string
      */
     case Extensions = 'extensions';
 
+    /**
+     * The update did not succeed: the workflow put the demo back as it was,
+     * in its former version.
+     */
+    case Update = 'update';
+
     /** The deletion did not succeed: what is left of the demo is unknown. */
     case Deletion = 'deletion';
 }

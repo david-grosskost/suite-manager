@@ -212,8 +212,22 @@ de la démo. Ni mot de passe, ni logo, ni données ne changent. Plutôt qu'un mo
 - À la fin, réussite ou échec, la personne qui les a demandées reçoit une notification push.
 - Refusé une fois le passage en prod commencé (un client existe pour la démo) : la liste est
   déjà reprise.
-- Le Suite Manager ne connaît pas la version du core de chaque démo : il propose le catalogue
-  actif, et le workflow refuse tout, sans rien installer, si une extension manque à l'image.
+- Le Suite Manager ne connaît pas le catalogue de la version de chaque démo : il propose le
+  catalogue actif, et le workflow refuse tout, sans rien installer, si une extension manque à
+  l'image.
+
+**Mettre une démo à jour (25 décembre 2026)** : la fiche affiche la version du core de la démo
+et, si une plus récente est publiée, « Mettre à jour vers la vX.Y.Z » (permission
+`demos.update`, aux mêmes rôles que `demos.extensions`). La liste porte la marque « Mise à jour
+disponible ». Le workflow « Mettre à jour une démo » du core (`update-demo.yml`, qui appelle
+`demo-update.yml` du devkit v0.47.0) garde données, comptes, logo, extensions et e-mails, et
+remet la démo telle qu'avant en cas d'échec. Mêmes refus et même suivi que l'ajout d'extensions.
+
+- `demos.core_version` : la version en place, écrite une fois la mise à jour réussie. Pour une
+  création, et pour les démos d'avant, c'est la dernière release du core publiée au moment du
+  lancement : « Créer une démo » déploie toujours celle-là.
+- `demos:read-versions` (toutes les dix minutes, en production) lit la dernière release, la met
+  en cache et remplit les versions manquantes. Les pages ne lisent que le cache.
 
 **Démo supprimée ailleurs** : chaque heure (production seulement), `demos:check-presence`
 (avec `--dry-run`) appelle l'adresse de chaque démo prête. Trois fois de suite sans réponse

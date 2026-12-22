@@ -59,6 +59,8 @@ final class LaunchDemo
             'run_url' => $run->htmlUrl,
             'stages' => null,
             'launched_at' => now(),
+            // The latest release: recorded once the demo is ready (RecordDemoVersions).
+            'core_version' => null,
         ]);
 
         FollowDemo::dispatch($demo, $run->id)->delay(FollowDemo::INTERVAL);

@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Actions\Demos\NotifyDemoExtensionsAdded;
 use App\Actions\Demos\NotifyDemoFinished;
+use App\Actions\Demos\NotifyDemoUpdated;
 use App\Actions\Demos\RefreshDemoProgress;
 use App\Enums\DemoFailure;
 use App\Enums\DemoStatus;
@@ -14,7 +15,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
 /**
- * Follows the GitHub run creating, configuring or deleting a demo until its end: reads it,
+ * Follows the GitHub run at work on a demo until its end: reads it,
  * then goes back to the queue, so that several demos are followed at the same time.
  */
 final class FollowDemo implements ShouldQueue
@@ -68,6 +69,7 @@ final class FollowDemo implements ShouldQueue
     {
         if ($this->isCurrent()) {
             $wasCreating = $this->demo->status === DemoStatus::Creating;
+            $wasUpdating = $this->demo->status === DemoStatus::Updating;
             $wasAddingExtensions = $this->demo->status === DemoStatus::AddingExtensions;
 
             $this->demo->update(match ($this->demo->status) {
@@ -75,6 +77,7 @@ final class FollowDemo implements ShouldQueue
                 DemoStatus::Configuring => ['status' => DemoStatus::Ready, 'failure' => DemoFailure::Configuration],
                 // Not known to be installed: kept to launch again.
                 DemoStatus::AddingExtensions => ['status' => DemoStatus::Ready, 'failure' => DemoFailure::Extensions],
+                DemoStatus::Updating => ['status' => DemoStatus::Ready, 'failure' => DemoFailure::Update],
                 default => ['status' => DemoStatus::Failed, 'failure' => DemoFailure::Lost],
             });
 
@@ -84,6 +87,10 @@ final class FollowDemo implements ShouldQueue
 
             if ($wasAddingExtensions) {
                 app(NotifyDemoExtensionsAdded::class)->handle($this->demo, false);
+            }
+
+            if ($wasUpdating) {
+                app(NotifyDemoUpdated::class)->handle($this->demo, false);
             }
         }
     }

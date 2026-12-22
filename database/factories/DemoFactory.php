@@ -32,6 +32,7 @@ class DemoFactory extends Factory
             'prospect_last_name' => 'Martin',
             'prospect_email' => 'claire@example.com',
             'demo_data' => false,
+            'core_version' => '0.34.1',
             'status' => DemoStatus::Creating,
             'run_id' => 4242,
             'run_url' => 'https://github.com/example/suitecrm-core/actions/runs/4242',
