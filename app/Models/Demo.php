@@ -6,6 +6,7 @@ use App\Enums\DemoFailure;
 use App\Enums\DemoStage;
 use App\Enums\DemoStatus;
 use App\Enums\PermissionName;
+use App\Support\CoreVersion;
 use App\Support\KebabCase;
 use Database\Factories\DemoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -37,6 +38,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $logo_url
  * @property list<string>|null $pending_extensions slugs on their way (« Ajouter des extensions »), in the order of installation
  * @property int|null $extensions_requested_by who asked for them: told when it is over
+ * @property string|null $core_version the core's version it runs (0.34.1), null: not known yet
+ * @property string|null $pending_version the one on its way (« Mettre à jour »), or that failed
+ * @property int|null $update_requested_by who asked for it: told when it is over
  * @property string|null $mailpit_password the mailbox's password (decrypted), null: chosen on the server
  * @property DemoStatus $status
  * @property DemoFailure|null $failure
@@ -51,7 +55,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'client_name', 'slug', 'server_id', 'user_id', 'prospect_first_name', 'prospect_last_name', 'prospect_email',
-    'demo_data', 'logo_url', 'pending_extensions', 'extensions_requested_by', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks', 'promoted_at',
+    'demo_data', 'logo_url', 'pending_extensions', 'extensions_requested_by', 'core_version', 'pending_version', 'update_requested_by', 'mailpit_password', 'status', 'failure', 'run_id', 'run_url', 'stages', 'launched_at', 'missed_checks', 'promoted_at',
 ])]
 #[Hidden(['mailpit_password'])]
 class Demo extends Model
@@ -85,6 +89,7 @@ class Demo extends Model
             'stages' => 'array',
             'pending_extensions' => 'array',
             'extensions_requested_by' => 'integer',
+            'update_requested_by' => 'integer',
             'launched_at' => 'datetime',
             'promoted_at' => 'datetime',
             'missed_checks' => 'integer',
@@ -143,11 +148,21 @@ class Demo extends Model
     }
 
     /**
-     * Whether a GitHub run is creating, configuring or deleting it.
+     * Whether a GitHub run is at work on it.
      */
     public function isInProgress(): bool
     {
         return in_array($this->status, DemoStatus::inProgress(), true);
+    }
+
+    /**
+     * The version it can be updated to: the latest one, when it is newer.
+     */
+    public function availableVersion(?string $latest): ?string
+    {
+        return $latest !== null && $this->core_version !== null && CoreVersion::isNewer($latest, $this->core_version)
+            ? $latest
+            : null;
     }
 
     /**

@@ -15,6 +15,8 @@ enum PermissionName: string
     case OpenDemoDatabase = 'demos.open-database';
     /** « Ajouter des extensions » to a ready demo. */
     case AddDemoExtensions = 'demos.extensions';
+    /** « Mettre à jour » a ready demo to the latest version of the core. */
+    case UpdateDemos = 'demos.update';
     case ManageServers = 'servers.manage';
     case ManageUsers = 'users.manage';
     case ManageRepositories = 'repositories.manage';

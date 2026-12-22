@@ -24,6 +24,14 @@ Schedule::command('demos:check-presence')
     ->environments(['production'])
     ->withoutOverlapping();
 
+// The latest version of the core, offered to the demos that run an older one,
+// and the version of the demos just created. In production only, like the
+// other readings of GitHub.
+Schedule::command('demos:read-versions')
+    ->everyTenMinutes()
+    ->environments(['production'])
+    ->withoutOverlapping();
+
 // Dependabot's fixes of the devkit and the extensions are merged as soon as
 // their checks pass. In production only, like the settings above.
 Schedule::command('github:merge-fixes')

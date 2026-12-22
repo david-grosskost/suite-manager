@@ -78,9 +78,18 @@ final class DemoPolicy
     public function addExtensions(User $actor, Demo $demo): bool
     {
         return $actor->hasPermission(PermissionName::AddDemoExtensions) && $this->view($actor, $demo)
-            && $demo->status === DemoStatus::Ready
-            && $demo->promoted_at === null
-            && ! Client::query()->where('demo_id', $demo->id)->exists();
+            && $this->isOpenToChanges($demo);
+    }
+
+    /**
+     * Update a ready demo to a newer version of the core (« Mettre à jour »),
+     * under the same conditions: one run at a time, not once it goes to
+     * production.
+     */
+    public function update(User $actor, Demo $demo): bool
+    {
+        return $actor->hasPermission(PermissionName::UpdateDemos) && $this->view($actor, $demo)
+            && $this->isOpenToChanges($demo);
     }
 
     /**
@@ -148,5 +157,15 @@ final class DemoPolicy
     public function viewRun(User $actor, Demo $demo): bool
     {
         return $actor->hasPermission(PermissionName::ViewAllDemos);
+    }
+
+    /**
+     * Whether nothing is at work on the demo, and « Passer en prod » not begun.
+     */
+    private function isOpenToChanges(Demo $demo): bool
+    {
+        return $demo->status === DemoStatus::Ready
+            && $demo->promoted_at === null
+            && ! Client::query()->where('demo_id', $demo->id)->exists();
     }
 }

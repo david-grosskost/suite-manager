@@ -29,9 +29,24 @@ export interface Demo {
         | 'deleting'
         | 'configuring'
         | 'adding_extensions'
+        | 'updating'
         | 'missing';
-    failure: 'launch' | 'workflow' | 'lost' | 'configuration' | 'extensions' | 'deletion' | null;
+    failure:
+        | 'launch'
+        | 'workflow'
+        | 'lost'
+        | 'configuration'
+        | 'extensions'
+        | 'update'
+        | 'deletion'
+        | null;
     server: string;
+    // The core's version it runs (0.34.1), null: not known yet.
+    core_version: string | null;
+    // The latest one, when newer (« Mettre à jour »).
+    available_version: string | null;
+    // On its way, or the one that failed.
+    pending_version: string | null;
     extensions: string[];
     // Their slugs, for the extension picker.
     extension_slugs: string[];
@@ -55,6 +70,7 @@ export interface Demo {
         renew_prospect_password: boolean;
         add_extensions: boolean;
         retry_extensions: boolean;
+        update: boolean;
         local_install: boolean;
         delete: boolean;
         forget: boolean;
@@ -70,6 +86,7 @@ export const demoStatusTheme = {
     deleting: 'secondary',
     configuring: 'info',
     adding_extensions: 'info',
+    updating: 'info',
     missing: 'dark',
 } as const;
 

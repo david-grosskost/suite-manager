@@ -17,6 +17,7 @@ return [
         'title' => 'Démos',
         'client' => 'Client',
         'created_at' => 'Créée le',
+        'version' => 'Version',
         'status' => 'État',
         'actions' => 'Actions',
         'follow' => 'Voir la démo',
@@ -105,6 +106,7 @@ return [
         'deleting' => 'Suppression…',
         'configuring' => 'Nouveau mot de passe…',
         'adding_extensions' => 'Ajout d’extensions…',
+        'updating' => 'Mise à jour…',
         'missing' => 'Introuvable',
     ],
 
@@ -114,6 +116,7 @@ return [
         'lost' => 'La création n’a pas pu être suivie jusqu’au bout. Relancez-la ; si l’erreur revient, prévenez un administrateur.',
         'configuration' => 'Le nouveau mot de passe du prospect n’a peut-être pas été posé : ni l’ancien ni le nouveau ne sont sûrs de fonctionner. Redemandez un nouveau mot de passe ; si l’erreur revient, prévenez un administrateur.',
         'extensions' => 'Les extensions n’ont pas pu être ajoutées : la démo fonctionne toujours, avec celles qu’elle avait. Relancez l’ajout ; si l’erreur revient, prévenez un administrateur.',
+        'update' => 'La mise à jour n’a pas abouti. La démo est normalement revenue à sa version d’avant, avec ses données : vérifiez qu’elle s’ouvre. Vous pouvez relancer la mise à jour ; si l’erreur revient, prévenez un administrateur.',
         'deletion' => 'La suppression n’a pas abouti : la démo existe peut-être encore. Relancez la suppression ; si l’erreur revient, prévenez un administrateur.',
     ],
 
@@ -198,6 +201,37 @@ return [
             'title' => 'Extensions non ajoutées : :name',
             'body' => 'Ouvrez la fiche de la démo pour relancer.',
         ],
+        'updated' => [
+            'title' => 'Démo à jour : :name',
+            'body' => 'Elle est en version :version, avec toutes ses données.',
+        ],
+        'update_failed' => [
+            'title' => 'Démo non mise à jour : :name',
+            'body' => 'Ouvrez sa fiche pour vérifier et relancer.',
+        ],
+    ],
+
+    // « Mettre à jour » a ready demo to the latest version of the core.
+    'update' => [
+        'version' => 'Version de SuiteCRM Core',
+        'version_unknown' => 'Pas encore connue',
+        'available' => 'Mise à jour disponible',
+        'available_to' => 'Mise à jour disponible : v:version',
+        'action' => 'Mettre à jour vers la v:version',
+        'question' => 'Mettre à jour la démo de :name vers la v:version ?',
+        'consequence' => 'Tout est gardé : données, comptes et mots de passe, logo, extensions et e-mails. La démo sera indisponible quelques minutes : prévenez le prospect, ce qu’il saisirait pendant ce temps pourrait être perdu.',
+        'in_progress' => 'Mise à jour vers la v:version en cours : la démo est indisponible quelques minutes. Vous pouvez quitter cette page.',
+        'flash' => [
+            'launched' => 'La mise à jour est lancée.',
+            'refused' => 'La mise à jour n’a pas pu être lancée : rien n’a changé. Réessayez dans un instant.',
+            'server_unreachable' => 'Le serveur :server ne répond pas : rien n’a été lancé. Réessayez quand il sera revenu.',
+        ],
+    ],
+
+    // The reading of the versions in GitHub (demos:read-versions).
+    'versions' => [
+        'read' => 'Dernière version du core : :version. Version enregistrée pour :count démo(s).',
+        'failed' => 'Les versions n’ont pas pu être lues dans GitHub.',
     ],
 
     // « Ajouter des extensions » to a ready demo.

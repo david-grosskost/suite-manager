@@ -55,6 +55,13 @@ const columns: ColumnOptions[] = [
             new Date(date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }),
     },
     {
+        // With « mise à jour disponible » when a newer one is out.
+        title: trans('demos.index.version'),
+        data: 'core_version',
+        orderable: false,
+        render: { display: '#version' },
+    },
+    {
         title: trans('demos.index.status'),
         name: 'status',
         data: 'status',
@@ -118,6 +125,23 @@ function visit(url: string): void {
                             {{ rowData.client_name }}
                         </a>
                         <div class="text-body-secondary small">{{ rowData.host }}</div>
+                    </template>
+
+                    <template #version="{ rowData }: { rowData: Demo }">
+                        <span v-if="rowData.core_version" class="text-nowrap">
+                            v{{ rowData.core_version }}
+                            <span
+                                v-if="rowData.available_version"
+                                class="badge text-bg-info ms-1"
+                                :title="
+                                    trans('demos.update.available_to', {
+                                        version: rowData.available_version,
+                                    })
+                                "
+                            >
+                                {{ trans('demos.update.available') }}
+                            </span>
+                        </span>
                     </template>
 
                     <template #status="{ rowData }: { rowData: Demo }">

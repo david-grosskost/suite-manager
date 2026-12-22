@@ -47,7 +47,9 @@ const demoToDelete = ref<Demo | null>(null);
 const demoToForget = ref<Demo | null>(null);
 
 const inProgress = computed(() =>
-    ['creating', 'configuring', 'adding_extensions', 'deleting'].includes(props.demo.status),
+    ['creating', 'configuring', 'adding_extensions', 'updating', 'deleting'].includes(
+        props.demo.status,
+    ),
 );
 
 // The steps of the creation mean nothing once the deletion is asked.
@@ -62,7 +64,9 @@ const deleteLabel = computed(() =>
 
 // No credentials to hand over while the demo failed or goes away.
 const hasCredentials = computed(() =>
-    ['creating', 'configuring', 'adding_extensions', 'ready'].includes(props.demo.status),
+    ['creating', 'configuring', 'adding_extensions', 'updating', 'ready'].includes(
+        props.demo.status,
+    ),
 );
 
 // The page follows the creation, or the deletion, until its end. A deleted demo
@@ -210,6 +214,24 @@ function renewPassword(): void {
     );
 }
 
+// « Mettre à jour » to the latest version of the core, confirmed first.
+const confirmingUpdate = ref(false);
+const updating = ref(false);
+
+function update(): void {
+    router.post(
+        demoRoutes.update.url(props.demo.id),
+        {},
+        {
+            onStart: () => (updating.value = true),
+            onFinish: () => {
+                updating.value = false;
+                confirmingUpdate.value = false;
+            },
+        },
+    );
+}
+
 const retrying = ref(false);
 
 const addingExtensions = ref(false);
@@ -300,6 +322,15 @@ function retry(): void {
                     <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
                     {{ trans('demos.show.retry') }}
                 </button>
+                <button
+                    v-if="demo.can.update && demo.available_version"
+                    type="button"
+                    class="btn btn-outline-primary"
+                    @click="confirmingUpdate = true"
+                >
+                    <i class="bi bi-arrow-up-circle me-1" aria-hidden="true"></i>
+                    {{ trans('demos.update.action', { version: demo.available_version }) }}
+                </button>
                 <a
                     v-if="demo.status === 'ready'"
                     :href="`https://${demo.host}`"
@@ -315,7 +346,10 @@ function retry(): void {
             <div v-if="demo.failure" class="alert alert-danger" role="alert">
                 {{ trans(`demos.failure.${demo.failure}`) }}
                 <a
-                    v-if="(isDeletion || demo.failure === 'extensions') && demo.run_url"
+                    v-if="
+                        (isDeletion || ['extensions', 'update'].includes(demo.failure)) &&
+                        demo.run_url
+                    "
                     :href="demo.run_url"
                     target="_blank"
                     rel="noopener"
@@ -342,6 +376,20 @@ function retry(): void {
             <div v-if="demo.status === 'adding_extensions'" class="alert alert-info" role="status">
                 <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                 {{ trans('demos.extensions.in_progress') }}
+                <a
+                    v-if="demo.run_url"
+                    :href="demo.run_url"
+                    target="_blank"
+                    rel="noopener"
+                    class="alert-link ms-1"
+                >
+                    {{ trans('demos.show.run') }}
+                </a>
+            </div>
+
+            <div v-if="demo.status === 'updating'" class="alert alert-info" role="status">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                {{ trans('demos.update.in_progress', { version: demo.pending_version ?? '' }) }}
                 <a
                     v-if="demo.run_url"
                     :href="demo.run_url"
@@ -612,6 +660,27 @@ function retry(): void {
                                 <DetailField class="col-12" :label="trans('demos.fields.server')">
                                     {{ demo.server }}
                                 </DetailField>
+                                <DetailField
+                                    class="col-12"
+                                    :label="trans('demos.update.version')"
+                                >
+                                    <template v-if="demo.core_version">
+                                        v{{ demo.core_version }}
+                                        <span
+                                            v-if="demo.available_version"
+                                            class="badge text-bg-info ms-1"
+                                        >
+                                            {{
+                                                trans('demos.update.available_to', {
+                                                    version: demo.available_version,
+                                                })
+                                            }}
+                                        </span>
+                                    </template>
+                                    <span v-else class="text-body-secondary">
+                                        {{ trans('demos.update.version_unknown') }}
+                                    </span>
+                                </DetailField>
                             </dl>
                         </LteCard>
 
@@ -705,6 +774,19 @@ function retry(): void {
             :processing="renewing"
             @close="confirmingRenewal = false"
             @confirm="renewPassword"
+        />
+        <ConfirmModal
+            :open="confirmingUpdate"
+            :title="
+                trans('demos.update.question', {
+                    name: demo.client_name,
+                    version: demo.available_version ?? '',
+                })
+            "
+            :text="trans('demos.update.consequence')"
+            :processing="updating"
+            @close="confirmingUpdate = false"
+            @confirm="update"
         />
     </div>
 </template>

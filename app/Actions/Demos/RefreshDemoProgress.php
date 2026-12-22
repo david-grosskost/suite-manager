@@ -14,11 +14,11 @@ use App\Models\Demo;
 use Illuminate\Support\Str;
 
 /**
- * Reads where the creation, the new configuration, the added extensions or the
- * deletion of a demo stand on GitHub and records it. A demo whose deletion
+ * Reads where the creation, the new configuration, the added extensions, the
+ * update or the deletion of a demo stand on GitHub and records it. A demo whose deletion
  * succeeded is forgotten. At the end of a creation, ready or failed, its
- * creator gets a push notification; at the end of added extensions, the
- * person who asked for them.
+ * creator gets a push notification; at the end of added extensions or of
+ * an update, the person who asked for it.
  */
 final class RefreshDemoProgress
 {
@@ -27,6 +27,7 @@ final class RefreshDemoProgress
         private readonly RemoveLogo $removeLogo,
         private readonly NotifyDemoFinished $notifyDemoFinished,
         private readonly NotifyDemoExtensionsAdded $notifyExtensionsAdded,
+        private readonly NotifyDemoUpdated $notifyDemoUpdated,
     ) {}
 
     public function handle(Demo $demo, int $runId): void
@@ -44,6 +45,12 @@ final class RefreshDemoProgress
 
         if ($demo->status === DemoStatus::AddingExtensions) {
             $this->recordExtensions($demo, $progress->run);
+
+            return;
+        }
+
+        if ($demo->status === DemoStatus::Updating) {
+            $this->recordUpdate($demo, $progress->run);
 
             return;
         }
@@ -110,6 +117,28 @@ final class RefreshDemoProgress
         ]);
 
         $this->notifyExtensionsAdded->handle($demo, $succeeded);
+    }
+
+    /**
+     * The demo is ready either way: in its new version, or put back in its
+     * former one by the workflow.
+     */
+    private function recordUpdate(Demo $demo, WorkflowRun $run): void
+    {
+        if (! $run->isCompleted()) {
+            return;
+        }
+
+        $succeeded = $run->succeeded();
+
+        $demo->update([
+            'status' => DemoStatus::Ready,
+            'failure' => $succeeded ? null : DemoFailure::Update,
+            'core_version' => $succeeded ? $demo->pending_version : $demo->core_version,
+            'pending_version' => $succeeded ? null : $demo->pending_version,
+        ]);
+
+        $this->notifyDemoUpdated->handle($demo, $succeeded);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Actions\Demos\LatestCoreVersion;
 use App\Enums\DemoStage;
 use App\Enums\DemoStageStatus;
 use App\Models\Demo;
@@ -24,6 +25,9 @@ final class DemoResource extends JsonResource
      *     status: string,
      *     failure: string|null,
      *     server: string,
+     *     core_version: string|null,
+     *     available_version: string|null,
+     *     pending_version: string|null,
      *     extensions: list<string>,
      *     extension_slugs: list<string>,
      *     pending_extensions: list<string>,
@@ -34,7 +38,7 @@ final class DemoResource extends JsonResource
      *     launched_at: string|null,
      *     stages: list<array{name: string, status: string, started_at: string|null, completed_at: string|null}>,
      *     run_url: string|null,
-     *     can: array{promote: bool, retry: bool, renew_prospect_password: bool, add_extensions: bool, retry_extensions: bool, local_install: bool, delete: bool, forget: bool, open_database: bool},
+     *     can: array{promote: bool, retry: bool, renew_prospect_password: bool, add_extensions: bool, retry_extensions: bool, update: bool, local_install: bool, delete: bool, forget: bool, open_database: bool},
      * }
      */
     public function toArray(Request $request): array
@@ -49,6 +53,10 @@ final class DemoResource extends JsonResource
             'status' => $this->status->value,
             'failure' => $this->failure?->value,
             'server' => $this->server->name,
+            'core_version' => $this->core_version,
+            // Newer than the demo's: « Mettre à jour ».
+            'available_version' => $this->availableVersion(app(LatestCoreVersion::class)->handle()),
+            'pending_version' => $this->pending_version,
             // A deactivated extension is still shown where it is installed.
             'extensions' => array_values($this->extensions->map(fn (Extension $extension): string => $extension->name)->all()),
             // For the extension picker: shown as installed.
@@ -87,6 +95,7 @@ final class DemoResource extends JsonResource
                 'renew_prospect_password' => $actor?->can('renewProspectPassword', $this->resource) ?? false,
                 'add_extensions' => $actor?->can('addExtensions', $this->resource) ?? false,
                 'retry_extensions' => $actor?->can('retryExtensions', $this->resource) ?? false,
+                'update' => $actor?->can('update', $this->resource) ?? false,
                 'local_install' => $actor?->can('installLocally', $this->resource) ?? false,
                 'delete' => $actor?->can('delete', $this->resource) ?? false,
                 'forget' => $actor?->can('forget', $this->resource) ?? false,
