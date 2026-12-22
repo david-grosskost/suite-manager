@@ -373,11 +373,14 @@ rappelle les commandes à lancer sur l'ancien serveur (`server.sh retire`, puis
 `standby@forget`), jusqu'à « C'est fait ». Une seule action à la fois par client.
 
 **« Abandonner »** (permission `clients.abandon`, administrateurs seulement) clôt un
-déménagement en échec : clé en attente effacée, autres actions de nouveau possibles, rien de
-changé sur les serveurs ni dans GitHub ; la fiche liste ce qui a pu rester à faire à la main,
+déménagement en échec : clé en attente effacée, autres actions de nouveau possibles, rien
+d'autre de changé sur les serveurs ni dans GitHub ; la fiche liste ce qui a pu rester à faire à la main,
 selon l'étape (`ClientMove::leftovers()`). Chaque nuit, `clients:erase-pending-keys` efface
 aussi les clés en attente (`clients` et `client_moves`) auxquelles rien n'a touché depuis
-7 jours ; « Relancer » crée alors une nouvelle paire.
+7 jours ; « Relancer » crée alors une nouvelle paire. Dans les deux cas, `SettlePendingKey`
+relit d'abord « Autoriser une clé » dans GitHub : réussie, la clé est écrite dans
+`DEPLOY_SSH_KEY` avant d'être effacée (sauf si un déménagement plus récent en a posé une
+autre) ; pas terminée, illisible, ou écriture en échec : rien n'est effacé, et c'est dit.
 
 ## Retirer un client (24 décembre 2026)
 

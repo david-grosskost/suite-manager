@@ -104,6 +104,10 @@ return [
     // clients:erase-pending-keys (scheduler, every night).
     'pending_keys' => [
         'summary' => ':count clé(s) de déploiement en attente depuis plus de :days jours effacée(s).',
+        'kept' => 'Clé gardée, :line',
+        'in_progress' => '« Autoriser une clé » n’est pas terminée dans GitHub : refusez-la ou annulez-la, ou attendez sa fin.',
+        'unreadable' => 'impossible de savoir si les serveurs acceptent déjà la nouvelle clé. :reason',
+        'not_written' => 'les serveurs acceptent déjà la nouvelle clé, mais elle n’a pas pu être écrite dans GitHub (DEPLOY_SSH_KEY). :reason',
     ],
 
     // clients:refresh (scheduler, every 10 minutes in production).
@@ -163,13 +167,13 @@ return [
         'retry' => 'Relancer',
         'abandon' => 'Abandonner',
         'abandon_title' => 'Abandonner ce déménagement ?',
-        'abandon_text' => 'Il ne pourra plus être relancé. La clé en attente est effacée et les autres actions sur le client redeviennent possibles. Rien n’est changé sur les serveurs ni dans GitHub : la fiche dira ce qui a pu rester à faire à la main.',
+        'abandon_text' => 'Il ne pourra plus être relancé. La clé en attente est effacée, après avoir été enregistrée dans GitHub si les serveurs l’acceptent déjà, et les autres actions sur le client redeviennent possibles. Rien d’autre n’est changé sur les serveurs ni dans GitHub : la fiche dira ce qui a pu rester à faire à la main.',
         'abandoned' => 'Déménagement abandonné',
         'leftovers_title' => 'À vérifier ou à faire à la main',
         'leftovers_none' => 'Rien n’avait commencé sur les serveurs : rien à faire à la main.',
         'leftovers' => [
             'run' => 'L’exécution GitHub n’était pas terminée à la dernière lecture : ouvrez-la, et refusez-la ou annulez-la si elle attend encore, avant toute autre action sur le client.',
-            'new_key' => 'Une nouvelle clé de déploiement a peut-être déjà remplacé l’ancienne sur les serveurs du client, et sa partie privée est effacée. Si un déploiement est refusé par un serveur (« Permission denied »), relancez un déménagement : il crée et autorise une nouvelle clé.',
+            'new_key' => 'L’autorisation de la nouvelle clé de déploiement n’a pas abouti : elle a pu remplacer l’ancienne sur une partie des serveurs du client, et sa partie privée est effacée. Si un déploiement est refusé par un serveur (« Permission denied »), relancez un déménagement : il crée et autorise une nouvelle clé.',
             'servers' => 'La clé de déploiement du client peut rester autorisée sur :servers. Sans danger ; pour la retirer d’un serveur qui ne sert pas au client : « Autoriser une clé » du core, mode « revoke », sur ce serveur seulement.',
             'production' => 'La prod a peut-être changé de serveur, de :production_from à :production_to : regardez où mène son adresse, puis réglez DEPLOY_HOST (environnement production du dépôt) sur ce serveur avant tout déploiement. L’ancienne instance peut être arrêtée.',
             'staging' => 'Le staging a été supprimé de :staging_from, et il est peut-être incomplet sur :staging_to : réglez DEPLOY_HOST (environnement staging du dépôt) sur le serveur voulu, puis « Préparer le staging » avec la recopie de la prod.',
@@ -209,6 +213,7 @@ return [
             'not_retryable' => 'Ce déménagement ne peut pas être relancé : il est à reprendre par un administrateur.',
             'cleaned' => 'Rappel retiré.',
             'abandoned' => 'Le déménagement est abandonné : les autres actions sont de nouveau possibles.',
+            'key_kept' => 'Rien n’a été abandonné ni effacé : :reason',
             'not_abandonable' => 'Seul un déménagement en échec peut être abandonné.',
         ],
     ],

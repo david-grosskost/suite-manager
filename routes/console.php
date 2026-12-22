@@ -56,7 +56,9 @@ Schedule::command('clients:refresh')
     ->withoutOverlapping();
 
 // The private keys left waiting by a creation or a move never taken up again.
-// Everywhere, local included: it only touches this database.
+// In production only: one the servers already accept is first written in the
+// client's real repository.
 Schedule::command('clients:erase-pending-keys')
     ->dailyAt('03:37')
+    ->environments(['production'])
     ->withoutOverlapping();

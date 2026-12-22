@@ -461,9 +461,12 @@ Un échec affiché « À reprendre par un administrateur » se traite avec la se
 « Déménager une instance » de `docs/workflows.md` du devkit. Le premier essai : un staging.
 
 **Abandonner** (administrateurs) clôt un déménagement en échec sans rien changer sur les
-serveurs ni dans GitHub : lire ensuite sur la fiche ce qui est à vérifier à la main. Une clé
+serveurs ni dans GitHub, sauf la clé ci-dessous : lire ensuite sur la fiche ce qui est à vérifier à la main. Une clé
 de déploiement en attente est effacée à ce moment, ou au bout de 7 jours par la tâche de la
-nuit (une ligne « Pending deploy key erased » dans le journal).
+nuit (une ligne « Pending deploy key erased » dans le journal). Si les serveurs l'acceptent
+déjà, elle est d'abord écrite dans `DEPLOY_SSH_KEY`. Si c'est impossible, ou si « Autoriser
+une clé » n'est pas terminée, rien n'est effacé : la fiche le dit, ou la ligne « Pending
+deploy key kept » du journal, et la nuit suivante réessaie.
 
 ## Retirer un client
 

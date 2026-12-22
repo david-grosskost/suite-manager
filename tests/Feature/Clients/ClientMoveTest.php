@@ -139,6 +139,16 @@ function moveAcme(?Server $production, ?Server $staging = null): ClientMove
     ]);
 }
 
+/**
+ * The message shown when a pending key had to stay.
+ */
+function keyKept(string $why, ?int $status = null, string $message = ''): string
+{
+    return __('clients.move.flash.key_kept', ['reason' => __("clients.pending_keys.{$why}", [
+        'reason' => __('repositories.errors.github', ['status' => $status, 'message' => $message]),
+    ])]);
+}
+
 function runMove(ClientMove $move): ClientMove
 {
     app()->call([new MoveClient($move), 'handle']);
@@ -535,12 +545,11 @@ it('reminds what is left to do on the old server after a production moved', func
 });
 
 describe('« Abandonner »', function (): void {
-    it('gives a stopped move up: key erased, client free again, nothing sent to GitHub', function (): void {
+    it('gives a stopped move up: key erased, client free again, nothing changed in GitHub', function (): void {
         $move = runMove(moveAcme($this->newProduction));
         $this->gitHub->runs[500] = 'failure';
         $move = runMove($move);
         expect($move->pending_deploy_key)->not->toBeNull();
-        $sent = count($this->mock->getRecordedResponses());
 
         $this->actingAs($this->admin)->get(route('clients.show', 'acme'))
             ->assertInertia(fn (Assert $page) => $page->where('move.can_abandon', true)->where('move.leftovers', []));
@@ -555,7 +564,8 @@ describe('« Abandonner »', function (): void {
             ->and($move->canRetry())->toBeFalse()
             ->and($move->leftovers())->toBe(['new_key'])
             ->and(StartClientMove::isBusy('suitecrm-client-acme'))->toBeFalse()
-            ->and($this->mock->getRecordedResponses())->toHaveCount($sent);
+            ->and(moveDispatches($this->mock))->toHaveCount(1);
+        $this->mock->assertNotSent(PutRepositorySecret::class);
 
         $this->get(route('clients.show', 'acme'))->assertInertia(fn (Assert $page) => $page
             ->where('move.state', 'abandoned')
@@ -567,6 +577,80 @@ describe('« Abandonner »', function (): void {
         Queue::fake();
         $this->post(route('clients.move.retry', $move));
         Queue::assertNothingPushed();
+    });
+
+    it('writes a key the servers already accept before erasing it, whatever status was recorded', function (): void {
+        $move = runMove(moveAcme($this->newProduction));
+        // Stopped while waiting; approved in GitHub since.
+        $move->markFailed('lost', retryable: true);
+        $this->gitHub->runs[500] = 'success';
+
+        $this->actingAs($this->admin)->post(route('clients.move.abandon', $move))
+            ->assertInertiaFlash('success', __('clients.move.flash.abandoned'));
+
+        $this->mock->assertSentCount(1, PutRepositorySecret::class);
+        $this->mock->assertSent(fn (PutRepositorySecret $request): bool => str_ends_with($request->resolveEndpoint(), '/suitecrm-client-acme/actions/secrets/DEPLOY_SSH_KEY'));
+        expect($move->refresh()->state)->toBe(ClientMoveState::Abandoned)
+            ->and($move->pending_deploy_key)->toBeNull()
+            ->and($move->leftovers())->toBe(['servers']);
+    });
+
+    it('erases nothing and says why when the key cannot be written', function (): void {
+        $move = runMove(moveAcme($this->newProduction));
+        $move->markFailed('lost', retryable: true);
+        $key = $move->pending_deploy_key;
+        $this->gitHub->runs[500] = 'success';
+        $this->mock->addResponse(MockResponse::make(['message' => 'Resource not accessible'], 403), PutRepositorySecret::class);
+
+        $this->actingAs($this->admin)->post(route('clients.move.abandon', $move))
+            ->assertRedirect(route('clients.show', 'acme'))
+            ->assertInertiaFlash('error', keyKept('not_written', 403, 'Resource not accessible'));
+
+        expect($move->refresh()->state)->toBe(ClientMoveState::Failed)
+            ->and($move->pending_deploy_key)->toBe($key)
+            ->and($move->canRetry())->toBeTrue();
+    });
+
+    it('erases nothing while the authorization may still succeed, or cannot be read', function (string|int $answer, Closure $flash): void {
+        $move = runMove(moveAcme($this->newProduction));
+        $move->markFailed('lost', retryable: true);
+        is_string($answer)
+            ? $this->gitHub->runs[500] = $answer
+            : $this->mock->addResponse(MockResponse::make(['message' => 'Down'], $answer), GetWorkflowRun::class);
+
+        $this->actingAs($this->admin)->post(route('clients.move.abandon', $move))
+            ->assertInertiaFlash('error', $flash());
+
+        $this->mock->assertNotSent(PutRepositorySecret::class);
+        expect($move->refresh()->state)->toBe(ClientMoveState::Failed)
+            ->and($move->pending_deploy_key)->toContain('PRIVATE KEY');
+    })->with([
+        'waiting for its approval' => ['waiting', fn (): string => keyKept('in_progress')],
+        'GitHub down' => [500, fn (): string => keyKept('unreadable', 500, 'Down')],
+    ]);
+
+    it('never writes over the newer key of a later move', function (): void {
+        $move = runMove(moveAcme($this->newProduction));
+        $move->markFailed('lost', retryable: true);
+        $this->gitHub->runs[500] = 'success';
+        moveAcme($this->newProduction)->update(['step' => ClientMoveStep::Production, 'state' => ClientMoveState::Failed, 'deploy_public_key' => 'ssh-ed25519 AAAAnewer']);
+
+        $this->actingAs($this->admin)->post(route('clients.move.abandon', $move));
+
+        $this->mock->assertNotSent(PutRepositorySecret::class);
+        expect($move->refresh()->state)->toBe(ClientMoveState::Abandoned)->and($move->pending_deploy_key)->toBeNull();
+    });
+
+    it('does not take the run of another step for the authorization of the key', function (): void {
+        $move = moveAcme($this->newProduction);
+        $move->update(['step' => ClientMoveStep::Production, 'run_id' => 500, 'run_status' => ClientRunStatus::Success, 'pending_deploy_key' => 'refused']);
+        $move->markFailed('stopped', retryable: true);
+        $this->gitHub->runs[500] = 'success';
+
+        $this->actingAs($this->admin)->post(route('clients.move.abandon', $move));
+
+        $this->mock->assertNotSent(PutRepositorySecret::class);
+        expect($move->refresh()->state)->toBe(ClientMoveState::Abandoned)->and($move->pending_deploy_key)->toBeNull();
     });
 
     it('frees a client whose run was never followed to its end, and says to look at it', function (): void {

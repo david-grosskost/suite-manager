@@ -7,6 +7,7 @@ use App\Actions\Clients\Move\MarkMoveCleaned;
 use App\Actions\Clients\Move\RetryClientMove;
 use App\Actions\Clients\Move\StartClientMove;
 use App\Exceptions\ClientBusy;
+use App\Exceptions\PendingKeyKept;
 use App\Http\Requests\Clients\MoveClientRequest;
 use App\Models\ClientMove;
 use App\Models\User;
@@ -62,7 +63,14 @@ final class ClientMoveController extends Controller
         $user = $request->user();
         abort_unless($user instanceof User, 403);
 
-        $abandoned = $abandon->handle($move, $user);
+        try {
+            $abandoned = $abandon->handle($move, $user);
+        } catch (PendingKeyKept $exception) {
+            Inertia::flash('error', __('clients.move.flash.key_kept', ['reason' => $exception->getMessage()]));
+
+            return to_route('clients.show', self::slug($move));
+        }
+
         Inertia::flash($abandoned ? 'success' : 'error', __($abandoned ? 'clients.move.flash.abandoned' : 'clients.move.flash.not_abandonable'));
 
         return to_route('clients.show', self::slug($move));
