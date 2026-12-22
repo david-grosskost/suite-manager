@@ -15,4 +15,7 @@ enum ClientRetirementState: string
 
     /** The client is gone: the row stays as its trace. */
     case Done = 'done';
+
+    /** Given up before anything was removed: the client goes on as before. */
+    case Abandoned = 'abandoned';
 }

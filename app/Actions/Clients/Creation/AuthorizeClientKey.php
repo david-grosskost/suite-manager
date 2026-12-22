@@ -57,7 +57,8 @@ final class AuthorizeClientKey
             return true;
         }
 
-        if ($client->isRunInProgress()) {
+        // Succeeded: its secret could not be written, tried again.
+        if ($client->isRunInProgress() || ($client->run_id !== null && $client->run_status === ClientRunStatus::Success)) {
             return $this->follow($client);
         }
 
@@ -103,6 +104,8 @@ final class AuthorizeClientKey
                 'deploy_public_key' => $key->publicKey(),
                 'pending_deploy_key' => $key->privateKey($client->repository),
                 'key_authorized_at' => null,
+                // The last run was for the key this one replaces.
+                'run_id' => null, 'run_url' => null, 'run_status' => null,
             ]);
         } finally {
             $key->forget();

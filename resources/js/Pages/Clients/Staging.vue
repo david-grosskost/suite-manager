@@ -44,7 +44,7 @@ function launch(): void {
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
                 { label: trans('clients.index.title'), href: clientRoutes.index.url() },
-                { label: client.slug, href: clientRoutes.show.url(client.slug) },
+                { label: client.name, href: clientRoutes.show.url(client.slug) },
                 { label: trans('clients.actions.staging.label') },
             ]"
             :submit-label="trans('clients.actions.submit')"
@@ -92,7 +92,7 @@ function launch(): void {
 
         <ConfirmModal
             :open="confirming"
-            :title="trans('clients.actions.staging.confirm_title', { client: client.slug })"
+            :title="trans('clients.actions.staging.confirm_title', { client: client.name })"
             :text="trans('clients.actions.staging.confirm_text')"
             :processing="form.processing"
             @close="confirming = false"

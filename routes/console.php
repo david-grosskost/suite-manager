@@ -54,3 +54,11 @@ Schedule::command('clients:refresh')
     ->everyTenMinutes()
     ->environments(['production'])
     ->withoutOverlapping();
+
+// The private keys left waiting by a creation or a move never taken up again.
+// In production only: one the servers already accept is first written in the
+// client's real repository.
+Schedule::command('clients:erase-pending-keys')
+    ->dailyAt('03:37')
+    ->environments(['production'])
+    ->withoutOverlapping();

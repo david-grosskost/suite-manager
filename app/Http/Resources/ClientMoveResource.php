@@ -5,7 +5,9 @@ namespace App\Http\Resources;
 use App\Enums\ClientMoveState;
 use App\Enums\ClientMoveStep;
 use App\Enums\ClientRunStatus;
+use App\Enums\PermissionName;
 use App\Models\ClientMove;
+use App\Models\Server;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -39,6 +41,8 @@ final class ClientMoveResource extends JsonResource
      *     steps: list<array{step: string, label: string, status: string}>,
      *     failure: string|null,
      *     can_retry: bool,
+     *     can_abandon: bool,
+     *     leftovers: list<string>,
      *     run_url: string|null,
      *     launched_by: string,
      *     created_at: string,
@@ -62,6 +66,14 @@ final class ClientMoveResource extends JsonResource
             ], [ClientMoveStep::Key, ClientMoveStep::KnownHosts, ClientMoveStep::Production, ClientMoveStep::Staging]),
             'failure' => $move->failure,
             'can_retry' => $move->canRetry(),
+            'can_abandon' => $move->canAbandon() && $request->user()?->hasPermission(PermissionName::AbandonClientOperations) === true,
+            'leftovers' => array_map(fn (string $key): string => __("clients.move.leftovers.{$key}", [
+                'servers' => implode(', ', array_map(fn (Server $server): string => $server->name, $move->unusedDestinations())),
+                'production_from' => $move->old_production_host ?? '–',
+                'production_to' => $move->productionServer->host ?? '–',
+                'staging_from' => $move->old_staging_host ?? '–',
+                'staging_to' => $move->stagingServer->host ?? '–',
+            ]), $move->leftovers()),
             'run_url' => $move->run_url,
             'launched_by' => $move->launcher->name,
             'created_at' => $move->created_at->toIso8601String(),
@@ -84,7 +96,7 @@ final class ClientMoveResource extends JsonResource
         return match (true) {
             $order[$step->value] < $order[$move->step->value] => 'done',
             $order[$step->value] > $order[$move->step->value] => 'pending',
-            $move->state === ClientMoveState::Failed => 'failed',
+            $move->state === ClientMoveState::Failed, $move->state === ClientMoveState::Abandoned => 'failed',
             $move->run_status === ClientRunStatus::Waiting => 'waiting',
             default => 'running',
         };

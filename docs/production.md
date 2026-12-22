@@ -460,6 +460,14 @@ David fait pendant ce temps :
 Un échec affiché « À reprendre par un administrateur » se traite avec la section
 « Déménager une instance » de `docs/workflows.md` du devkit. Le premier essai : un staging.
 
+**Abandonner** (administrateurs) clôt un déménagement en échec sans rien changer sur les
+serveurs ni dans GitHub, sauf la clé ci-dessous : lire ensuite sur la fiche ce qui est à vérifier à la main. Une clé
+de déploiement en attente est effacée à ce moment, ou au bout de 7 jours par la tâche de la
+nuit (une ligne « Pending deploy key erased » dans le journal). Si les serveurs l'acceptent
+déjà, elle est d'abord écrite dans `DEPLOY_SSH_KEY`. Si c'est impossible, ou si « Autoriser
+une clé » n'est pas terminée, rien n'est effacé : la fiche le dit, ou la ligne « Pending
+deploy key kept » du journal, et la nuit suivante réessaie.
+
 ## Retirer un client
 
 **Clients › fiche › Retirer le client** (administrateurs seulement), à la fin d'un essai
@@ -489,7 +497,9 @@ refait. Si le dépôt n'existe plus quand vient l'étape des serveurs, la page l
 reste peut-être sur les serveurs est à retirer à la main (devkit, `docs/workflows.md`,
 « Retirer un client »).
 
-Pendant un retrait, aucune autre action n'est possible sur le client.
+Pendant un retrait, aucune autre action n'est possible sur le client. Un retrait arrêté avant
+que « Retirer le client » ait été lancé (workflow absent du dépôt, GitHub en panne) peut être
+abandonné ; après, il ne peut qu'être relancé.
 
 ## Mettre à jour
 

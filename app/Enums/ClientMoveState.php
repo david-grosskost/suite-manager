@@ -14,4 +14,7 @@ enum ClientMoveState: string
     case Failed = 'failed';
 
     case Done = 'done';
+
+    /** Given up by an administrator after a failure: nothing blocks the client any more. */
+    case Abandoned = 'abandoned';
 }

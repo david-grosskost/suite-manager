@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import clientRoutes from '@/routes/clients';
 import type { ClientMove, ClientMoveStepStatus } from '@/types/clients';
 
@@ -21,6 +22,7 @@ const statusTheme: Record<ClientMoveStepStatus, string> = {
 };
 
 const sending = ref(false);
+const abandoning = ref(false);
 
 function post(url: string): void {
     router.post(
@@ -29,7 +31,10 @@ function post(url: string): void {
         {
             preserveScroll: true,
             onStart: () => (sending.value = true),
-            onFinish: () => (sending.value = false),
+            onFinish: () => {
+                sending.value = false;
+                abandoning.value = false;
+            },
         },
     );
 }
@@ -121,6 +126,16 @@ function dateTime(date: string): string {
                         }}</a>
                     </span>
                 </template>
+                <button
+                    v-if="move.can_abandon"
+                    type="button"
+                    class="btn btn-outline-danger"
+                    :disabled="sending"
+                    @click="abandoning = true"
+                >
+                    <i class="bi bi-x-octagon me-1" aria-hidden="true"></i>
+                    {{ trans('clients.move.abandon') }}
+                </button>
                 <a
                     v-if="move.run_url"
                     :href="move.run_url"
@@ -132,6 +147,31 @@ function dateTime(date: string): string {
                     {{ trans('clients.move.run_open') }}
                 </a>
             </div>
+        </div>
+
+        <div v-if="move.state === 'abandoned'" class="mb-3">
+            <p class="mb-2">
+                <span class="badge text-bg-secondary">{{ trans('clients.move.abandoned') }}</span>
+            </p>
+            <p v-if="move.failure" class="small text-body-secondary mb-2">{{ move.failure }}</p>
+            <div v-if="move.leftovers.length" class="alert alert-warning small mb-2">
+                <strong>{{ trans('clients.move.leftovers_title') }}</strong>
+                <ul class="mb-0">
+                    <li v-for="leftover in move.leftovers" :key="leftover">{{ leftover }}</li>
+                </ul>
+            </div>
+            <p v-else class="small mb-2">{{ trans('clients.move.leftovers_none') }}</p>
+            <a :href="move.doc_url" target="_blank" rel="noopener" class="small">{{
+                trans('clients.move.doc')
+            }}</a>
+            <a
+                v-if="move.run_url"
+                :href="move.run_url"
+                target="_blank"
+                rel="noopener"
+                class="small ms-3"
+                >{{ trans('clients.move.run_open') }}</a
+            >
         </div>
 
         <div v-if="move.cleanup" class="border-top pt-3">
@@ -154,5 +194,14 @@ function dateTime(date: string): string {
                 {{ trans('clients.move.cleanup_done') }}
             </button>
         </div>
+
+        <ConfirmModal
+            :open="abandoning"
+            :title="trans('clients.move.abandon_title')"
+            :text="trans('clients.move.abandon_text')"
+            :processing="sending"
+            @close="abandoning = false"
+            @confirm="post(clientRoutes.move.abandon.url(move.id))"
+        />
     </LteCard>
 </template>

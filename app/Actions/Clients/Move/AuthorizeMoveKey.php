@@ -31,7 +31,8 @@ use App\Support\GitHub\RepositorySettingsWriter;
  * key is sealed into DEPLOY_SSH_KEY only once that run succeeded: until then
  * the client's workflows keep the key the servers accept, and the new one
  * waits encrypted (pending_deploy_key), erased once written. « Relancer »
- * after a failed run sends the same public key again.
+ * after a failed run sends the same public key again, unless the private one
+ * was erased meanwhile (ErasePendingKeys): then a new pair.
  */
 final class AuthorizeMoveKey
 {
@@ -102,7 +103,8 @@ final class AuthorizeMoveKey
         $publicKey = $move->deploy_public_key ?? Client::query()->where('repository', $move->repository)->value('deploy_public_key');
         $servers = $knownHosts->with($missing)->lines();
 
-        if (! is_string($publicKey) || $publicKey === '') {
+        if (! is_string($publicKey) || $publicKey === '' || ($move->deploy_public_key !== null && $move->pending_deploy_key === null)) {
+            // None known, or its private part was erased while it waited (ErasePendingKeys).
             $publicKey = $this->newKey($move);
         } elseif ($move->deploy_public_key === null) {
             // The client's own key, recorded at its creation: only the new servers.

@@ -40,4 +40,6 @@ enum PermissionName: string
     case LocalInstall = 'local-install';
     /** « Retirer le client »: its instances, backups, key, image and repository removed (administrators only). */
     case RetireClients = 'clients.retire';
+    /** « Abandonner » a move or a retirement stopped on a step (administrators only). */
+    case AbandonClientOperations = 'clients.abandon';
 }

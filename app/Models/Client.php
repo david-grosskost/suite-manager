@@ -145,6 +145,14 @@ class Client extends Model
     }
 
     /**
+     * Whether its run, if any, is « Autoriser une clé ».
+     */
+    public function isAtKeyStep(): bool
+    {
+        return $this->step === ClientStep::Key;
+    }
+
+    /**
      * Whether the run of its current step still goes on.
      */
     public function isRunInProgress(): bool

@@ -116,6 +116,14 @@ class ClientMove extends Model
     }
 
     /**
+     * Whether its run, if any, is « Autoriser une clé ».
+     */
+    public function isAtKeyStep(): bool
+    {
+        return $this->step === ClientMoveStep::Key;
+    }
+
+    /**
      * Whether the run of its current step still goes on.
      */
     public function isRunInProgress(): bool
@@ -129,6 +137,59 @@ class ClientMove extends Model
     public function canRetry(): bool
     {
         return $this->state === ClientMoveState::Failed && $this->retryable;
+    }
+
+    /**
+     * « Abandonner »: stopped on a step, whether « Relancer » is safe or not.
+     */
+    public function canAbandon(): bool
+    {
+        return $this->state === ClientMoveState::Failed;
+    }
+
+    /**
+     * The new servers nothing moved to.
+     *
+     * @return list<Server>
+     */
+    public function unusedDestinations(): array
+    {
+        return array_values(array_filter([
+            $this->production_moved_at === null ? $this->productionServer : null,
+            $this->staging_moved_at === null ? $this->stagingServer : null,
+        ]));
+    }
+
+    /**
+     * What an abandoned move may leave to do by hand, from the step it
+     * stopped on.
+     *
+     * @return list<string> the keys of clients.move.leftovers
+     */
+    public function leftovers(): array
+    {
+        if ($this->state !== ClientMoveState::Abandoned) {
+            return [];
+        }
+
+        $atKey = $this->isAtKeyStep();
+        $environment = match ($this->step) {
+            ClientMoveStep::Production => 'production',
+            ClientMoveStep::Staging => 'staging',
+            default => null,
+        };
+        $moved = $environment !== null && ($environment === 'production' ? $this->production_moved_at : $this->staging_moved_at) !== null;
+
+        return array_values(array_filter([
+            // Never read to its end: it may still wait for an approval.
+            $this->run_id !== null && ($this->run_status === null || $this->isRunInProgress()) ? 'run' : null,
+            // A new pair, perhaps on some servers already (its run did not succeed).
+            $atKey && $this->deploy_public_key !== null && $this->run_status !== ClientRunStatus::Success ? 'new_key' : null,
+            // The client's key, on servers it does not use.
+            $this->unusedDestinations() !== [] && (! $atKey || ($this->run_id !== null && ($this->deploy_public_key === null || $this->run_status === ClientRunStatus::Success))) ? 'servers' : null,
+            $moved ? "deploy_host_{$environment}" : null,
+            $environment !== null && ! $moved && ! $this->retryable ? $environment : null,
+        ]));
     }
 
     /**

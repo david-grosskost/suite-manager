@@ -108,6 +108,12 @@ Route::middleware('auth')->group(function () {
             Route::post('/moves/{move}/cleaned', [ClientMoveController::class, 'cleaned'])->name('move.cleaned');
         });
 
+        // « Abandonner » a move or a retirement that stopped: administrators only.
+        Route::middleware('permission:clients.abandon')->group(function () {
+            Route::post('/moves/{move}/abandon', [ClientMoveController::class, 'abandon'])->name('move.abandon');
+            Route::post('/retirements/{retirement}/abandon', [ClientRetirementController::class, 'abandon'])->name('retirements.abandon');
+        });
+
         // « Retirer le client »: administrators only.
         Route::middleware('permission:clients.retire')->group(function () {
             Route::post('/{slug}/retire', [ClientRetirementController::class, 'store'])->name('retire.store')->where('slug', ClientState::SLUG_PATTERN);

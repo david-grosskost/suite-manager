@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Enums\ClientRetirementState;
 use App\Enums\ClientRetirementStep;
 use App\Enums\ClientRunStatus;
+use App\Enums\PermissionName;
 use App\Models\ClientRetirement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -34,6 +35,7 @@ final class ClientRetirementResource extends JsonResource
      *     steps: list<array{step: string, label: string, status: string, note: string|null}>,
      *     failure: string|null,
      *     can_retry: bool,
+     *     can_abandon: bool,
      *     run_url: string|null,
      *     manual: list<array{key: string, text: string, url: string}>,
      *     launched_by: string,
@@ -61,6 +63,7 @@ final class ClientRetirementResource extends JsonResource
             ], ClientRetirementStep::shown()),
             'failure' => $retirement->failure,
             'can_retry' => $retirement->canRetry(),
+            'can_abandon' => $retirement->canAbandon() && $request->user()?->hasPermission(PermissionName::AbandonClientOperations) === true,
             'run_url' => $retirement->run_url,
             'manual' => array_map(fn (string $key): array => [
                 'key' => $key,
@@ -89,7 +92,7 @@ final class ClientRetirementResource extends JsonResource
 
         return match (true) {
             $order[$step->value] > $order[$retirement->step->value] => 'pending',
-            $retirement->state === ClientRetirementState::Failed => 'failed',
+            $retirement->state === ClientRetirementState::Failed, $retirement->isAbandoned() => 'failed',
             $retirement->run_status === ClientRunStatus::Waiting => 'waiting',
             default => 'running',
         };

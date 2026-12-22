@@ -302,6 +302,20 @@ describe('the step key', function (): void {
             ->and($client->run_url)->toBe('https://github.com/example/runs/701');
     });
 
+    it('keeps the key the servers accepted when its secret could not be written, and writes it on « Relancer »', function (): void {
+        prepare($this->client);
+        $publicKey = $this->client->refresh()->deploy_public_key;
+        $this->gitHub->runs[700] = 'success';
+        $this->client->update(['run_status' => ClientRunStatus::Success]);
+
+        prepare($this->client);
+
+        $this->mock->assertSentCount(1, PutRepositorySecret::class);
+        expect($this->client->refresh()->deploy_public_key)->toBe($publicKey)
+            ->and($this->client->pending_deploy_key)->toBeNull()
+            ->and($this->client->key_authorized_at)->not->toBeNull();
+    });
+
     it('skips a key already authorized whose secret is there', function (): void {
         $this->client->update(['key_authorized_at' => now(), 'deploy_public_key' => 'ssh-ed25519 AAAAold']);
         $this->gitHub->secret = true;

@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import clientRoutes from '@/routes/clients';
 import type { ClientRetirement, ClientRetirementStepStatus } from '@/types/clients';
 
@@ -22,15 +23,19 @@ const statusTheme: Record<ClientRetirementStepStatus, string> = {
 };
 
 const sending = ref(false);
+const abandoning = ref(false);
 
-function retry(id: number): void {
+function post(url: string): void {
     router.post(
-        clientRoutes.retirements.retry.url(id),
+        url,
         {},
         {
             preserveScroll: true,
             onStart: () => (sending.value = true),
-            onFinish: () => (sending.value = false),
+            onFinish: () => {
+                sending.value = false;
+                abandoning.value = false;
+            },
         },
     );
 }
@@ -85,10 +90,20 @@ function dateTime(date: string): string {
                     type="button"
                     class="btn btn-outline-primary"
                     :disabled="sending"
-                    @click="retry(retirement.id)"
+                    @click="post(clientRoutes.retirements.retry.url(retirement.id))"
                 >
                     <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
                     {{ trans('clients.retire.retry') }}
+                </button>
+                <button
+                    v-if="retirement.can_abandon"
+                    type="button"
+                    class="btn btn-outline-danger"
+                    :disabled="sending"
+                    @click="abandoning = true"
+                >
+                    <i class="bi bi-x-octagon me-1" aria-hidden="true"></i>
+                    {{ trans('clients.retire.abandon') }}
                 </button>
                 <a
                     v-if="retirement.run_url"
@@ -120,5 +135,14 @@ function dateTime(date: string): string {
                 </li>
             </ul>
         </div>
+
+        <ConfirmModal
+            :open="abandoning"
+            :title="trans('clients.retire.abandon_title')"
+            :text="trans('clients.retire.abandon_text')"
+            :processing="sending"
+            @close="abandoning = false"
+            @confirm="post(clientRoutes.retirements.abandon.url(retirement.id))"
+        />
     </LteCard>
 </template>

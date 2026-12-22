@@ -4,6 +4,7 @@ use App\Actions\Clients\RefreshClientRun;
 use App\Actions\Clients\RefreshClientSnapshots;
 use App\Enums\ClientAction;
 use App\Enums\ClientRunStatus;
+use App\Enums\ClientStep;
 use App\Enums\PermissionName;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
@@ -16,6 +17,7 @@ use App\Http\Integrations\GitHub\Requests\ListInstallationRepositories;
 use App\Http\Integrations\GitHub\Requests\ListReleases;
 use App\Http\Integrations\GitHub\Requests\ListRepositoryRuns;
 use App\Jobs\FollowClientRun;
+use App\Models\Client;
 use App\Models\ClientRun;
 use App\Models\ClientSnapshot;
 use App\Models\Extension;
@@ -341,3 +343,11 @@ it('shows the client, its latest versions and runs', function (): void {
                 ->where('runs.items.1.status', 'failure')
                 ->where('runs.items.1.launched_by', null)));
 });
+
+it('names the client in the forms, not its slug', function (string $route): void {
+    fakeClientGitHub();
+    Client::factory()->create(['name' => 'Acmé & Fils', 'slug' => 'acme', 'repository' => 'suitecrm-client-acme', 'step' => ClientStep::Done]);
+
+    $this->actingAs($this->admin)->get(route($route, 'acme'))
+        ->assertInertia(fn (Assert $page) => $page->where('client.name', 'Acmé & Fils')->where('client.slug', 'acme'));
+})->with(['clients.deploy.create', 'clients.staging.create', 'clients.extensions.create', 'clients.mail.edit']);

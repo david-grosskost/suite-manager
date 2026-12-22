@@ -54,7 +54,7 @@ function launch(): void {
             :breadcrumbs="[
                 { label: trans('common.menu.home'), href: home.url() },
                 { label: trans('clients.index.title'), href: clientRoutes.index.url() },
-                { label: client.slug, href: clientRoutes.show.url(client.slug) },
+                { label: client.name, href: clientRoutes.show.url(client.slug) },
                 { label: trans('clients.actions.extensions.label') },
             ]"
             :submit-label="trans('clients.actions.submit')"
