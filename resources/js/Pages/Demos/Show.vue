@@ -660,10 +660,7 @@ function retry(): void {
                                 <DetailField class="col-12" :label="trans('demos.fields.server')">
                                     {{ demo.server }}
                                 </DetailField>
-                                <DetailField
-                                    class="col-12"
-                                    :label="trans('demos.update.version')"
-                                >
+                                <DetailField class="col-12" :label="trans('demos.update.version')">
                                     <template v-if="demo.core_version">
                                         v{{ demo.core_version }}
                                         <span
