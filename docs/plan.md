@@ -372,6 +372,13 @@ administrateur », avec la documentation du devkit. Après une prod déménagée
 rappelle les commandes à lancer sur l'ancien serveur (`server.sh retire`, puis
 `standby@forget`), jusqu'à « C'est fait ». Une seule action à la fois par client.
 
+**« Abandonner »** (permission `clients.abandon`, administrateurs seulement) clôt un
+déménagement en échec : clé en attente effacée, autres actions de nouveau possibles, rien de
+changé sur les serveurs ni dans GitHub ; la fiche liste ce qui a pu rester à faire à la main,
+selon l'étape (`ClientMove::leftovers()`). Chaque nuit, `clients:erase-pending-keys` efface
+aussi les clés en attente (`clients` et `client_moves`) auxquelles rien n'a touché depuis
+7 jours ; « Relancer » crée alors une nouvelle paire.
+
 ## Retirer un client (24 décembre 2026)
 
 « Retirer le client » (permission `clients.retire`, administrateurs seulement), sur la fiche
@@ -382,6 +389,8 @@ relançable : `retire.yml` du client (devkit 0.44, approbation de la prod ; saut
 jamais été déployé), la clé retirée de tous les serveurs (« Autoriser une clé » en
 `revoke`), l'image (l'App ne peut pas : « à faire à la main », avec le lien), le dépôt, puis
 les lignes du client ici. La ligne du retrait reste comme trace, listée sous les clients.
+« Abandonner » n'est proposé que si « Retirer le client » n'a jamais été lancé : dès son
+lancement, le staging part sans approbation, et seul « Relancer » mène à un état connu.
 
 ## Installer en local (21 décembre 2026)
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Clients\FindClient;
+use App\Actions\Clients\Retire\AbandonClientRetirement;
 use App\Actions\Clients\Retire\RetryClientRetirement;
 use App\Actions\Clients\Retire\StartClientRetirement;
 use App\Exceptions\ClientBusy;
@@ -13,13 +14,15 @@ use App\Models\ClientRetirement;
 use App\Models\User;
 use App\Support\Clients\ClientServers;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
  * « Retirer le client »: the retirement starts, then is followed on its own
  * page (the client's page goes with its repository); once over, back to the
- * list of clients. Permission: route middleware (clients.retire).
+ * list of clients. Permissions: route middleware
+ * (clients.retire, clients.abandon).
  */
 final class ClientRetirementController extends Controller
 {
@@ -67,6 +70,10 @@ final class ClientRetirementController extends Controller
             return to_route('clients.index');
         }
 
+        if ($retirement->isAbandoned()) {
+            return to_route('clients.show', $retirement->slug);
+        }
+
         return Inertia::render('Clients/Retirement', [
             'retirement' => fn (): ClientRetirementResource => new ClientRetirementResource($retirement->load('launcher')),
         ]);
@@ -78,5 +85,16 @@ final class ClientRetirementController extends Controller
         Inertia::flash($retried ? 'success' : 'error', __($retried ? 'clients.retire.flash.retried' : 'clients.retire.flash.not_retryable'));
 
         return to_route('clients.retirements.show', $retirement);
+    }
+
+    public function abandon(ClientRetirement $retirement, Request $request, AbandonClientRetirement $abandon): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+
+        $abandoned = $abandon->handle($retirement, $user);
+        Inertia::flash($abandoned ? 'success' : 'error', __($abandoned ? 'clients.retire.flash.abandoned' : 'clients.retire.flash.not_abandonable'));
+
+        return $abandoned ? to_route('clients.show', $retirement->slug) : to_route('clients.retirements.show', $retirement);
     }
 }

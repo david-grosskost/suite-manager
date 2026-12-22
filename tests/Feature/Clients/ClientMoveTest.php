@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Clients\Move\StartClientMove;
 use App\Enums\ClientAction;
 use App\Enums\ClientMoveState;
 use App\Enums\ClientMoveStep;
@@ -531,4 +532,91 @@ it('reminds what is left to do on the old server after a production moved', func
 
     $this->get(route('clients.show', 'acme'))
         ->assertInertia(fn (Assert $page) => $page->where('move.cleanup', null));
+});
+
+describe('« Abandonner »', function (): void {
+    it('gives a stopped move up: key erased, client free again, nothing sent to GitHub', function (): void {
+        $move = runMove(moveAcme($this->newProduction));
+        $this->gitHub->runs[500] = 'failure';
+        $move = runMove($move);
+        expect($move->pending_deploy_key)->not->toBeNull();
+        $sent = count($this->mock->getRecordedResponses());
+
+        $this->actingAs($this->admin)->get(route('clients.show', 'acme'))
+            ->assertInertia(fn (Assert $page) => $page->where('move.can_abandon', true)->where('move.leftovers', []));
+
+        $this->post(route('clients.move.abandon', $move))
+            ->assertRedirect(route('clients.show', 'acme'))
+            ->assertInertiaFlash('success', __('clients.move.flash.abandoned'));
+
+        $move->refresh();
+        expect($move->state)->toBe(ClientMoveState::Abandoned)
+            ->and($move->pending_deploy_key)->toBeNull()
+            ->and($move->canRetry())->toBeFalse()
+            ->and($move->leftovers())->toBe(['new_key'])
+            ->and(StartClientMove::isBusy('suitecrm-client-acme'))->toBeFalse()
+            ->and($this->mock->getRecordedResponses())->toHaveCount($sent);
+
+        $this->get(route('clients.show', 'acme'))->assertInertia(fn (Assert $page) => $page
+            ->where('move.state', 'abandoned')
+            ->where('move.can_retry', false)
+            ->where('move.can_abandon', false)
+            ->where('move.leftovers', [__('clients.move.leftovers.new_key')]));
+
+        // « Relancer » no longer takes it up.
+        Queue::fake();
+        $this->post(route('clients.move.retry', $move));
+        Queue::assertNothingPushed();
+    });
+
+    it('frees a client whose run was never followed to its end, and says to look at it', function (): void {
+        $move = moveAcme($this->newProduction);
+        $move->update(['step' => ClientMoveStep::Production, 'run_id' => 500, 'run_status' => ClientRunStatus::Waiting]);
+        $run = ClientRun::factory()->create(['repository' => $move->repository, 'action' => ClientAction::Move, 'run_id' => 500, 'status' => ClientRunStatus::Waiting]);
+        $move->markFailed('lost', retryable: true);
+        expect(StartClientMove::isBusy($move->repository))->toBeTrue();
+
+        $this->actingAs($this->admin)->post(route('clients.move.abandon', $move));
+
+        expect(StartClientMove::isBusy($move->repository))->toBeFalse()
+            ->and($run->refresh()->status)->toBe(ClientRunStatus::Lost)
+            ->and($move->refresh()->leftovers())->toBe(['run', 'servers']);
+    });
+
+    it('says what is left, from the step it stopped on', function (array $attributes, array $expected): void {
+        $move = moveAcme($this->newProduction, $this->newStaging);
+        $move->update(['state' => ClientMoveState::Abandoned, ...$attributes]);
+
+        expect($move->refresh()->leftovers())->toBe($expected);
+    })->with([
+        'nothing launched' => [['step' => ClientMoveStep::Key], []],
+        'its own key refused' => [['step' => ClientMoveStep::Key, 'run_id' => 1, 'run_status' => ClientRunStatus::Failure], ['servers']],
+        'production before the switch' => [['step' => ClientMoveStep::Production, 'run_id' => 1, 'run_status' => ClientRunStatus::Failure, 'retryable' => true], ['servers']],
+        'production after the switch' => [['step' => ClientMoveStep::Production, 'run_id' => 1, 'run_status' => ClientRunStatus::Failure], ['servers', 'production']],
+        'production moved, DEPLOY_HOST not written' => [['step' => ClientMoveStep::Production, 'run_id' => 1, 'run_status' => ClientRunStatus::Success, 'production_moved_at' => '2026-12-22 10:00:00', 'retryable' => true], ['servers', 'deploy_host_production']],
+        'staging deleted' => [['step' => ClientMoveStep::Staging, 'run_id' => 1, 'run_status' => ClientRunStatus::Failure, 'production_moved_at' => '2026-12-22 10:00:00'], ['servers', 'staging']],
+        'staging moved, DEPLOY_HOST not written' => [['step' => ClientMoveStep::Staging, 'run_id' => 1, 'run_status' => ClientRunStatus::Success, 'production_moved_at' => '2026-12-22 10:00:00', 'staging_moved_at' => '2026-12-22 11:00:00', 'retryable' => true], ['deploy_host_staging']],
+    ]);
+
+    it('is refused for a move at work or over', function (ClientMoveState $state): void {
+        $move = moveAcme($this->newProduction);
+        $move->update(['state' => $state]);
+
+        $this->actingAs($this->admin)->post(route('clients.move.abandon', $move))
+            ->assertInertiaFlash('error', __('clients.move.flash.not_abandonable'));
+
+        expect($move->refresh()->state)->toBe($state);
+    })->with([ClientMoveState::Running, ClientMoveState::Done]);
+
+    it('is for the administrators only', function (): void {
+        $move = moveAcme($this->newProduction);
+        $move->markFailed('stopped', retryable: true);
+        $salesperson = User::factory()->salesperson()->create();
+
+        $this->actingAs($salesperson)->get(route('clients.show', 'acme'))
+            ->assertInertia(fn (Assert $page) => $page->where('can.move', true)->where('move.can_abandon', false));
+        $this->actingAs($salesperson)->post(route('clients.move.abandon', $move))->assertForbidden();
+
+        expect($move->refresh()->state)->toBe(ClientMoveState::Failed);
+    });
 });

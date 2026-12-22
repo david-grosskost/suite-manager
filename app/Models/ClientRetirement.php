@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ClientAction;
 use App\Enums\ClientRetirementState;
 use App\Enums\ClientRetirementStep;
 use App\Enums\ClientRunStatus;
@@ -100,13 +101,13 @@ class ClientRetirement extends Model
     }
 
     /**
-     * Not done: running, or stopped on a step.
+     * Not over: running, or stopped on a step.
      *
      * @param  Builder<self>  $query
      */
     public function scopeUnfinished(Builder $query): void
     {
-        $query->where('state', '!=', ClientRetirementState::Done);
+        $query->whereNotIn('state', [ClientRetirementState::Done, ClientRetirementState::Abandoned]);
     }
 
     public function gitHubRepository(): Repository
@@ -127,6 +128,26 @@ class ClientRetirement extends Model
     public function canRetry(): bool
     {
         return $this->state === ClientRetirementState::Failed && $this->retryable;
+    }
+
+    public function isAbandoned(): bool
+    {
+        return $this->state === ClientRetirementState::Abandoned;
+    }
+
+    /**
+     * « Abandonner »: only while « Retirer le client » was never launched for
+     * this retirement (a retry forgets the failed run, its ClientRun stays):
+     * nothing was removed yet.
+     */
+    public function canAbandon(): bool
+    {
+        return $this->state === ClientRetirementState::Failed
+            && $this->step === ClientRetirementStep::Servers
+            && $this->servers_outcome === null
+            && $this->run_id === null
+            && ! ClientRun::query()->where('repository', $this->repository)->where('action', ClientAction::Retire)
+                ->where('created_at', '>=', $this->created_at)->exists();
     }
 
     /**

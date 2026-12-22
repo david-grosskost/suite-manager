@@ -50,6 +50,7 @@ export interface FromGitHub<T> {
 // What every action form gets (ClientActionController::formProps).
 export interface ClientFormClient {
     slug: string;
+    name: string;
     repository: string;
 }
 
@@ -153,16 +154,19 @@ export type ClientMoveStepStatus =
 // The latest move of a client (App\Http\Resources\ClientMoveResource).
 export interface ClientMove {
     id: number;
-    state: 'running' | 'failed' | 'done';
+    state: 'running' | 'failed' | 'done' | 'abandoned';
     production: { from: string | null; to: string } | null;
     staging: { from: string | null; to: string } | null;
     steps: { step: string; label: string; status: ClientMoveStepStatus }[];
     failure: string | null;
     can_retry: boolean;
+    can_abandon: boolean;
     run_url: string | null;
     launched_by: string;
     created_at: string;
     doc_url: string;
+    // Abandoned: what may be left to do by hand.
+    leftovers: string[];
     // What is left to do by hand on the old server of the production.
     cleanup: { host: string; commands: string[] } | null;
 }
@@ -197,7 +201,7 @@ export interface ClientRetirement {
     id: number;
     slug: string;
     name: string;
-    state: 'running' | 'failed' | 'done';
+    state: 'running' | 'failed' | 'done' | 'abandoned';
     forget_backups: boolean;
     delete_repository: boolean;
     steps: {
@@ -208,6 +212,7 @@ export interface ClientRetirement {
     }[];
     failure: string | null;
     can_retry: boolean;
+    can_abandon: boolean;
     run_url: string | null;
     manual: { key: string; text: string; url: string }[];
     launched_by: string;

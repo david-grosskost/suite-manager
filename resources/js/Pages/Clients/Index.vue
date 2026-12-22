@@ -257,6 +257,14 @@ function available(client: Client): string | null {
                                 })
                             }}
                         </template>
+                        <template v-else-if="retirement.state === 'abandoned'">
+                            {{
+                                trans('clients.retire.list_abandoned', {
+                                    name: retirement.name,
+                                    date: retiredOn(retirement.finished_at),
+                                })
+                            }}
+                        </template>
                         <Link v-else :href="clientRoutes.retirements.show.url(retirement.id)">
                             {{
                                 trans('clients.retire.list_running', {

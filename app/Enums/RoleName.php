@@ -23,7 +23,8 @@ enum RoleName: string
 
     /**
      * What the role may do: everything for now, except the GitHub settings of
-     * the repositories (administrators only) and a demo's database
+     * the repositories, « Retirer le client » and « Abandonner »
+     * (administrators only) and a demo's database
      * (administrators and support: the developers). The rights of each one
      * will be narrowed here later.
      *
@@ -38,7 +39,7 @@ enum RoleName: string
         return array_values(array_filter(
             PermissionName::cases(),
             fn (PermissionName $permission): bool => match ($permission) {
-                PermissionName::ManageRepositories, PermissionName::RetireClients => false,
+                PermissionName::ManageRepositories, PermissionName::RetireClients, PermissionName::AbandonClientOperations => false,
                 PermissionName::OpenDemoDatabase => $this === self::Support,
                 default => true,
             },

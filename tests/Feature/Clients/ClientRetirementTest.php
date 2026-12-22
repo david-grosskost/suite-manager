@@ -348,3 +348,48 @@ describe('the steps', function (): void {
             ->where('retirement.manual.0.key', 'servers'));
     });
 });
+
+describe('« Abandonner »', function (): void {
+    it('gives up a retirement stopped before anything was removed', function (): void {
+        $retirement = retireAcme();
+        $retirement->markFailed('no workflow', retryable: true);
+
+        $this->actingAs($this->admin)->get(route('clients.retirements.show', $retirement))
+            ->assertInertia(fn (Assert $page) => $page->where('retirement.can_abandon', true));
+        $this->post(route('clients.retirements.abandon', $retirement))
+            ->assertRedirect(route('clients.show', 'acme'))
+            ->assertInertiaFlash('success', __('clients.retire.flash.abandoned'));
+
+        expect($retirement->refresh()->state)->toBe(ClientRetirementState::Abandoned)
+            ->and(StartClientMove::isBusy('suitecrm-client-acme'))->toBeFalse()
+            ->and(retirementCalls($this->mock))->toBe([]);
+
+        $this->get(route('clients.show', 'acme'))->assertInertia(fn (Assert $page) => $page->where('retirementId', null));
+        $this->get(route('clients.retirements.show', $retirement))->assertRedirect(route('clients.show', 'acme'));
+        $this->get(route('clients.index'))->assertInertia(fn (Assert $page) => $page->where('retirements.0.state', 'abandoned'));
+    });
+
+    it('is refused once « Retirer le client » was launched, even after « Relancer »', function (): void {
+        $retirement = runRetirement(retireAcme());
+        $this->gitHub->runs[900] = 'failure';
+        $retirement = runRetirement($retirement);
+        expect($retirement->canAbandon())->toBeFalse();
+
+        // « Relancer » forgets the failed run, then stops before a new one.
+        $retirement->restart();
+        $retirement->markFailed('GitHub', retryable: true);
+        expect($retirement->run_id)->toBeNull();
+
+        $this->actingAs($this->admin)->post(route('clients.retirements.abandon', $retirement))
+            ->assertInertiaFlash('error', __('clients.retire.flash.not_abandonable'));
+        expect($retirement->refresh()->state)->toBe(ClientRetirementState::Failed);
+    });
+
+    it('is for the administrators only', function (): void {
+        $retirement = retireAcme();
+        $retirement->markFailed('stopped', retryable: true);
+
+        $this->actingAs(User::factory()->salesperson()->create())->post(route('clients.retirements.abandon', $retirement))->assertForbidden();
+        expect($retirement->refresh()->state)->toBe(ClientRetirementState::Failed);
+    });
+});
