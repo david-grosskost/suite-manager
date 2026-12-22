@@ -7,6 +7,7 @@ use App\Actions\Clients\Mail\ConfigureClientMail;
 use App\Actions\Clients\Mail\ReadClientMail;
 use App\Http\Requests\Clients\UpdateClientMailRequest;
 use App\Support\Clients\ClientMailSettings;
+use App\Support\Clients\ClientServers;
 use App\Support\Clients\ClientState;
 use App\Support\GitHub\GitHubFailure;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,10 @@ use Throwable;
  */
 final class ClientMailController extends Controller
 {
-    public function __construct(private readonly FindClient $findClient) {}
+    public function __construct(
+        private readonly FindClient $findClient,
+        private readonly ClientServers $servers,
+    ) {}
 
     public function edit(string $slug, ReadClientMail $readMail): Response
     {
@@ -36,7 +40,7 @@ final class ClientMailController extends Controller
         }
 
         return Inertia::render('Clients/Mail', [
-            'client' => ['slug' => $client->slug(), 'repository' => $client->repository],
+            'client' => ['slug' => $client->slug(), 'name' => $this->servers->row($client)->name(), 'repository' => $client->repository],
             'settings' => $settings,
             'loadError' => $error,
         ]);

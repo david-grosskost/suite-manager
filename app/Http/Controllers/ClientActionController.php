@@ -15,6 +15,7 @@ use App\Http\Requests\Clients\PrepareStagingRequest;
 use App\Http\Resources\ExtensionOptionResource;
 use App\Models\ClientRun;
 use App\Models\User;
+use App\Support\Clients\ClientServers;
 use App\Support\Clients\ClientState;
 use App\Support\GitHub\GitHubFailure;
 use Closure;
@@ -31,7 +32,10 @@ use Throwable;
  */
 final class ClientActionController extends Controller
 {
-    public function __construct(private readonly FindClient $findClient) {}
+    public function __construct(
+        private readonly FindClient $findClient,
+        private readonly ClientServers $servers,
+    ) {}
 
     /**
      * The deployment form: a released version, production or staging.
@@ -95,12 +99,12 @@ final class ClientActionController extends Controller
     /**
      * What every action form shows: the client and the extensions offered.
      *
-     * @return array{client: array{slug: string, repository: string}, extensions: mixed}
+     * @return array{client: array{slug: string, name: string, repository: string}, extensions: mixed}
      */
     private function formProps(ClientState $client): array
     {
         return [
-            'client' => ['slug' => $client->slug(), 'repository' => $client->repository],
+            'client' => ['slug' => $client->slug(), 'name' => $this->servers->row($client)->name(), 'repository' => $client->repository],
             'extensions' => ExtensionOptionResource::offered(),
         ];
     }
