@@ -492,6 +492,25 @@ adresse publique, avec un jeton en lecture seule.
   administrateurs actifs et abonnés reçoivent une notification push au début d'une alerte
   **critique** et une à la fin, jamais deux fois la même.
 
+### Sauvegardes, en consultation seule
+
+Les serveurs publient l'état de leurs sauvegardes et de leurs copies de secours avec les
+mesures de la surveillance (dépôt `server`, `docs/surveillance.md`, « Les sauvegardes »).
+Aucun bouton ne lance, ne restaure ni n'efface une sauvegarde.
+
+- **Lecture** : une requête de plus, toutes les 5 minutes, par la même tâche
+  `monitoring:refresh`, et par « Actualiser ». Tables `backup_snapshots`, `backup_repositories`,
+  `backup_attempts` et `standby_plans`. Un serveur devenu muet garde ses dernières dates 30 jours.
+- **Où** : onglet « Sauvegardes » de la fiche d'un client et de celle d'un serveur, colonne
+  « Sauvegarde » de la page Surveillance (le voyant le plus grave des deux). Même permission,
+  `monitoring.view`. Heures de Paris.
+- **Voyants** : à jour ; à venir (prod arrivée depuis moins de 26 heures) ; en retard (nuit :
+  plus de 26 heures ; copie : plus de deux fois sa fréquence et 30 minutes) ; absente ; pas de
+  copie (`STANDBY=off`, ou prod arrêtée) ; inconnu.
+- **Inconnu** : surveillance non configurée, Grafana muet, serveur muet, liste relevée il y a
+  plus de 26 heures, ou sauvegarde réussie depuis le relevé de la liste.
+- Après un déménagement, les voyants suivent le nouveau serveur ; la liste montre les deux.
+
 ## Hébergeurs et serveurs (17 décembre 2026)
 
 Listes sans onglets. Un serveur n'est plus « retiré » : il est **supprimé**, seulement si rien

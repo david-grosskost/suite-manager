@@ -23,3 +23,23 @@ export function certificate(days: number | null): string {
         ? trans('monitoring.sites.certificate_expired')
         : transChoice('monitoring.sites.certificate_days', days, { count: String(days) });
 }
+
+// The backups are made on the servers' nights: always the hour of Paris.
+export function parisDateTime(date: string): string {
+    return new Date(date).toLocaleString('fr-FR', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+        timeZone: 'Europe/Paris',
+    });
+}
+
+export function bytes(size: number | null): string {
+    if (size === null) {
+        return '–';
+    }
+
+    const units = ['o', 'Ko', 'Mo', 'Go', 'To'];
+    const power = size < 1 ? 0 : Math.min(Math.floor(Math.log2(size) / 10), units.length - 1);
+
+    return `${(size / 1024 ** power).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ${units[power]}`;
+}

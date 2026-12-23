@@ -5,6 +5,7 @@ use App\Enums\MonitoringState;
 use App\Enums\PermissionName;
 use App\Enums\RoleName;
 use App\Http\Integrations\Grafana\Requests\ListActiveAlerts;
+use App\Http\Integrations\Grafana\Requests\QueryBackups;
 use App\Http\Integrations\Grafana\Requests\QueryMeasures;
 use App\Models\ClientSnapshot;
 use App\Models\MonitoredServer;
@@ -103,6 +104,7 @@ function grafanaAnswers(array $measures, array $alerts = []): MockClient
     return MockClient::global([
         QueryMeasures::class => MockResponse::make(['status' => 'success', 'data' => ['resultType' => 'vector', 'result' => $measures]]),
         ListActiveAlerts::class => MockResponse::make($alerts),
+        QueryBackups::class => MockResponse::make(['status' => 'success', 'data' => ['resultType' => 'vector', 'result' => []]]),
     ]);
 }
 

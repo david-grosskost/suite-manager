@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Actions\Monitoring\ListServerLights;
 use App\Actions\Monitoring\ListSiteLights;
+use App\Actions\Monitoring\ReadBackups;
 use App\Actions\Monitoring\ReadMonitoring;
+use App\Actions\Monitoring\RefreshBackups;
 use App\Actions\Monitoring\RefreshMonitoring;
 use App\Http\Resources\MonitoringAlertResource;
 use App\Http\Resources\ServerLightResource;
@@ -21,7 +23,7 @@ use Inertia\Response;
  */
 final class MonitoringController extends Controller
 {
-    public function index(ReadMonitoring $readMonitoring, ListServerLights $listServers, ListSiteLights $listSites): Response
+    public function index(ReadMonitoring $readMonitoring, ReadBackups $readBackups, ListServerLights $listServers, ListSiteLights $listSites): Response
     {
         $board = $readMonitoring->handle();
 
@@ -32,18 +34,20 @@ final class MonitoringController extends Controller
             'failure' => $board->failure,
             'grafanaUrl' => $board->grafanaUrl,
             'servers' => ServerLightResource::collection($listServers->handle($board)),
-            'sites' => SiteLightResource::collection($listSites->handle($board)),
+            'sites' => SiteLightResource::collection($listSites->handle($board, $readBackups->handle())),
             'alerts' => MonitoringAlertResource::collection($board->alerts),
         ]);
     }
 
     /**
      * « Actualiser »: read Grafana at once, without waiting for the next
-     * scheduled reading (twenty seconds at most).
+     * scheduled reading, the backups included (thirty seconds at most).
      */
-    public function refresh(MonitoringSettings $settings, RefreshMonitoring $refreshMonitoring): RedirectResponse
+    public function refresh(MonitoringSettings $settings, RefreshMonitoring $refreshMonitoring, RefreshBackups $refreshBackups): RedirectResponse
     {
-        $failure = $settings->isConfigured() ? $refreshMonitoring->handle() : __('monitoring.not_configured.title');
+        $failure = $settings->isConfigured()
+            ? $refreshMonitoring->handle() ?? $refreshBackups->handle()
+            : __('monitoring.not_configured.title');
 
         $failure === null
             ? Inertia::flash('success', __('monitoring.flash.refreshed'))

@@ -3,6 +3,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 
 import FormLayout from '@/Components/FormLayout.vue';
+import ServerBackupsTab from '@/Components/ServerBackupsTab.vue';
 import ServerForm from '@/Components/ServerForm.vue';
 import ServerInstallationsTab from '@/Components/ServerInstallationsTab.vue';
 import { home } from '@/routes';
@@ -13,7 +14,7 @@ import type {
     ServerFormFields,
     ServerInstallations,
 } from '@/types/servers';
-import type { ServerLight } from '@/types/monitoring';
+import type { ServerBackups, ServerLight } from '@/types/monitoring';
 
 const props = defineProps<{
     server: Server;
@@ -21,6 +22,8 @@ const props = defineProps<{
     standbyServers: ProviderOption[];
     /** Null without monitoring.view. */
     monitoring: ServerLight | null;
+    /** Null without monitoring.view. */
+    backups: ServerBackups | null;
     /** Deferred: read after the page (GitHub). */
     installations?: ServerInstallations;
 }>();
@@ -68,6 +71,7 @@ function submit(): void {
                 :monitoring="monitoring"
             />
             <ServerInstallationsTab :installations="installations" />
+            <ServerBackupsTab v-if="backups" :backups="backups" />
         </FormLayout>
     </div>
 </template>
