@@ -70,3 +70,11 @@ Schedule::command('clients:erase-pending-keys')
     ->dailyAt('03:37')
     ->environments(['production'])
     ->withoutOverlapping();
+
+// Each client's image in production, scanned for known vulnerabilities once a
+// week, at its own hour (ScanSlot). In production only: the local
+// suite-manager launches nothing in the real repositories by itself.
+Schedule::command('clients:scan')
+    ->hourlyAt(7)
+    ->environments(['production'])
+    ->withoutOverlapping();

@@ -101,6 +101,25 @@ return [
         ],
     ],
 
+    // The weekly scan of the image in production (« Sécurité »).
+    'scans' => [
+        'status' => [
+            'running' => 'Scan en cours',
+            'clean' => 'Aucune faille critique corrigeable',
+            'critical' => 'Faille critique',
+            'failed' => 'Scan en échec',
+            'lost' => 'Suivi perdu',
+        ],
+        'errors' => [
+            'busy' => 'Un scan de ce client est déjà en cours.',
+            'never_deployed' => 'Ce client n’a jamais été déployé : il n’y a rien à scanner.',
+            'not_a_version' => 'La prod tourne sur « :version », qui n’est pas une version publiée : elle ne peut pas être scannée.',
+            'retiring' => 'Ce client est en cours de retrait.',
+        ],
+        // clients:scan (scheduler, every hour in production).
+        'command' => ':count scan(s) lancé(s), :failed en erreur.',
+    ],
+
     // clients:erase-pending-keys (scheduler, every night).
     'pending_keys' => [
         'summary' => ':count clé(s) de déploiement en attente depuis plus de :days jours effacée(s).',
