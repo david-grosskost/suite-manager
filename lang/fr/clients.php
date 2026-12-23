@@ -106,7 +106,7 @@ return [
     'scans' => [
         'status' => [
             'running' => 'Scan en cours',
-            'clean' => 'Aucune faille critique corrigeable',
+            'clean' => 'Aucune faille critique du système',
             'critical' => 'Faille critique',
             'failed' => 'Scan en échec',
             'lost' => 'Suivi perdu',
