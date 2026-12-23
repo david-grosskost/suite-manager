@@ -115,7 +115,11 @@ defineProps<{ backups: ServerBackups }>();
                                         }})
                                     </div>
                                     <div
-                                        v-if="kind === 'standby' && production.standby.server"
+                                        v-if="
+                                            kind === 'standby' &&
+                                            production.standby.taken_at &&
+                                            production.standby.server
+                                        "
                                         class="small text-body-secondary"
                                     >
                                         {{
