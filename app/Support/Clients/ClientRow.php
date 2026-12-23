@@ -21,7 +21,14 @@ final readonly class ClientRow
         public ?string $recordedName = null,
         /** The recorded server its staging's DEPLOY_HOST names. */
         public ?Server $stagingServer = null,
+        /** Its latest scans, read for the page of the list shown only. */
+        public ?ClientSecurity $security = null,
     ) {}
+
+    public function withSecurity(ClientSecurity $security): self
+    {
+        return new self($this->client, $this->server, $this->creation, $this->recordedName, $this->stagingServer, $security);
+    }
 
     /**
      * Its name: the one recorded by the suite-manager, else its README's

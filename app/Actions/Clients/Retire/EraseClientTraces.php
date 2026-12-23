@@ -6,15 +6,16 @@ use App\Models\Client;
 use App\Models\ClientMove;
 use App\Models\ClientRetirement;
 use App\Models\ClientRun;
+use App\Models\ClientScan;
 use App\Models\ClientSnapshot;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
  * The step « traces » of a retirement: the client's rows in the
- * suite-manager go (its creation, its snapshot, its actions, its moves). The
- * demo it came from stays as it is. The retirement itself stays, as the
- * trace of who retired the client and when, and is written to the log.
+ * suite-manager go (its creation, its snapshot, its actions, its moves, its
+ * scans). The demo it came from stays as it is. The retirement itself stays,
+ * as the trace of who retired the client and when, and is written to the log.
  */
 final class EraseClientTraces
 {
@@ -25,6 +26,7 @@ final class EraseClientTraces
             ClientSnapshot::query()->where('repository', $retirement->repository)->delete();
             ClientRun::query()->where('repository', $retirement->repository)->delete();
             ClientMove::query()->where('repository', $retirement->repository)->delete();
+            ClientScan::query()->where('repository', $retirement->repository)->delete();
         });
 
         Log::info('Client retired', [

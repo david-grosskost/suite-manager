@@ -38,6 +38,8 @@ enum PermissionName: string
     case ManageClientMail = 'clients.mail';
     /** Move a client's production or staging to other servers (« Modifier l'emplacement sur les serveurs »). */
     case MoveClients = 'clients.move';
+    /** « Scanner maintenant »: look for known vulnerabilities in the image a client's production runs. */
+    case ScanClients = 'clients.scan';
     /** « Installer en local »: the command copying a client's production, or a demo, to one's computer. */
     case LocalInstall = 'local-install';
     /** « Retirer le client »: its instances, backups, key, image and repository removed (administrators only). */

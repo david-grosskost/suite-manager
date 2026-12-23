@@ -502,6 +502,29 @@ Pendant un retrait, aucune autre action n'est possible sur le client. Un retrait
 que « Retirer le client » ait été lancé (workflow absent du dépôt, GitHub en panne) peut être
 abandonné ; après, il ne peut qu'être relancé.
 
+## Les scans de failles des clients
+
+Chaque heure, le conteneur `suite-manager-scheduler` lance `clients:scan` (en production
+seulement) : il fait scanner par GitHub l'image de la prod des clients dont le créneau de la
+semaine est passé, 3 au plus par passage. Le résultat arrive quelques minutes plus tard :
+colonne « Sécurité » de la liste des clients, et onglet « Sécurité » de chaque fiche. « Scanner
+maintenant » (permission `clients.scan`, donnée à tous les rôles) en lance un tout de suite.
+
+- **Faille critique** : publier une nouvelle version du client, puis la déployer. Les
+  administrateurs qui ont activé les notifications (« Mon profil ») sont prévenus une fois.
+- **Scan en échec** : rien n'est connu de la version ; ouvrir l'exécution GitHub depuis
+  l'historique de l'onglet, puis relancer. Sinon, le prochain essai a lieu la semaine suivante.
+- La GitHub App n'a besoin d'aucun droit de plus (`Actions` suffit pour lancer et lire).
+
+À la première mise à jour qui apporte les scans, `make app@update` crée la table et donne le
+droit `clients.scan` : rien d'autre à lancer. Les clients jamais scannés le sont dans les
+heures qui suivent. Pour voir les scans dus sans attendre l'heure suivante (cela lance de vrais
+scans) :
+
+```bash
+docker exec suite-manager-scheduler php artisan clients:scan
+```
+
 ## Mettre à jour
 
 ```bash

@@ -409,6 +409,35 @@ les lignes du client ici. La ligne du retrait reste comme trace, listée sous le
 « Abandonner » n'est proposé que si « Retirer le client » n'a jamais été lancé : dès son
 lancement, le staging part sans approbation, et seul « Relancer » mène à un état connu.
 
+## Scans de failles des clients (23 décembre 2026)
+
+Chaque semaine, l'image de la prod de chaque client est scannée **dans la version déployée**
+(instantané du client), pas dans la dernière publiée. `clients:scan` passe chaque heure, en
+production seulement : chaque client a son heure de la semaine (UTC), tirée du nom de son
+dépôt (`ScanSlot`) ; il est scanné si aucun scan n'a été lancé depuis son dernier créneau, ce
+qui rattrape un créneau manqué. 3 lancements par passage, le plus en retard d'abord.
+
+- **Lancer et suivre** : `StartClientScan` lance `scan.yml` du client depuis `main`, puis
+  `FollowClientScan` le suit (toutes les 15 s, 1 h au plus). Table `client_scans`, à part de
+  `client_runs` : un scan ne bloque ni n'attend aucune action. Refusé : jamais déployé, une
+  branche en prod, retrait en cours, scan déjà en cours.
+- **Lire le rapport** : `ReadScanReport` télécharge l'artefact `scan-report` (1 Mo au plus,
+  lu en mémoire, sans envoyer le jeton GitHub au domaine de téléchargement) et vérifie sa
+  structure, le dépôt et la version. Le rapport décide, pas l'exécution GitHub, qui échoue
+  exprès sur une faille critique.
+- **Verdicts** : aucune faille critique corrigeable, faille critique, scan en échec (pas de
+  rapport, rapport invalide, ou « critical » sans aucune faille : l'outil est tombé en panne),
+  suivi perdu (annulé, ou jamais terminé). Seules les failles du système comptent ; celles des
+  bibliothèques (SuiteCRM) sont affichées à part.
+- **Gardés** : les 10 derniers scans par client, et toujours le dernier résultat valable.
+  Effacés avec le client (`EraseClientTraces`).
+- **Notification push** aux administrateurs actifs abonnés, pour une faille critique absente
+  du résultat valable précédent (`NotifyNewVulnerabilities`).
+- **Affichage** : colonne « Sécurité » de la liste, onglet « Sécurité » de la fiche, bouton
+  « Scanner maintenant » (permission `clients.scan`, donnée à tous les rôles).
+
+Le scan du lundi de chaque dépôt client reste en place pour l'instant.
+
 ## Installer en local (21 décembre 2026)
 
 « Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`, donnée à tous) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dans `~/projects`, ou dans le dossier de la variable `SUITECRM_PROJECTS` du PC) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.

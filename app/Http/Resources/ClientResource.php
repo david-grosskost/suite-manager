@@ -28,6 +28,7 @@ final class ClientResource extends JsonResource
      *     release: array{tag: string, at: string|null, newer: bool}|null,
      *     error: string|null,
      *     creation: array{step: string, label: string, failed: bool}|null,
+     *     security: array{state: string, label: string, former: string|null}|null,
      * }
      */
     public function toArray(Request $request): array
@@ -61,6 +62,12 @@ final class ClientResource extends JsonResource
                 'step' => $this->resource->creation->step->value,
                 'label' => $this->resource->creation->step->label(),
                 'failed' => $this->resource->creation->hasFailed(),
+            ],
+            // In the list only: a client's page has its own tab.
+            'security' => $this->resource->security === null ? null : [
+                'state' => $this->resource->security->state(),
+                'label' => $this->resource->security->label(),
+                'former' => $this->resource->security->formerResult(),
             ],
         ];
     }

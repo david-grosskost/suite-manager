@@ -16,6 +16,48 @@ export interface Client {
     error: string | null;
     // Being created by the suite-manager: its current step.
     creation: { step: string; label: string; failed: boolean } | null;
+    // Its latest scan (state), and the last valid result when that one has none; null on its own page.
+    security: { state: ClientScanStatus | 'never'; label: string; former: string | null } | null;
+}
+
+export type ClientScanStatus = 'running' | 'clean' | 'critical' | 'failed' | 'lost';
+
+// The « Sécurité » tab (App\Http\Resources\ClientSecurityResource).
+export interface ClientSecurityDetails {
+    scanning: boolean;
+    // Why the client cannot be scanned; null when it can.
+    refusal: string | null;
+    // The latest scan that ended, when it gave no result.
+    failure: { at: string; reason: string } | null;
+    // The last valid result.
+    result: {
+        version: string;
+        scanned_at: string;
+        // The production runs another version now.
+        outdated: boolean;
+        old: boolean;
+        os: { critical: number; high: number };
+        libraries: { critical: number; high: number };
+        critical: {
+            id: string;
+            url: string | null;
+            package: string;
+            installed: string;
+            fixed: string;
+            title: string;
+        }[];
+    } | null;
+    history: {
+        id: number;
+        version: string;
+        status: ClientScanStatus;
+        status_label: string;
+        reason: string | null;
+        // null: launched by the scheduler.
+        launched_by: string | null;
+        created_at: string;
+        html_url: string | null;
+    }[];
 }
 
 // A published version (App\Http\Resources\ReleaseResource).
