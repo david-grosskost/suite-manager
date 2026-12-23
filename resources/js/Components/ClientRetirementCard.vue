@@ -66,18 +66,25 @@ function dateTime(date: string): string {
                     {{ step.label }}
                     <span v-if="step.note" class="d-block form-text mt-0">{{ step.note }}</span>
                 </span>
-                <a
-                    v-if="step.status === 'waiting' && retirement.run_url"
-                    :href="retirement.run_url"
-                    target="_blank"
-                    rel="noopener"
-                    class="badge text-bg-warning text-decoration-none align-self-start"
-                >
-                    <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>
-                    {{ trans('clients.retire.step_status.waiting') }}
-                </a>
-                <span v-else :class="`badge text-bg-${statusTheme[step.status]} align-self-start`">
-                    {{ trans(`clients.retire.step_status.${step.status}`) }}
+                <span class="d-flex flex-column align-items-end gap-1">
+                    <span :class="`badge text-bg-${statusTheme[step.status]}`">
+                        <i
+                            v-if="step.status === 'waiting'"
+                            class="bi bi-hourglass-split me-1"
+                            aria-hidden="true"
+                        ></i>
+                        {{ trans(`clients.retire.step_status.${step.status}`) }}
+                    </span>
+                    <a
+                        v-if="step.approval_url"
+                        :href="step.approval_url"
+                        target="_blank"
+                        rel="noopener"
+                        class="small"
+                    >
+                        <i class="bi bi-github me-1" aria-hidden="true"></i>
+                        {{ trans('clients.retire.approve') }}
+                    </a>
                 </span>
             </li>
         </ol>

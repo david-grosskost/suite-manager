@@ -287,6 +287,7 @@ return [
         'abandon' => 'Abandonner',
         'abandon_title' => 'Abandonner ce retrait ?',
         'abandon_text' => 'Rien n’a encore été retiré : le client reste tel quel, et les autres actions redeviennent possibles.',
+        'approve' => 'Approuver dans GitHub',
         'run_open' => 'Voir l’exécution dans GitHub',
         'doc' => 'Documentation du devkit',
         'list_title' => 'Clients retirés',

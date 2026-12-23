@@ -3,6 +3,7 @@
 use App\Actions\Clients\Move\StartClientMove;
 use App\Enums\ClientRetirementState;
 use App\Enums\ClientRetirementStep;
+use App\Enums\ClientRunStatus;
 use App\Enums\ClientStep;
 use App\Enums\PermissionName;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
@@ -12,6 +13,7 @@ use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
 use App\Http\Integrations\GitHub\Requests\GetEnvironmentVariable;
 use App\Http\Integrations\GitHub\Requests\GetRepository;
 use App\Http\Integrations\GitHub\Requests\GetRepositoryVariable;
+use App\Http\Integrations\GitHub\Requests\GetUserPackage;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListDeployments;
 use App\Http\Integrations\GitHub\Requests\ListInstallationRepositories;
@@ -62,6 +64,7 @@ beforeEach(function (): void {
         'nextRun' => 900,
         'repository' => true,
         'deployments' => true,
+        'image' => 200,
         'package' => 403,
     ];
     $state = $this->gitHub;
@@ -94,6 +97,7 @@ beforeEach(function (): void {
                 'html_url' => "https://github.com/example/runs/{$id}", 'created_at' => '2026-12-24T09:00:00Z',
             ]);
         },
+        GetUserPackage::class => fn (): MockResponse => MockResponse::make($state->image === 200 ? ['name' => 'suitecrm-client-acme'] : ['message' => 'Package not found.'], $state->image),
         DeleteUserPackage::class => fn (): MockResponse => MockResponse::make($state->package === 204 ? [] : ['message' => 'Resource not accessible by integration'], $state->package),
         DeleteRepository::class => MockResponse::make([], 204),
         UpdateRepository::class => MockResponse::make(['archived' => true]),
@@ -334,6 +338,53 @@ describe('the steps', function (): void {
             ->and($retirement->step)->toBe(ClientRetirementStep::Key)
             ->and(retirementCalls($this->mock)[0][0])->toBe('suitecrm-core/authorize-key.yml');
     });
+
+    it('links to the very run that waits for an approval', function (): void {
+        $retirement = runRetirement(retireAcme());
+        $approvalUrls = fn (): array => array_column((new ClientRetirementResource($retirement->refresh()))->resolve()['steps'], 'approval_url', 'step');
+
+        // Launched, not waiting yet: nothing to approve.
+        expect(array_filter($approvalUrls()))->toBe([]);
+
+        $this->gitHub->runs[900] = 'waiting';
+        runRetirement($retirement);
+        expect(array_filter($approvalUrls()))->toBe(['servers' => 'https://github.com/example/runs/900']);
+
+        $this->gitHub->runs[900] = 'success';
+        runRetirement($retirement);
+        $this->gitHub->runs[901] = 'waiting';
+        runRetirement($retirement);
+        expect(array_filter($approvalUrls()))->toBe(['key' => 'https://github.com/example/runs/901']);
+    });
+
+    it('gives no approval link while the address of the run is unknown', function (?string $url): void {
+        $retirement = retireAcme(['step' => ClientRetirementStep::Key, 'run_id' => 901, 'run_url' => $url, 'run_status' => ClientRunStatus::Waiting]);
+
+        $this->actingAs($this->admin)->get(route('clients.retirements.show', $retirement))->assertInertia(fn (Assert $page) => $page
+            ->where('retirement.steps.1.status', 'waiting')
+            ->where('retirement.steps.1.approval_url', null));
+    })->with(['none' => null, 'empty' => '']);
+
+    it('has nothing to delete when the client never published an image', function (): void {
+        $this->gitHub->image = 404;
+        $retirement = runRetirement(retireAcme(['step' => ClientRetirementStep::Image]));
+
+        expect($retirement->isDone())->toBeTrue()
+            ->and($retirement->image_outcome)->toBe(ClientRetirement::IMAGE_NOTHING)
+            ->and($retirement->manualSteps())->toBe([])
+            ->and(collect((new ClientRetirementResource($retirement))->resolve()['steps'])->firstWhere('step', 'image')['status'])->toBe('skipped')
+            ->and(retirementCalls($this->mock))->toBe(['DeleteRepository']);
+    });
+
+    it('leaves the image by hand when GitHub refuses to delete it, or to say whether it exists', function (int $image, int $deletion): void {
+        $this->gitHub->image = $image;
+        $this->gitHub->package = $deletion;
+        $retirement = runRetirement(retireAcme(['step' => ClientRetirementStep::Image]));
+
+        expect($retirement->image_outcome)->toBe(ClientRetirement::IMAGE_MANUAL)
+            ->and($retirement->manualSteps())->toBe(['image'])
+            ->and(collect((new ClientRetirementResource($retirement))->resolve()['steps'])->firstWhere('step', 'image')['status'])->toBe('manual');
+    })->with(['deletion forbidden' => [200, 403], 'deletion hidden' => [200, 404], 'reading forbidden' => [403, 403]]);
 
     it('says the servers are left to do by hand when the repository is gone', function (): void {
         $this->gitHub->repository = false;

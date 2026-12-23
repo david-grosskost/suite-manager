@@ -37,7 +37,7 @@ use Illuminate\Support\Carbon;
  * @property ClientRunStatus|null $run_status
  * @property string|null $servers_outcome done, nothing (never deployed) or manual (no repository left to run it)
  * @property Carbon|null $key_revoked_at
- * @property string|null $image_outcome deleted, or manual
+ * @property string|null $image_outcome deleted, nothing (no image) or manual
  * @property string|null $repository_outcome deleted, archived or gone
  * @property Carbon|null $finished_at
  * @property Carbon $created_at
@@ -58,6 +58,9 @@ class ClientRetirement extends Model
     public const string SERVERS_MANUAL = 'manual';
 
     public const string IMAGE_DELETED = 'deleted';
+
+    /** No image was ever published. */
+    public const string IMAGE_NOTHING = 'nothing';
 
     public const string IMAGE_MANUAL = 'manual';
 

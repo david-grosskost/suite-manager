@@ -404,7 +404,7 @@ fenêtre liste ce qui sera effacé, deux cases (sauvegardes, dépôt supprimé o
 slug retapé. Le job `RetireClient` (table `client_retirements`) enchaîne, chaque étape
 relançable : `retire.yml` du client (devkit 0.44, approbation de la prod ; sauté si rien n'a
 jamais été déployé), la clé retirée de tous les serveurs (« Autoriser une clé » en
-`revoke`), l'image (l'App ne peut pas : « à faire à la main », avec le lien), le dépôt, puis
+`revoke`), l'image (sans objet s'il n'y en a pas ; sinon l'App ne peut pas la supprimer : « à faire à la main », avec le lien), le dépôt, puis
 les lignes du client ici. La ligne du retrait reste comme trace, listée sous les clients.
 « Abandonner » n'est proposé que si « Retirer le client » n'a jamais été lancé : dès son
 lancement, le staging part sans approbation, et seul « Relancer » mène à un état connu.

@@ -208,6 +208,8 @@ export interface ClientRetirement {
         label: string;
         status: ClientRetirementStepStatus;
         note: string | null;
+        // The GitHub run to approve, while the step waits for it.
+        approval_url: string | null;
     }[];
     failure: string | null;
     can_retry: boolean;
