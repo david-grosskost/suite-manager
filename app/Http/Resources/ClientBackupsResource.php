@@ -3,7 +3,10 @@
 namespace App\Http\Resources;
 
 use App\Enums\BackupKind;
+use App\Enums\StandbySetting;
 use App\Models\BackupSnapshot;
+use App\Models\StandbyPlan;
+use App\Support\Monitoring\BackupBoard;
 use App\Support\Monitoring\ClientBackupsPage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,6 +25,7 @@ final class ClientBackupsResource extends JsonResource
      *     read_at: string|null,
      *     nightly: BackupLightResource,
      *     standby: BackupLightResource,
+     *     standby_applied: array{label: string, reason: string|null},
      *     backups: list<array{id: int, taken_at: string, type_label: string|null, snapshot: string, server: string, kept_on: string|null}>,
      *     copies: list<array{id: int, taken_at: string, type_label: string|null, snapshot: string, server: string, kept_on: string|null}>,
      * }
@@ -33,9 +37,27 @@ final class ClientBackupsResource extends JsonResource
             'read_at' => $this->resource->board->readAt?->toIso8601String(),
             'nightly' => new BackupLightResource($this->resource->lights->nightly),
             'standby' => new BackupLightResource($this->resource->lights->standby),
+            'standby_applied' => $this->applied($this->resource->plan),
             'backups' => $this->dates($this->resource->backups),
             'copies' => $this->dates($this->resource->copies),
         ];
+    }
+
+    /**
+     * What the server does, in the words of the setting.
+     *
+     * @return array{label: string, reason: string|null}
+     */
+    private function applied(?StandbyPlan $plan): array
+    {
+        return match (true) {
+            $plan === null => ['label' => __('clients.standby.applied_unknown'), 'reason' => null],
+            $plan->interval_seconds !== null => ['label' => StandbySetting::intervalLabel($plan->interval_seconds), 'reason' => null],
+            default => [
+                'label' => StandbySetting::Off->label(),
+                'reason' => $plan->disabled_reason === 'off' ? null : BackupBoard::reason($plan->disabled_reason),
+            ],
+        };
     }
 
     /**

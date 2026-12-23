@@ -3,6 +3,7 @@
 namespace App\Support\Monitoring;
 
 use App\Models\BackupSnapshot;
+use App\Models\StandbyPlan;
 use Illuminate\Support\Collection;
 
 /**
@@ -21,5 +22,7 @@ final readonly class ClientBackupsPage
         public Collection $copies,
         /** False: nothing to back up yet. */
         public bool $inProduction,
+        /** What its server says of its standby copy; null: unknown. */
+        public ?StandbyPlan $plan,
     ) {}
 }

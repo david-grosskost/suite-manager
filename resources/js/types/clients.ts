@@ -168,6 +168,21 @@ export interface ClientMailSettings {
     password_set_at: string | null;
 }
 
+// The standby copy chosen for a production (App\Support\Clients\ClientStandbySettings):
+// value and label are GitHub's own when the value is not one of the list.
+export interface ClientStandbySettings {
+    value: string;
+    label: string;
+    known: boolean;
+    updated_at: string | null;
+    environment_exists: boolean;
+}
+
+// With where it stands (App\Enums\StandbyChange).
+export interface ClientStandby extends ClientStandbySettings {
+    change: 'none' | 'pending' | 'checking' | 'blocked' | 'different';
+}
+
 // A client the suite-manager took to production (Passer en prod).
 export interface ClientPromotion {
     at: string;

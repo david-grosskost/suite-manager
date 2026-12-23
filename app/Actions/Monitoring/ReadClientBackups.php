@@ -27,6 +27,7 @@ final class ReadClientBackups
             backups: $backups,
             copies: $copies,
             inProduction: $row->client->deployedVersion !== null || $backups->isNotEmpty() || $copies->isNotEmpty(),
+            plan: $board->plan($row),
         );
     }
 }

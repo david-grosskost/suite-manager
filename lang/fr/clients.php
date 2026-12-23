@@ -426,6 +426,63 @@ return [
         ],
     ],
 
+    // « Réglage de la copie de secours », in the « Sauvegardes » tab: STANDBY_SETTING in GitHub.
+    'standby' => [
+        'title' => 'Réglage de la copie de secours',
+        'chosen' => 'Choisi',
+        'applied' => 'Appliqué par le serveur',
+        'applied_unknown' => 'Inconnu',
+        'updated_at' => 'Modifié le :date',
+        'every_minutes' => 'Toutes les :minutes minutes',
+        'edit' => 'Modifier',
+        'submit' => 'Enregistrer dans GitHub',
+        'field' => 'Fréquence de la copie',
+        'choose' => 'Choisissez…',
+        'help' => 'La prod du client est copiée régulièrement sur un autre serveur, d’où elle peut repartir si le sien tombe en panne. Rangé dans GitHub, environnement production.',
+        'frequency_help' => 'Plus la copie est fréquente, moins on perd de saisies en cas de panne.',
+        'loss' => 'Avec ce choix : au plus :duration de saisies perdues.',
+        'default_help' => 'Avec ce choix, le fichier .env du dépôt du client décide, sinon le serveur (toutes les heures, sauf autre réglage).',
+        'next_deploy' => 'Un changement n’agit qu’au prochain déploiement de la prod. Enregistrer n’en lance aucun.',
+        'deploy_confirm_text' => 'La prod du client est déployée de nouveau, avec son réglage de copie de secours. GitHub attend l’approbation de David.',
+        'no_environment' => 'Le dépôt du client n’a pas encore d’environnement production dans GitHub : le réglage sera possible une fois cet environnement créé.',
+        'unknown_value' => 'Cette valeur, écrite dans GitHub, n’est pas reconnue : le prochain déploiement peut être refusé. Choisissez une fréquence de la liste.',
+        'off_confirm_title' => 'Ne plus copier cette prod ?',
+        'off_confirm_text' => 'Si son serveur tombe en panne, il ne restera que les sauvegardes gardées sur ce même serveur. Les anciennes copies restent sur le serveur de secours.',
+        'settings' => [
+            'default' => 'Réglage du serveur',
+            '15' => 'Tous les quarts d’heure',
+            '30' => 'Toutes les demi-heures',
+            '60' => 'Toutes les heures',
+            '120' => 'Toutes les 2 heures',
+            '240' => 'Toutes les 4 heures',
+            '720' => 'Toutes les 12 heures',
+            '1440' => 'Une fois par jour',
+            'off' => 'Pas de copie',
+        ],
+        'durations' => [
+            '15' => '15 minutes',
+            '30' => '30 minutes',
+            '60' => '1 heure',
+            '120' => '2 heures',
+            '240' => '4 heures',
+            '720' => '12 heures',
+            '1440' => '24 heures',
+        ],
+        'changes' => [
+            'pending' => 'Sera appliqué au prochain déploiement.',
+            'checking' => 'Déployé il y a peu : ce que fait le serveur n’a pas encore été relu.',
+            'blocked' => 'Déployé, mais le serveur ne copie pas cette prod : la raison est donnée ci-dessus. Elle se corrige sur le serveur, avec un développeur.',
+            'different' => 'Déployé, mais le serveur applique autre chose. Cause la plus probable : le dépôt du client utilise une version du devkit trop ancienne pour ce réglage.',
+        ],
+        'errors' => [
+            'busy' => 'Une action, un déménagement ou un retrait est en cours sur ce client : attendez qu’il se termine.',
+        ],
+        'flash' => [
+            'saved' => 'Réglage de la copie de secours enregistré dans GitHub : il agira au prochain déploiement de la prod.',
+            'failed' => 'GitHub n’a pas enregistré le réglage : :reason',
+        ],
+    ],
+
     // « Passer en prod » from a ready demo: the client's repository, then its production.
     'creation' => [
         'title' => 'Passer en prod',

@@ -8,6 +8,7 @@ import ClientBackupsTab from '@/Components/ClientBackupsTab.vue';
 import ClientMoveCard from '@/Components/ClientMoveCard.vue';
 import ClientMoveModal from '@/Components/ClientMoveModal.vue';
 import ClientRetireModal from '@/Components/ClientRetireModal.vue';
+import ClientStandbyCard from '@/Components/ClientStandbyCard.vue';
 import ClientSecurityTab from '@/Components/ClientSecurityTab.vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import FormTab from '@/Components/FormTab.vue';
@@ -26,6 +27,7 @@ import type {
     ClientRetireTargets,
     ClientRunLine,
     ClientSecurityDetails,
+    ClientStandby,
     FromGitHub,
     LocalInstall,
 } from '@/types/clients';
@@ -39,6 +41,7 @@ const props = defineProps<{
         staging: boolean;
         extensions: boolean;
         mail: boolean;
+        standby: boolean;
         move: boolean;
         local_install: boolean;
         retire: boolean;
@@ -59,6 +62,7 @@ const props = defineProps<{
     promotion: ClientPromotion | null;
     // Read from GitHub after the page (items: [] when it could not be).
     mail?: { items: ClientMailSettings | []; error: string | null } | null;
+    standby?: { items: ClientStandby | []; error: string | null } | null;
     releases?: FromGitHub<ClientRelease>;
     runs?: FromGitHub<ClientRunLine>;
 }>();
@@ -73,7 +77,18 @@ const { start, stop } = usePoll(
     { only: ['runs', 'following', 'move', 'client'] },
     { autoStart: inProgress.value, mode: 'rest' },
 );
-watch(inProgress, (isInProgress) => (isInProgress ? start() : stop()));
+watch(inProgress, (isInProgress) => {
+    if (isInProgress) {
+        start();
+    } else {
+        stop();
+
+        // A deployment that ends may have applied the standby setting.
+        if (props.backups) {
+            router.reload({ only: ['standby', 'backups'] });
+        }
+    }
+});
 
 const statusTheme: Record<ClientRunLine['status'], string> = {
     queued: 'secondary',
@@ -99,13 +114,19 @@ const mailSettings = computed<ClientMailSettings | null>(() =>
     props.mail && !Array.isArray(props.mail.items) ? props.mail.items : null,
 );
 
-// « Déployer la version en prod » after a change of the e-mail server: the
-// version deployed again (lot 2's action), else the latest release.
+// « Déployer la version en prod » after a change of the e-mail server or of the
+// standby copy: the version deployed again (lot 2's action), else the latest release.
 const redeployTag = computed(
     () => props.client.deployed?.version ?? props.client.release?.tag ?? null,
 );
 const confirmingRedeploy = ref(false);
+const redeployFor = ref<'mail' | 'standby'>('mail');
 const redeploying = ref(false);
+
+function askRedeploy(setting: 'mail' | 'standby'): void {
+    redeployFor.value = setting;
+    confirmingRedeploy.value = true;
+}
 
 function redeploy(): void {
     if (redeployTag.value === null) {
@@ -439,7 +460,7 @@ function hostOf(url: string): string {
                                         v-if="can.deploy && redeployTag"
                                         type="button"
                                         class="btn btn-outline-secondary"
-                                        @click="confirmingRedeploy = true"
+                                        @click="askRedeploy('mail')"
                                     >
                                         <i class="bi bi-rocket-takeoff me-1" aria-hidden="true"></i>
                                         {{ trans('clients.mail.deploy') }}
@@ -456,7 +477,18 @@ function hostOf(url: string): string {
                     :title="trans('monitoring.backups.title')"
                     icon="bi-archive"
                 >
-                    <ClientBackupsTab :backups="backups" />
+                    <ClientBackupsTab :backups="backups">
+                        <template #setting>
+                            <ClientStandbyCard
+                                :slug="client.slug"
+                                :applied="backups.standby_applied"
+                                :standby="standby"
+                                :can-edit="can.standby"
+                                :can-redeploy="can.deploy && redeployTag !== null"
+                                @redeploy="askRedeploy('standby')"
+                            />
+                        </template>
+                    </ClientBackupsTab>
                 </FormTab>
 
                 <FormTab id="security" :title="trans('clients.scans.tab')" icon="bi-shield-check">
@@ -664,7 +696,7 @@ function hostOf(url: string): string {
         <ConfirmModal
             :open="confirmingRedeploy"
             :title="trans('clients.mail.deploy_confirm_title', { tag: redeployTag ?? '' })"
-            :text="trans('clients.mail.deploy_confirm_text')"
+            :text="trans(`clients.${redeployFor}.deploy_confirm_text`)"
             :processing="redeploying"
             @close="confirmingRedeploy = false"
             @confirm="redeploy"

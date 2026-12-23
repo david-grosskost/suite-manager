@@ -38,6 +38,8 @@ enum PermissionName: string
     case InstallClientExtensions = 'clients.extensions';
     /** Set a client's mail server (its SMTP settings in GitHub). */
     case ManageClientMail = 'clients.mail';
+    /** Choose how often a client's production is copied to its standby server (its STANDBY_SETTING in GitHub). */
+    case ManageClientStandby = 'clients.standby';
     /** Move a client's production or staging to other servers (« Modifier l'emplacement sur les serveurs »). */
     case MoveClients = 'clients.move';
     /** « Scanner maintenant »: look for known vulnerabilities in the image a client's production runs. */

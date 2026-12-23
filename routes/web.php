@@ -10,6 +10,7 @@ use App\Http\Controllers\ClientMailController;
 use App\Http\Controllers\ClientMoveController;
 use App\Http\Controllers\ClientRetirementController;
 use App\Http\Controllers\ClientScanController;
+use App\Http\Controllers\ClientStandbyController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DemoExtensionController;
 use App\Http\Controllers\DemoUpdateController;
@@ -107,6 +108,11 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:clients.mail')->group(function () {
             Route::get('/{slug}/mail', [ClientMailController::class, 'edit'])->name('mail.edit')->where('slug', ClientState::SLUG_PATTERN);
             Route::put('/{slug}/mail', [ClientMailController::class, 'update'])->name('mail.update')->where('slug', ClientState::SLUG_PATTERN);
+        });
+
+        Route::middleware('permission:clients.standby')->group(function () {
+            Route::get('/{slug}/standby', [ClientStandbyController::class, 'edit'])->name('standby.edit')->where('slug', ClientState::SLUG_PATTERN);
+            Route::put('/{slug}/standby', [ClientStandbyController::class, 'update'])->name('standby.update')->where('slug', ClientState::SLUG_PATTERN);
         });
 
         Route::middleware('permission:clients.move')->group(function () {
