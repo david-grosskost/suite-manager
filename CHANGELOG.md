@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.2.0](https://github.com/david-grosskost/suite-manager/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* abandon a stopped move or retirement, erase old pending keys ([bf72c08](https://github.com/david-grosskost/suite-manager/commit/bf72c088a5fbb6f3b7f1567b5789136daf606433))
+* abandon a stopped move or retirement, show client names ([7d7e435](https://github.com/david-grosskost/suite-manager/commit/7d7e4355edb9a6f58a9f4eebc2a20b83cf482b39))
+* add extensions to a ready demo ([b642746](https://github.com/david-grosskost/suite-manager/commit/b642746afcecc09a808a9131513dc1fd2db0070f))
+* add extensions to a ready demo ([64cbc3c](https://github.com/david-grosskost/suite-manager/commit/64cbc3c6e56c060ad89896441d7d61b912b447db))
+* check a server without reloading its page ([4c4c52a](https://github.com/david-grosskost/suite-manager/commit/4c4c52a324d74f4aec880bc47f050e544c49e16f))
+* check a server's projects when deleting it, not in the list ([37b3da2](https://github.com/david-grosskost/suite-manager/commit/37b3da21aeb72dd81b0050b77f4cc1db4ca36f13))
+* check and delete servers without reloading the page ([b13c435](https://github.com/david-grosskost/suite-manager/commit/b13c435fdd9bf6571d7dcac3c8d8b525ceca2c35))
+* choose the standby copy of each client ([#62](https://github.com/david-grosskost/suite-manager/issues/62)) ([21e67ce](https://github.com/david-grosskost/suite-manager/commit/21e67cea82e1a4c22b5253dd4fcd5a090d9151d2))
+* delete servers with nothing installed instead of retiring them ([0c19cd6](https://github.com/david-grosskost/suite-manager/commit/0c19cd645c1934d7863f1e87181c813c2f52baf5))
+* delete servers with nothing installed instead of retiring them ([743a9e1](https://github.com/david-grosskost/suite-manager/commit/743a9e1b40d4c3b5a36cc66c4fb73203201b6745))
+* fast clients list from snapshots, client page in tabs ([bd07baf](https://github.com/david-grosskost/suite-manager/commit/bd07baff666758e48a202d379058a34c9442a136))
+* group the sidebar menu and gather the configuration pages ([549802c](https://github.com/david-grosskost/suite-manager/commit/549802ce18d696780347db4c1dffd3971b3d21e4))
+* group the sidebar menu and gather the configuration pages ([9a2d598](https://github.com/david-grosskost/suite-manager/commit/9a2d5982ec4fcfb5ee3e047d50ca15bf663ff413))
+* keep the extensions in the database, read from GitHub ([1ad05ff](https://github.com/david-grosskost/suite-manager/commit/1ad05ffd7d71a8ef1e7b00705be421bff4a08ff0))
+* keep the extensions in the database, read from GitHub ([e420257](https://github.com/david-grosskost/suite-manager/commit/e420257ac2f87d6e9f43d2559169b41eec00d557))
+* let a server name its standby server ([3629f53](https://github.com/david-grosskost/suite-manager/commit/3629f533bff246074fc746501156f7ff723918c0))
+* monitoring page and alerts (Grafana) ([#60](https://github.com/david-grosskost/suite-manager/issues/60)) ([cda00ab](https://github.com/david-grosskost/suite-manager/commit/cda00ab64515af36f2b0ba847765aa7a6a52d986))
+* move a client's production or staging to other servers ([2bd1acf](https://github.com/david-grosskost/suite-manager/commit/2bd1acf3d28f164ba735bbfd99a9ceb48f03aa4c))
+* move a client's production or staging to other servers ([e633133](https://github.com/david-grosskost/suite-manager/commit/e633133c5416b8dbe9ca2608f70b6e9e94dfc524))
+* push notification when a demo is ready or failed ([8d6e7b2](https://github.com/david-grosskost/suite-manager/commit/8d6e7b25f613b88781b197a57cd6af909204e4be))
+* read the clients list from snapshots refreshed in background ([266e863](https://github.com/david-grosskost/suite-manager/commit/266e863227af75adb9dca54157b68fb8dbcb1bfd))
+* regroup the demo page and form into clearer cards ([5a5e65e](https://github.com/david-grosskost/suite-manager/commit/5a5e65e0b73a76516c27f609ff7b84e97678dfbc))
+* regroup the demo page and form into clearer cards ([be3acc4](https://github.com/david-grosskost/suite-manager/commit/be3acc4912df8dec7832cbacd0f2db55f1d5b3ad))
+* retire a client from the servers, GitHub and the suite-manager ([785a8b8](https://github.com/david-grosskost/suite-manager/commit/785a8b84ddf69f66ca99088f504f75b01273441f))
+* retire a client from the servers, GitHub and the suite-manager ([d36f1a9](https://github.com/david-grosskost/suite-manager/commit/d36f1a9f217e910162d7fb6999d4f4ee989938a9))
+* save extension settings without reloading the list ([0fbbc30](https://github.com/david-grosskost/suite-manager/commit/0fbbc30611d0b99d619a8bfd32098b34b60767cf))
+* save extension settings without reloading the list ([bb1ac92](https://github.com/david-grosskost/suite-manager/commit/bb1ac926b18aac37885faeea5e0e0f0a5cc2bca9))
+* send a push notification when a demo is ready or failed ([5211b4f](https://github.com/david-grosskost/suite-manager/commit/5211b4faca418eab245b2fa347f9f7a487701b2d))
+* set the demos' sales account from the Suite Manager ([c2ed35a](https://github.com/david-grosskost/suite-manager/commit/c2ed35ae943c2f8f076fd49df2c35267ca5e85e0))
+* set the demos' sales account from the Suite Manager ([8247368](https://github.com/david-grosskost/suite-manager/commit/82473685d1b7bd0220b84ae4e89e2fa05ccd9a7f))
+* show the backups and the standby copies ([#61](https://github.com/david-grosskost/suite-manager/issues/61)) ([2212108](https://github.com/david-grosskost/suite-manager/commit/22121087b8e4f82cd5557e61ea0f95517d810389))
+* show the command installing a client or a demo locally ([18e448f](https://github.com/david-grosskost/suite-manager/commit/18e448ffc07d406ed9c0513681113a3f79a86c66))
+* show the command installing a client or a demo locally ([bc60373](https://github.com/david-grosskost/suite-manager/commit/bc60373fe4477667fb7a0b58e44e0023abcafdb3))
+* update a demo to the latest version of the core ([5f4424f](https://github.com/david-grosskost/suite-manager/commit/5f4424f3053f8383a41f542f63502ef6d0337bac))
+* update a demo to the latest version of the core ([dc633c3](https://github.com/david-grosskost/suite-manager/commit/dc633c3a5059dd27b7c9a50f921b6ee976db413c))
+* weekly vulnerability scans of the clients ([#59](https://github.com/david-grosskost/suite-manager/issues/59)) ([8e16250](https://github.com/david-grosskost/suite-manager/commit/8e16250afc1b5520551e61f6d37b205df536fbe1))
+
+
+### Bug Fixes
+
+* **deps:** update league/commonmark to 2.11.1 (security) ([b5a8a71](https://github.com/david-grosskost/suite-manager/commit/b5a8a7194512745d96e62684f23051160ca82a2a))
+* local install and client retirement after the first trials ([#58](https://github.com/david-grosskost/suite-manager/issues/58)) ([8110201](https://github.com/david-grosskost/suite-manager/commit/81102019155523249350059020fcd00f569db19f))
+* say the sales password is stored encrypted in GitHub ([80e2551](https://github.com/david-grosskost/suite-manager/commit/80e255107ca0fd32977f2dc8d4ecb60d15f52afc))
+* say which extension preference was saved ([22ef02d](https://github.com/david-grosskost/suite-manager/commit/22ef02d320c62c0edd8c923c817b598e19c0fa4b))
+* show every toast, even the same message twice ([ad57fa4](https://github.com/david-grosskost/suite-manager/commit/ad57fa46e999a4d83a8643ec2cefd3e1f5e2cf8e))
+* show the client's name instead of its slug in the action pages ([615c26b](https://github.com/david-grosskost/suite-manager/commit/615c26b1da1eec4bec4ed6d4e13083782d7a2b0d))
+* show the last deployed version, not main from extensions ([cf54ccf](https://github.com/david-grosskost/suite-manager/commit/cf54ccf71c718f552c31983f5c49956f07d0291b))
+* stack hosting and data cards on the demo's technical tab ([c056ef5](https://github.com/david-grosskost/suite-manager/commit/c056ef5b8a879f3c32e38375ab4ddc78db4d3623))
+* wait for a client's first version at 1.0.0 ([eb82732](https://github.com/david-grosskost/suite-manager/commit/eb82732ebdded3da76a91473ac985ecd0ccbba5d))
+* wait for a client's first version at 1.0.0 ([4135cb2](https://github.com/david-grosskost/suite-manager/commit/4135cb24a4b3d16b42ab089c126157ec3b391e60))
+* write a new deploy key only once the servers accept it ([fba39d5](https://github.com/david-grosskost/suite-manager/commit/fba39d562bd19fbc1e25306d1a4fc66fb306837f))
+* write an accepted pending key in GitHub before erasing it ([16d25b4](https://github.com/david-grosskost/suite-manager/commit/16d25b40914fa49562410f90460f9696324250de))
+
 ## 0.1.0 (2026-12-17)
 
 
