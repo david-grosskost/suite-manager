@@ -11,6 +11,7 @@ use App\Actions\Clients\Move\ListMoveOptions;
 use App\Actions\Clients\Move\StartClientMove;
 use App\Actions\Clients\RefreshClients;
 use App\Actions\Clients\Scan\ReadClientScans;
+use App\Actions\Monitoring\ReadMonitoring;
 use App\Enums\PermissionName;
 use App\Http\Requests\Clients\ClientListRequest;
 use App\Http\Resources\ClientCreationResource;
@@ -20,6 +21,7 @@ use App\Http\Resources\ClientRetirementResource;
 use App\Http\Resources\ClientRunResource;
 use App\Http\Resources\ClientSecurityResource;
 use App\Http\Resources\ReleaseResource;
+use App\Http\Resources\SiteLightResource;
 use App\Models\Client;
 use App\Models\ClientMove;
 use App\Models\ClientRetirement;
@@ -100,6 +102,7 @@ final class ClientController extends Controller
         ReadClientMail $readMail,
         ListMoveOptions $moveOptions,
         ReadClientScans $readScans,
+        ReadMonitoring $readMonitoring,
     ): Response {
         $creation = Client::query()->inCreation()->where('slug', $slug)->first();
 
@@ -121,6 +124,7 @@ final class ClientController extends Controller
         $user = $request->user();
         $canMail = $user?->hasPermission(PermissionName::ManageClientMail) === true;
         $canMove = $user?->hasPermission(PermissionName::MoveClients) === true;
+        $canMonitor = $user?->hasPermission(PermissionName::ViewMonitoring) === true;
         $canInstallLocally = $user?->hasPermission(PermissionName::LocalInstall) === true;
         $row = $servers->row($client);
         $promoted = Client::query()->where('repository', $client->repository)->whereNotNull('promoted_at')->with(['productionServer', 'demo'])->first();
@@ -136,6 +140,10 @@ final class ClientController extends Controller
             },
             // Its latest scans, read again while one runs.
             'security' => fn (): ClientSecurityResource => new ClientSecurityResource($readScans->handle($client)),
+            // The light of the monitoring page.
+            'monitoring' => fn (): ?SiteLightResource => $canMonitor
+                ? new SiteLightResource($readMonitoring->handle()->client($client->slug(), $row->name()))
+                : null,
             'moveOptions' => $canMove ? $moveOptions->handle($row) : null,
             'can' => [
                 'deploy' => $user?->hasPermission(PermissionName::DeployClients) === true,

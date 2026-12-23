@@ -18,6 +18,8 @@ enum PermissionName: string
     /** « Mettre à jour » a ready demo to the latest version of the core. */
     case UpdateDemos = 'demos.update';
     case ManageServers = 'servers.manage';
+    /** Hébergement › Surveillance: the state of the servers and the sites, and the alerts. */
+    case ViewMonitoring = 'monitoring.view';
     case ManageUsers = 'users.manage';
     case ManageRepositories = 'repositories.manage';
     /** Projets › Configuration › « Compte commercial des démos »: the account created in every new demo. */

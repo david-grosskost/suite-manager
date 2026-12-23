@@ -55,6 +55,15 @@ return [
         'consumer_key' => env('OVH_CONSUMER_KEY'),
     ],
 
+    // The monitoring of the servers and the sites (make monitoring@token on
+    // the server prints these three). Empty: the page says it is not set up.
+    'grafana' => [
+        'url' => env('GRAFANA_URL'),
+        'token' => env('GRAFANA_TOKEN'),
+        // Sent by Grafana with each of its calls (POST /webhooks/grafana).
+        'webhook_secret' => env('GRAFANA_WEBHOOK_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -78,3 +78,11 @@ Schedule::command('clients:scan')
     ->hourlyAt(7)
     ->environments(['production'])
     ->withoutOverlapping();
+
+// The state of the servers and the sites and the alerts, read in Grafana and
+// recorded for the pages. In production only, like the other readings: in
+// local, « Actualiser » in the page.
+Schedule::command('monitoring:refresh')
+    ->everyMinute()
+    ->environments(['production'])
+    ->withoutOverlapping();

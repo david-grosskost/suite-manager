@@ -21,6 +21,7 @@ declare module '@inertiajs/core' {
                     create_demos: boolean;
                     manage_users: boolean;
                     manage_servers: boolean;
+                    view_monitoring: boolean;
                     manage_extensions: boolean;
                     manage_repositories: boolean;
                     manage_sales_account: boolean;

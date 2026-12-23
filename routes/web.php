@@ -15,6 +15,7 @@ use App\Http\Controllers\DemoExtensionController;
 use App\Http\Controllers\DemoUpdateController;
 use App\Http\Controllers\ExtensionController;
 use App\Http\Controllers\HostingProviderController;
+use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RepositorySettingsController;
@@ -172,6 +173,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [HostingProviderController::class, 'store'])->name('store');
         Route::get('/{hosting_provider}/edit', [HostingProviderController::class, 'edit'])->name('edit');
         Route::put('/{hosting_provider}', [HostingProviderController::class, 'update'])->name('update');
+    });
+
+    Route::middleware('permission:monitoring.view')->prefix('monitoring')->name('monitoring.')->group(function () {
+        Route::get('/', [MonitoringController::class, 'index'])->name('index');
+        Route::post('/refresh', [MonitoringController::class, 'refresh'])->middleware('throttle:10,1')->name('refresh');
     });
 
     // Projets › Configuration: one page, one tab per screen (GitHub repositories,

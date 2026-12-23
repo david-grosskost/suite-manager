@@ -444,6 +444,39 @@ Sans ces lignes, la card affiche « Pas encore configurées sur le Suite Manager
 n'est envoyé. Un navigateur qui a retiré son autorisation est oublié au premier envoi
 refusé.
 
+## Surveillance
+
+La page **Hébergement › Surveillance** montre ce que dit Grafana. À faire après
+l'installation de la surveillance sur les serveurs (dépôt `server`,
+`docs/surveillance.md`). Sur le VPS OVH :
+
+```bash
+cd /srv/server && make monitoring@token     # crée le jeton et dit quoi coller
+cd /srv/suite-manager && nano .env          # coller les trois lignes
+make app@start                              # recrée les conteneurs avec le nouveau .env
+```
+
+| Ligne | Valeur |
+|---|---|
+| `GRAFANA_URL` | l'adresse publique de Grafana, `https://grafana.david-grosskost.fr` |
+| `GRAFANA_TOKEN` | le jeton en lecture seule : secret |
+| `GRAFANA_WEBHOOK_SECRET` | ce que Grafana envoie pour prouver que l'appel vient de lui : secret |
+
+Sans les deux premières, la page dit que la surveillance n'est pas configurée, et rien
+d'autre ne change. Sans la troisième, les appels de Grafana sont refusés : pas de
+notification push. Pour en recevoir, un administrateur active les notifications sur **Mon
+profil** (voir plus haut).
+
+L'adresse d'un serveur, dans **Hébergement › Serveurs**, doit être la même que
+`MONITORING_SERVER` dans `/srv/server/.env` sur ce serveur (son nom complet, pas son IP) :
+sinon il apparaît deux fois, dont une « inconnu ».
+
+| Problème | Que faire |
+|---|---|
+| Tout est « inconnu » | la page dit pourquoi. « refuse le jeton » : `make monitoring@token RENEW=1`, puis recoller. « ne répond pas » : `make monitoring@status` dans `/srv/server` |
+| « Le dernier relevé a plus de 5 minutes » | `make app@logs SERVICE=scheduler` |
+| Pas de notification push | `cd /srv/server && make monitoring@test`, puis `make app@logs SERVICE=queue` dans `/srv/suite-manager` |
+
 ## Déménager un client
 
 « Modifier l'emplacement sur les serveurs », sur la fiche d'un client, lance dans son

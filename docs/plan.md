@@ -466,11 +466,31 @@ pas : on les ajoutera avec leur écran.
   - Serveurs
   - Hébergeurs
   - *Configuration et Ansible*
-  - *Surveillance*
+  - Surveillance (23 décembre 2026, voir plus bas)
 - **Administration**
   - Utilisateurs
   - *Groupes d'utilisateurs*
   - *Gestion des droits*
+
+## Surveillance (23 décembre 2026)
+
+**Hébergement › Surveillance** (permission `monitoring.view`, donnée à tous les rôles) :
+l'état des serveurs et des prods, et les alertes en cours. Grafana tourne à part, installé
+par le dépôt `server` (`docs/surveillance.md` là-bas) ; le Suite Manager le lit par son
+adresse publique, avec un jeton en lecture seule.
+
+- **Lecture** : `php artisan monitoring:refresh`, chaque minute en production seulement ;
+  « Actualiser » dans la page, partout. Deux requêtes, enregistrées dans `monitored_servers`,
+  `monitored_sites` et `monitoring_alerts` : les pages ne lisent jamais Grafana.
+- **Quatre états**, toujours avec une icône et un texte : tout va bien, attention, problème,
+  inconnu. Dernière lecture en échec, ou données de plus de 5 minutes : tout est « inconnu ».
+- Un serveur est reconnu par son **adresse** (`Server.host`, l'adresse complète et non l'IP),
+  un client par son **slug**. Ce que Grafana seul connaît est affiché sans lien.
+- Le même voyant est sur la fiche d'un serveur et sur celle d'un client.
+- **Notifications** : Grafana appelle `POST /webhooks/grafana` (secret dans l'en-tête
+  `Authorization`, 60 appels par minute au plus, traité dans la file d'attente). Les
+  administrateurs actifs et abonnés reçoivent une notification push au début d'une alerte
+  **critique** et une à la fin, jamais deux fois la même.
 
 ## Hébergeurs et serveurs (17 décembre 2026)
 

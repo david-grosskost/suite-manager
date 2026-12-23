@@ -14,6 +14,7 @@ return [
         'hosting' => 'Hébergement',
         'servers' => 'Serveurs',
         'hosting_providers' => 'Hébergeurs',
+        'monitoring' => 'Surveillance',
         'administration' => 'Administration',
         'users' => 'Utilisateurs',
     ],
