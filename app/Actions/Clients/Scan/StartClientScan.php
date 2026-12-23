@@ -38,6 +38,7 @@ final class StartClientScan
     public function __construct(
         private readonly LaunchWorkflow $launchWorkflow,
         private readonly CloseAbandonedScans $closeAbandoned,
+        private readonly PruneClientScans $prune,
         private readonly Cache $cache,
     ) {}
 
@@ -90,6 +91,7 @@ final class StartClientScan
             $lock?->release();
         }
 
+        $this->prune->handle($client->repository);
         FollowClientScan::dispatch($scan);
 
         return $scan;

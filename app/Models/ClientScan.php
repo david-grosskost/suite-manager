@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\ClientScanFailure;
 use App\Enums\ClientScanStatus;
 use App\Http\Integrations\GitHub\Data\Repository;
+use App\Support\Clients\ClientState;
 use Database\Factories\ClientScanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -26,11 +28,14 @@ use Illuminate\Support\Carbon;
  * @property int|null $run_id
  * @property string|null $run_url
  * @property ClientScanStatus $status
+ * @property ClientScanFailure|null $failure why a failed scan has no result
+ * @property int|null $critical_count the critical vulnerabilities of a valid result
+ * @property array{scanned_at: string, os: array{critical: int, high: int}, libraries: array{critical: int, high: int}, critical: list<array{id: string, package: string, installed: string, fixed: string, title: string}>}|null $report of a valid result (ScanReport)
  * @property Carbon|null $finished_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
-#[Fillable(['repository', 'version', 'user_id', 'run_id', 'run_url', 'status', 'finished_at'])]
+#[Fillable(['repository', 'version', 'user_id', 'run_id', 'run_url', 'status', 'failure', 'critical_count', 'report', 'finished_at'])]
 class ClientScan extends Model
 {
     /**
@@ -52,6 +57,9 @@ class ClientScan extends Model
         return [
             'run_id' => 'integer',
             'status' => ClientScanStatus::class,
+            'failure' => ClientScanFailure::class,
+            'critical_count' => 'integer',
+            'report' => 'array',
             'finished_at' => 'datetime',
         ];
     }
@@ -73,6 +81,36 @@ class ClientScan extends Model
     protected function running(Builder $query): void
     {
         $query->where('status', ClientScanStatus::Running);
+    }
+
+    /**
+     * Those whose verdict says something about the image.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function valid(Builder $query): void
+    {
+        $query->whereIn('status', ClientScanStatus::valid());
+    }
+
+    /**
+     * The identifiers of the critical vulnerabilities found (CVE-…).
+     *
+     * @return list<string>
+     */
+    public function criticalIds(): array
+    {
+        return array_values(array_unique(array_column($this->report['critical'] ?? [], 'id')));
+    }
+
+    /**
+     * The client, as last read in GitHub.
+     */
+    public function clientState(): ClientState
+    {
+        return ClientSnapshot::query()->where('repository', $this->repository)->first()?->toState()
+            ?? new ClientState($this->repository, "https://github.com/{$this->gitHubRepository()->owner}/{$this->repository}");
     }
 
     public function gitHubRepository(): Repository

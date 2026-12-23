@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ClientScanFailure;
 use App\Enums\ClientScanStatus;
 use App\Models\ClientScan;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -36,6 +37,26 @@ class ClientScanFactory extends Factory
      */
     public function failed(): static
     {
-        return $this->state(fn (): array => ['status' => ClientScanStatus::Failed, 'finished_at' => now()]);
+        return $this->state(fn (): array => ['status' => ClientScanStatus::Failed, 'failure' => ClientScanFailure::Missing, 'finished_at' => now()]);
+    }
+
+    /**
+     * Over, with these critical vulnerabilities (none: a clean image).
+     */
+    public function found(string ...$ids): static
+    {
+        return $this->state(fn (): array => [
+            'status' => $ids === [] ? ClientScanStatus::Clean : ClientScanStatus::Critical,
+            'critical_count' => count($ids),
+            'report' => [
+                'scanned_at' => now()->format('Y-m-d\\TH:i:s\\Z'),
+                'os' => ['critical' => count($ids), 'high' => 43],
+                'libraries' => ['critical' => 1, 'high' => 13],
+                'critical' => array_map(fn (string $id): array => [
+                    'id' => $id, 'package' => 'libssl3', 'installed' => '3.0.1', 'fixed' => '3.0.2', 'title' => 'openssl: a flaw',
+                ], array_values($ids)),
+            ],
+            'finished_at' => now(),
+        ]);
     }
 }
