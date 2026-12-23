@@ -587,7 +587,7 @@ describe('the clients list', function (): void {
         expect(securityInList())->toBe($expected);
     })->with([
         'never scanned' => [fn () => null, ['state' => 'never', 'label' => 'Jamais scanné', 'former' => null]],
-        'clean' => [fn () => ClientScan::factory()->found()->create(), ['state' => 'clean', 'label' => 'Aucune faille critique', 'former' => null]],
+        'clean' => [fn () => ClientScan::factory()->found()->create(), ['state' => 'clean', 'label' => 'Aucune faille critique du système', 'former' => null]],
         'one' => [fn () => ClientScan::factory()->found('CVE-2026-1')->create(), ['state' => 'critical', 'label' => '1 faille critique', 'former' => null]],
         'running after a result' => [function (): void {
             ClientScan::factory()->found('CVE-2026-1', 'CVE-2026-2')->create();
@@ -596,7 +596,7 @@ describe('the clients list', function (): void {
         'failed after a result' => [function (): void {
             ClientScan::factory()->found()->create();
             ClientScan::factory()->failed()->create();
-        }, ['state' => 'failed', 'label' => 'Dernier scan en échec', 'former' => 'Dernier résultat : Aucune faille critique (28/12/2026)']],
+        }, ['state' => 'failed', 'label' => 'Dernier scan en échec', 'former' => 'Dernier résultat : Aucune faille critique du système (28/12/2026)']],
     ]);
 
     it('reads as many queries for ten clients as for one, and nothing in GitHub', function (): void {

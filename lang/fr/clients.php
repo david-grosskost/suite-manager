@@ -130,7 +130,7 @@ return [
         'light' => [
             'never' => 'Jamais scanné',
             'running' => 'Scan en cours',
-            'clean' => 'Aucune faille critique',
+            'clean' => 'Aucune faille critique du système',
             'critical' => '{1} :count faille critique|[2,*] :count failles critiques',
             'failed' => 'Dernier scan en échec',
             'lost' => 'Dernier scan non suivi',
