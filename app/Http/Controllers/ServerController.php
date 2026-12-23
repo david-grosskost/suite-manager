@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Monitoring\ReadMonitoring;
+use App\Actions\Monitoring\ReadServerBackups;
 use App\Actions\Servers\CheckServerReachability;
 use App\Actions\Servers\CreateServer;
 use App\Actions\Servers\DeleteServer;
@@ -13,6 +14,7 @@ use App\Enums\PermissionName;
 use App\Http\Requests\Servers\ServerListRequest;
 use App\Http\Requests\Servers\StoreServerRequest;
 use App\Http\Requests\Servers\UpdateServerRequest;
+use App\Http\Resources\ServerBackupsResource;
 use App\Http\Resources\ServerLightResource;
 use App\Http\Resources\ServerResource;
 use App\Models\HostingProvider;
@@ -85,7 +87,7 @@ final class ServerController extends Controller
     /**
      * The edit form.
      */
-    public function edit(Request $request, Server $server, ReadServerInstallations $readInstallations, ReadMonitoring $readMonitoring): Response
+    public function edit(Request $request, Server $server, ReadServerInstallations $readInstallations, ReadMonitoring $readMonitoring, ReadServerBackups $readBackups): Response
     {
         Gate::authorize('update', $server);
 
@@ -97,6 +99,8 @@ final class ServerController extends Controller
             'standbyServers' => $this->standbyOptions($server),
             // The light of the monitoring page.
             'monitoring' => $canMonitor ? new ServerLightResource($readMonitoring->handle()->server($server)) : null,
+            // What it backs up, and copies elsewhere.
+            'backups' => $canMonitor ? new ServerBackupsResource($readBackups->handle($server)) : null,
             // Read in GitHub (the productions): after the page.
             'installations' => Inertia::defer(fn (): array => $readInstallations->handle(collect([$server]))[$server->id]->toArray()),
         ]);

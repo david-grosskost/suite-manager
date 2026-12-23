@@ -4,6 +4,7 @@ import { Deferred, Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
+import ClientBackupsTab from '@/Components/ClientBackupsTab.vue';
 import ClientMoveCard from '@/Components/ClientMoveCard.vue';
 import ClientMoveModal from '@/Components/ClientMoveModal.vue';
 import ClientRetireModal from '@/Components/ClientRetireModal.vue';
@@ -28,7 +29,7 @@ import type {
     FromGitHub,
     LocalInstall,
 } from '@/types/clients';
-import type { SiteLight } from '@/types/monitoring';
+import type { ClientBackups, SiteLight } from '@/types/monitoring';
 
 const props = defineProps<{
     client: Client;
@@ -46,6 +47,7 @@ const props = defineProps<{
     security: ClientSecurityDetails;
     // Null without monitoring.view.
     monitoring: SiteLight | null;
+    backups: ClientBackups | null;
     // « Retirer le client » (null without clients.retire), and one under way.
     retireTargets: ClientRetireTargets | null;
     retirementId: number | null;
@@ -446,6 +448,15 @@ function hostOf(url: string): string {
                             </Deferred>
                         </LteCard>
                     </div>
+                </FormTab>
+
+                <FormTab
+                    v-if="backups"
+                    id="backups"
+                    :title="trans('monitoring.backups.title')"
+                    icon="bi-archive"
+                >
+                    <ClientBackupsTab :backups="backups" />
                 </FormTab>
 
                 <FormTab id="security" :title="trans('clients.scans.tab')" icon="bi-shield-check">

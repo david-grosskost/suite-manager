@@ -23,6 +23,7 @@ final class SiteLightResource extends JsonResource
      *     server: string|null,
      *     duration_ms: int|null,
      *     certificate_days: int|null,
+     *     backup: array{state: string, label: string}|null,
      * }
      */
     public function toArray(Request $request): array
@@ -36,6 +37,10 @@ final class SiteLightResource extends JsonResource
             'server' => $this->resource->measures?->server,
             'duration_ms' => $this->resource->measures?->duration_ms,
             'certificate_days' => $this->resource->measures?->certificate_days,
+            'backup' => $this->resource->backup === null ? null : [
+                'state' => $this->resource->backup->value,
+                'label' => $this->resource->backup->label(),
+            ],
         ];
     }
 }

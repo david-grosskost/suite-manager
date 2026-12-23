@@ -469,12 +469,18 @@ profil** (voir plus haut).
 
 L'adresse d'un serveur, dans **Hébergement › Serveurs**, doit être la même que
 `MONITORING_SERVER` dans `/srv/server/.env` sur ce serveur (son nom complet, pas son IP) :
-sinon il apparaît deux fois, dont une « inconnu ».
+sinon il apparaît deux fois, dont une « inconnu ». Même chose pour les sauvegardes, et pour
+`STANDBY_HOST`, qui donne le nom du serveur où une copie est gardée.
+
+Les **sauvegardes** et les copies de secours sont lues par le même chemin, sans réglage de plus.
+Un serveur dont la surveillance est déjà installée doit d'abord être mis à jour (dépôt `server`,
+`docs/sauvegardes.md`, « Dans le Suite Manager »).
 
 | Problème | Que faire |
 |---|---|
 | Tout est « inconnu » | la page dit pourquoi. « refuse le jeton » : `make monitoring@token RENEW=1`, puis recoller. « ne répond pas » : `make monitoring@status` dans `/srv/server` |
 | « Le dernier relevé a plus de 5 minutes » | `make app@logs SERVICE=scheduler` |
+| Sauvegardes « inconnu » alors que les sites vont bien | sur le serveur concerné : `cd /srv/server && make monitoring@backups FORCE=1`, puis « Actualiser » |
 | Pas de notification push | `cd /srv/server && make monitoring@test`, puis `make app@logs SERVICE=queue` dans `/srv/suite-manager` |
 
 ## Déménager un client

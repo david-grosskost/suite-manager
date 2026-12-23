@@ -4,6 +4,7 @@ import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
+import BackupLight from '@/Components/BackupLight.vue';
 import MonitoringLight from '@/Components/MonitoringLight.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { certificate, milliseconds, percentage } from '@/monitoring';
@@ -245,6 +246,7 @@ function dateTime(date: string): string {
                                     <th scope="col">
                                         {{ trans('monitoring.sites.certificate') }}
                                     </th>
+                                    <th scope="col">{{ trans('monitoring.sites.backup') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -289,6 +291,14 @@ function dateTime(date: string): string {
                                     </td>
                                     <td>{{ milliseconds(site.duration_ms) }}</td>
                                     <td>{{ certificate(site.certificate_days) }}</td>
+                                    <td>
+                                        <BackupLight
+                                            v-if="site.backup"
+                                            :state="site.backup.state"
+                                            :label="site.backup.label"
+                                        />
+                                        <span v-else>–</span>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>

@@ -11,9 +11,11 @@ use App\Actions\Clients\Move\ListMoveOptions;
 use App\Actions\Clients\Move\StartClientMove;
 use App\Actions\Clients\RefreshClients;
 use App\Actions\Clients\Scan\ReadClientScans;
+use App\Actions\Monitoring\ReadClientBackups;
 use App\Actions\Monitoring\ReadMonitoring;
 use App\Enums\PermissionName;
 use App\Http\Requests\Clients\ClientListRequest;
+use App\Http\Resources\ClientBackupsResource;
 use App\Http\Resources\ClientCreationResource;
 use App\Http\Resources\ClientMoveResource;
 use App\Http\Resources\ClientResource;
@@ -103,6 +105,7 @@ final class ClientController extends Controller
         ListMoveOptions $moveOptions,
         ReadClientScans $readScans,
         ReadMonitoring $readMonitoring,
+        ReadClientBackups $readBackups,
     ): Response {
         $creation = Client::query()->inCreation()->where('slug', $slug)->first();
 
@@ -144,6 +147,8 @@ final class ClientController extends Controller
             'monitoring' => fn (): ?SiteLightResource => $canMonitor
                 ? new SiteLightResource($readMonitoring->handle()->client($client->slug(), $row->name()))
                 : null,
+            // Its backups and its standby copies, as last published.
+            'backups' => fn (): ?ClientBackupsResource => $canMonitor ? new ClientBackupsResource($readBackups->handle($row)) : null,
             'moveOptions' => $canMove ? $moveOptions->handle($row) : null,
             'can' => [
                 'deploy' => $user?->hasPermission(PermissionName::DeployClients) === true,
