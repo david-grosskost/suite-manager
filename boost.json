@@ -9,9 +9,11 @@
     "sail": false,
     "skills": [
         "infer-conventions",
+        "fortify-development",
         "laravel-best-practices",
         "testing-best-practices",
         "wayfinder-development",
+        "ai-sdk-development",
         "inertia-vue-development",
         "adminlte-pages",
         "business-actions",
