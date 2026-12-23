@@ -10,8 +10,6 @@ use UnexpectedValueException;
  */
 final readonly class Measures
 {
-    private const int LABEL_LENGTH = 255;
-
     /**
      * @param  list<array{host: string, up: bool|null, cpu: float|null, memory: float|null, disk: float|null}>  $servers
      * @param  list<array{address: string, server: string, client: string|null, environment: string|null, up: bool|null, duration_ms: int|null, certificate_days: int|null}>  $sites
@@ -23,31 +21,16 @@ final readonly class Measures
      */
     public static function fromPrometheus(mixed $answer): self
     {
-        $data = is_array($answer) && ($answer['status'] ?? null) === 'success' && is_array($answer['data'] ?? null) ? $answer['data'] : [];
-
-        if (! is_array($data['result'] ?? null)) {
-            throw new UnexpectedValueException('Not an answer of Prometheus.');
-        }
-
         /** @var array<string, array<string, float>> $servers */
         $servers = [];
         /** @var array<string, array{labels: array{address: string, server: string, client: string|null, environment: string|null}, values: array<string, float>}> $sites */
         $sites = [];
 
-        foreach ($data['result'] as $line) {
-            $labels = is_array($line) && is_array($line['metric'] ?? null) ? $line['metric'] : [];
-            $sample = is_array($line) && is_array($line['value'] ?? null) ? ($line['value'][1] ?? null) : null;
-            $measure = self::label($labels, '__name__');
-            $server = self::label($labels, 'server');
-            $site = self::label($labels, 'site');
-
-            // « NaN » and « +Inf » are no measure.
-            if ($measure === null || $server === null || ! is_numeric($sample)) {
-                continue;
-            }
+        foreach (PrometheusAnswer::lines($answer) as ['measure' => $measure, 'server' => $server, 'value' => $value, 'labels' => $labels]) {
+            $site = PrometheusAnswer::label($labels, 'site');
 
             if ($site === null) {
-                $servers[$server][$measure] = (float) $sample;
+                $servers[$server][$measure] = $value;
 
                 continue;
             }
@@ -56,10 +39,10 @@ final readonly class Measures
             $sites[$key] ??= ['labels' => [
                 'address' => $site,
                 'server' => $server,
-                'client' => self::label($labels, 'client'),
-                'environment' => self::label($labels, 'environment', 20),
+                'client' => PrometheusAnswer::label($labels, 'client'),
+                'environment' => PrometheusAnswer::label($labels, 'environment', 20),
             ], 'values' => []];
-            $sites[$key]['values'][$measure] = (float) $sample;
+            $sites[$key]['values'][$measure] = $value;
         }
 
         $serverRows = [];
@@ -91,15 +74,5 @@ final readonly class Measures
     private static function isUp(?float $value): ?bool
     {
         return $value === null ? null : $value >= 1;
-    }
-
-    /**
-     * @param  array<mixed>  $labels
-     */
-    private static function label(array $labels, string $name, int $length = self::LABEL_LENGTH): ?string
-    {
-        $value = $labels[$name] ?? null;
-
-        return is_string($value) && $value !== '' && mb_strlen($value) <= $length ? $value : null;
     }
 }

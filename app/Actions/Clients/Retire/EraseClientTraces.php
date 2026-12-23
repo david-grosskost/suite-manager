@@ -2,19 +2,22 @@
 
 namespace App\Actions\Clients\Retire;
 
+use App\Models\BackupAttempt;
+use App\Models\BackupSnapshot;
 use App\Models\Client;
 use App\Models\ClientMove;
 use App\Models\ClientRetirement;
 use App\Models\ClientRun;
 use App\Models\ClientScan;
 use App\Models\ClientSnapshot;
+use App\Models\StandbyPlan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
  * The step « traces » of a retirement: the client's rows in the
  * suite-manager go (its creation, its snapshot, its actions, its moves, its
- * scans). The demo it came from stays as it is. The retirement itself stays,
+ * scans, what is known of its backups). The demo it came from stays as it is. The retirement itself stays,
  * as the trace of who retired the client and when, and is written to the log.
  */
 final class EraseClientTraces
@@ -27,6 +30,9 @@ final class EraseClientTraces
             ClientRun::query()->where('repository', $retirement->repository)->delete();
             ClientMove::query()->where('repository', $retirement->repository)->delete();
             ClientScan::query()->where('repository', $retirement->repository)->delete();
+            BackupSnapshot::query()->where('client', $retirement->slug)->delete();
+            BackupAttempt::query()->where('client', $retirement->slug)->delete();
+            StandbyPlan::query()->where('client', $retirement->slug)->delete();
         });
 
         Log::info('Client retired', [
