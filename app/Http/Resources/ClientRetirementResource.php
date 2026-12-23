@@ -32,7 +32,7 @@ final class ClientRetirementResource extends JsonResource
      *     state: string,
      *     forget_backups: bool,
      *     delete_repository: bool,
-     *     steps: list<array{step: string, label: string, status: string, note: string|null}>,
+     *     steps: list<array{step: string, label: string, status: string, note: string|null, approval_url: string|null}>,
      *     failure: string|null,
      *     can_retry: bool,
      *     can_abandon: bool,
@@ -55,12 +55,18 @@ final class ClientRetirementResource extends JsonResource
             'state' => $retirement->state->value,
             'forget_backups' => $retirement->forget_backups,
             'delete_repository' => $retirement->delete_repository,
-            'steps' => array_map(fn (ClientRetirementStep $step): array => [
-                'step' => $step->value,
-                'label' => $step->label(),
-                'status' => $this->stepStatus($retirement, $step),
-                'note' => $this->note($retirement, $step),
-            ], ClientRetirementStep::shown()),
+            'steps' => array_map(function (ClientRetirementStep $step) use ($retirement): array {
+                $status = $this->stepStatus($retirement, $step);
+
+                return [
+                    'step' => $step->value,
+                    'label' => $step->label(),
+                    'status' => $status,
+                    'note' => $this->note($retirement, $step),
+                    // The very run to approve; null while its address is unknown.
+                    'approval_url' => $status === 'waiting' && filled($retirement->run_url) ? $retirement->run_url : null,
+                ];
+            }, ClientRetirementStep::shown()),
             'failure' => $retirement->failure,
             'can_retry' => $retirement->canRetry(),
             'can_abandon' => $retirement->canAbandon() && $request->user()?->hasPermission(PermissionName::AbandonClientOperations) === true,
@@ -83,7 +89,8 @@ final class ClientRetirementResource extends JsonResource
 
         if ($order[$step->value] < $order[$retirement->step->value]) {
             return match (true) {
-                $step === ClientRetirementStep::Servers && $retirement->servers_outcome === ClientRetirement::SERVERS_NOTHING => 'skipped',
+                $step === ClientRetirementStep::Servers && $retirement->servers_outcome === ClientRetirement::SERVERS_NOTHING,
+                $step === ClientRetirementStep::Image && $retirement->image_outcome === ClientRetirement::IMAGE_NOTHING => 'skipped',
                 $step === ClientRetirementStep::Servers && $retirement->servers_outcome === ClientRetirement::SERVERS_MANUAL,
                 $step === ClientRetirementStep::Image && $retirement->image_outcome === ClientRetirement::IMAGE_MANUAL => 'manual',
                 default => 'done',

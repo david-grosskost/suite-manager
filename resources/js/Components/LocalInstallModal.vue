@@ -58,11 +58,7 @@ async function copy(): Promise<void> {
         <template v-if="install">
             <h3 class="h6">{{ trans('local_install.command') }}</h3>
             <p class="form-text mt-0">
-                {{
-                    trans('local_install.command_help', {
-                        dir: install.directory.replace(/\/[^/]+$/, ''),
-                    })
-                }}
+                {{ trans('local_install.command_help') }}
                 <template v-if="kind === 'client'">
                     {{
                         install.version
@@ -70,6 +66,7 @@ async function copy(): Promise<void> {
                             : trans('local_install.version_unknown')
                     }}
                 </template>
+                {{ trans('local_install.projects_dir') }}
             </p>
             <div class="d-flex align-items-start gap-2 mb-3">
                 <pre

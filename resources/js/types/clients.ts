@@ -174,7 +174,6 @@ export interface ClientMove {
 // « Installer en local » (App\Support\LocalInstall): null when it could not be prepared.
 export interface LocalInstall {
     repository: string;
-    directory: string;
     // The production's version the local code is on; null: main.
     version: string | null;
     command: string;
@@ -209,6 +208,8 @@ export interface ClientRetirement {
         label: string;
         status: ClientRetirementStepStatus;
         note: string | null;
+        // The GitHub run to approve, while the step waits for it.
+        approval_url: string | null;
     }[];
     failure: string | null;
     can_retry: boolean;

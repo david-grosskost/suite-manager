@@ -404,14 +404,14 @@ fenêtre liste ce qui sera effacé, deux cases (sauvegardes, dépôt supprimé o
 slug retapé. Le job `RetireClient` (table `client_retirements`) enchaîne, chaque étape
 relançable : `retire.yml` du client (devkit 0.44, approbation de la prod ; sauté si rien n'a
 jamais été déployé), la clé retirée de tous les serveurs (« Autoriser une clé » en
-`revoke`), l'image (l'App ne peut pas : « à faire à la main », avec le lien), le dépôt, puis
+`revoke`), l'image (sans objet s'il n'y en a pas ; sinon l'App ne peut pas la supprimer : « à faire à la main », avec le lien), le dépôt, puis
 les lignes du client ici. La ligne du retrait reste comme trace, listée sous les clients.
 « Abandonner » n'est proposé que si « Retirer le client » n'a jamais été lancé : dès son
 lancement, le staging part sans approbation, et seul « Relancer » mène à un état connu.
 
 ## Installer en local (21 décembre 2026)
 
-« Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`, donnée à tous) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dossier `LocalInstall::PROJECTS_DIR`) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.
+« Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`, donnée à tous) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dans `~/projects`, ou dans le dossier de la variable `SUITECRM_PROJECTS` du PC) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.
 
 ## Le menu (17 décembre 2026)
 

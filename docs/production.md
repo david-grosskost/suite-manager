@@ -483,7 +483,8 @@ clients affiche « Le client X est retiré ».
    été déployé (aucun déploiement dans GitHub).
 2. **Clé** : « Autoriser une clé » du core, `mode` = `revoke`, sur tous les serveurs
    enregistrés (**approbation de David**, environnement `servers`).
-3. **Image** : GitHub ne permet de supprimer une image de GHCR qu'avec un jeton
+   Pendant ces deux attentes, la page donne le lien « Approuver dans GitHub ».
+3. **Image** : sans objet si le client n'en a jamais publié. Sinon, GitHub ne permet de supprimer une image de GHCR qu'avec un jeton
    personnel (classique, `delete:packages`), pas avec la GitHub App. L'étape est donc
    marquée « à faire à la main », avec le lien vers les réglages de l'image
    (« Delete this package »).
