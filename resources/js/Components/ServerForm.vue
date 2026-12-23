@@ -5,8 +5,10 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import FormTab from '@/Components/FormTab.vue';
+import MonitoringServerCard from '@/Components/MonitoringServerCard.vue';
 import ServerReachability from '@/Components/ServerReachability.vue';
 import serverRoutes from '@/routes/servers';
+import type { ServerLight } from '@/types/monitoring';
 import {
     hostingFlags,
     type ProviderOption,
@@ -23,6 +25,8 @@ const props = defineProps<{
     errors: Partial<Record<keyof ServerFormFields, string>>;
     /** The recorded server, in the edit form: whether it answers. */
     server?: Server;
+    /** Its light, in the edit form (null without monitoring.view). */
+    monitoring?: ServerLight | null;
 }>();
 
 const fields = defineModel<ServerFormFields>({ required: true });
@@ -187,6 +191,8 @@ async function checkReachability(): Promise<void> {
                 <ServerReachability v-if="shownServer" :server="shownServer" />
                 <p class="form-text mb-0">{{ trans('servers.reachability.help') }}</p>
             </LteCard>
+
+            <MonitoringServerCard v-if="monitoring" :light="monitoring" />
         </div>
 
         <div class="col-12">

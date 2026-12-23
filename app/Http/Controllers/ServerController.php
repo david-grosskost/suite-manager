@@ -2,20 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Monitoring\ReadMonitoring;
 use App\Actions\Servers\CheckServerReachability;
 use App\Actions\Servers\CreateServer;
 use App\Actions\Servers\DeleteServer;
 use App\Actions\Servers\ListServers;
 use App\Actions\Servers\ReadServerInstallations;
 use App\Actions\Servers\UpdateServer;
+use App\Enums\PermissionName;
 use App\Http\Requests\Servers\ServerListRequest;
 use App\Http\Requests\Servers\StoreServerRequest;
 use App\Http\Requests\Servers\UpdateServerRequest;
+use App\Http\Resources\ServerLightResource;
 use App\Http\Resources\ServerResource;
 use App\Models\HostingProvider;
 use App\Models\Server;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -81,14 +85,18 @@ final class ServerController extends Controller
     /**
      * The edit form.
      */
-    public function edit(Server $server, ReadServerInstallations $readInstallations): Response
+    public function edit(Request $request, Server $server, ReadServerInstallations $readInstallations, ReadMonitoring $readMonitoring): Response
     {
         Gate::authorize('update', $server);
+
+        $canMonitor = $request->user()?->hasPermission(PermissionName::ViewMonitoring) === true;
 
         return Inertia::render('Servers/Edit', [
             'server' => new ServerResource($server->load('hostingProvider')),
             'providers' => $this->providerOptions(),
             'standbyServers' => $this->standbyOptions($server),
+            // The light of the monitoring page.
+            'monitoring' => $canMonitor ? new ServerLightResource($readMonitoring->handle()->server($server)) : null,
             // Read in GitHub (the productions): after the page.
             'installations' => Inertia::defer(fn (): array => $readInstallations->handle(collect([$server]))[$server->id]->toArray()),
         ]);

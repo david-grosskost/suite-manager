@@ -11,6 +11,7 @@ import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
 import extensionRoutes from '@/routes/extensions';
 import hostingProviderRoutes from '@/routes/hosting-providers';
+import monitoringRoutes from '@/routes/monitoring';
 import profileRoutes from '@/routes/profile';
 import serverRoutes from '@/routes/servers';
 import userRoutes from '@/routes/users';
@@ -71,6 +72,12 @@ const menu = computed<MenuNode[]>(() => {
                 text: trans('common.menu.hosting_providers'),
                 href: hostingProviderRoutes.index.url(),
                 icon: 'bi-building',
+            },
+            can.view_monitoring && {
+                type: 'item',
+                text: trans('common.menu.monitoring'),
+                href: monitoringRoutes.index.url(),
+                icon: 'bi-activity',
             },
         ]),
         ...group(trans('common.menu.administration'), 'bi-gear', [

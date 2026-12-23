@@ -11,6 +11,7 @@ import ClientSecurityTab from '@/Components/ClientSecurityTab.vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import FormTab from '@/Components/FormTab.vue';
 import LocalInstallModal from '@/Components/LocalInstallModal.vue';
+import MonitoringClientCard from '@/Components/MonitoringClientCard.vue';
 import PageContent from '@/Components/PageContent.vue';
 import { home } from '@/routes';
 import clientRoutes from '@/routes/clients';
@@ -27,6 +28,7 @@ import type {
     FromGitHub,
     LocalInstall,
 } from '@/types/clients';
+import type { SiteLight } from '@/types/monitoring';
 
 const props = defineProps<{
     client: Client;
@@ -42,6 +44,8 @@ const props = defineProps<{
         scan: boolean;
     };
     security: ClientSecurityDetails;
+    // Null without monitoring.view.
+    monitoring: SiteLight | null;
     // « Retirer le client » (null without clients.retire), and one under way.
     retireTargets: ClientRetireTargets | null;
     retirementId: number | null;
@@ -361,6 +365,10 @@ function hostOf(url: string): string {
                                 </dd>
                             </dl>
                         </LteCard>
+                    </div>
+
+                    <div v-if="monitoring" class="col-lg-6">
+                        <MonitoringClientCard :light="monitoring" />
                     </div>
 
                     <div v-if="move" class="col-lg-6">

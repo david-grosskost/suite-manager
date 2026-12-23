@@ -13,11 +13,14 @@ import type {
     ServerFormFields,
     ServerInstallations,
 } from '@/types/servers';
+import type { ServerLight } from '@/types/monitoring';
 
 const props = defineProps<{
     server: Server;
     providers: ProviderOption[];
     standbyServers: ProviderOption[];
+    /** Null without monitoring.view. */
+    monitoring: ServerLight | null;
     /** Deferred: read after the page (GitHub). */
     installations?: ServerInstallations;
 }>();
@@ -62,6 +65,7 @@ function submit(): void {
                 :providers="providers"
                 :standby-servers="standbyServers"
                 :server="server"
+                :monitoring="monitoring"
             />
             <ServerInstallationsTab :installations="installations" />
         </FormLayout>
