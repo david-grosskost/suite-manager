@@ -10,6 +10,7 @@ use App\Actions\Clients\Mail\ReadClientMail;
 use App\Actions\Clients\Move\ListMoveOptions;
 use App\Actions\Clients\Move\StartClientMove;
 use App\Actions\Clients\RefreshClients;
+use App\Actions\Clients\Scan\ReadClientScans;
 use App\Enums\PermissionName;
 use App\Http\Requests\Clients\ClientListRequest;
 use App\Http\Resources\ClientCreationResource;
@@ -17,6 +18,7 @@ use App\Http\Resources\ClientMoveResource;
 use App\Http\Resources\ClientResource;
 use App\Http\Resources\ClientRetirementResource;
 use App\Http\Resources\ClientRunResource;
+use App\Http\Resources\ClientSecurityResource;
 use App\Http\Resources\ReleaseResource;
 use App\Models\Client;
 use App\Models\ClientMove;
@@ -97,6 +99,7 @@ final class ClientController extends Controller
         ListClientRuns $listRuns,
         ReadClientMail $readMail,
         ListMoveOptions $moveOptions,
+        ReadClientScans $readScans,
     ): Response {
         $creation = Client::query()->inCreation()->where('slug', $slug)->first();
 
@@ -131,6 +134,8 @@ final class ClientController extends Controller
 
                 return $move === null ? null : new ClientMoveResource($move);
             },
+            // Its latest scans, read again while one runs.
+            'security' => fn (): ClientSecurityResource => new ClientSecurityResource($readScans->handle($client)),
             'moveOptions' => $canMove ? $moveOptions->handle($row) : null,
             'can' => [
                 'deploy' => $user?->hasPermission(PermissionName::DeployClients) === true,
@@ -140,6 +145,7 @@ final class ClientController extends Controller
                 'move' => $canMove,
                 'local_install' => $canInstallLocally,
                 'retire' => $canRetire,
+                'scan' => $user?->hasPermission(PermissionName::ScanClients) === true,
             ],
             'retireTargets' => $canRetire ? RetirementTargets::ofRow($row)->toArray() : null,
             // A retirement under way: followed on its own page.

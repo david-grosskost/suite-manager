@@ -196,7 +196,7 @@ describe('refusals', function (): void {
 
         $this->actingAs($viewer)->get(route('clients.show', 'acme'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('can', ['deploy' => false, 'staging' => false, 'extensions' => false, 'mail' => false, 'move' => false, 'local_install' => false, 'retire' => false]));
+            ->assertInertia(fn (Assert $page) => $page->where('can', ['deploy' => false, 'staging' => false, 'extensions' => false, 'mail' => false, 'move' => false, 'local_install' => false, 'retire' => false, 'scan' => false]));
 
         $gitHub->assertNotSent(DispatchWorkflow::class);
     });
@@ -327,7 +327,7 @@ it('shows the client, its latest versions and runs', function (): void {
             ->component('Clients/Show')
             ->where('client.slug', 'acme')
             ->where('following', true)
-            ->where('can', ['deploy' => true, 'staging' => true, 'extensions' => true, 'mail' => true, 'move' => true, 'local_install' => true, 'retire' => true])
+            ->where('can', ['deploy' => true, 'staging' => true, 'extensions' => true, 'mail' => true, 'move' => true, 'local_install' => true, 'retire' => true, 'scan' => true])
             ->missing('runs')
             ->loadDeferredProps(fn (Assert $reload) => $reload
                 ->has('releases.items', 2)

@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue';
 import ClientMoveCard from '@/Components/ClientMoveCard.vue';
 import ClientMoveModal from '@/Components/ClientMoveModal.vue';
 import ClientRetireModal from '@/Components/ClientRetireModal.vue';
+import ClientSecurityTab from '@/Components/ClientSecurityTab.vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
 import FormTab from '@/Components/FormTab.vue';
 import LocalInstallModal from '@/Components/LocalInstallModal.vue';
@@ -22,6 +23,7 @@ import type {
     ClientRelease,
     ClientRetireTargets,
     ClientRunLine,
+    ClientSecurityDetails,
     FromGitHub,
     LocalInstall,
 } from '@/types/clients';
@@ -37,7 +39,9 @@ const props = defineProps<{
         move: boolean;
         local_install: boolean;
         retire: boolean;
+        scan: boolean;
     };
+    security: ClientSecurityDetails;
     // « Retirer le client » (null without clients.retire), and one under way.
     retireTargets: ClientRetireTargets | null;
     retirementId: number | null;
@@ -434,6 +438,15 @@ function hostOf(url: string): string {
                             </Deferred>
                         </LteCard>
                     </div>
+                </FormTab>
+
+                <FormTab id="security" :title="trans('clients.scans.tab')" icon="bi-shield-check">
+                    <ClientSecurityTab
+                        :slug="client.slug"
+                        :security="security"
+                        :deployed-version="client.deployed?.version ?? null"
+                        :can-scan="can.scan"
+                    />
                 </FormTab>
 
                 <FormTab

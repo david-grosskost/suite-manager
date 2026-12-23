@@ -53,6 +53,12 @@ const columns: ColumnOptions[] = [
         render: { display: '#version' },
     },
     {
+        title: trans('clients.fields.security'),
+        data: null,
+        orderable: false,
+        render: { display: '#security' },
+    },
+    {
         title: trans('clients.fields.repository'),
         data: null,
         orderable: false,
@@ -97,6 +103,16 @@ function refresh(): void {
         },
     );
 }
+
+// The light always goes with its text: never the colour alone.
+const securityLight = {
+    never: { theme: 'secondary', icon: 'bi-shield' },
+    running: { theme: 'info', icon: 'bi-hourglass-split' },
+    clean: { theme: 'success', icon: 'bi-shield-check' },
+    critical: { theme: 'danger', icon: 'bi-shield-exclamation' },
+    failed: { theme: 'secondary', icon: 'bi-shield-slash' },
+    lost: { theme: 'secondary', icon: 'bi-shield-slash' },
+};
 
 function dateTime(date: string | null): string {
     return date === null
@@ -213,6 +229,23 @@ function available(client: Client): string | null {
                             {{
                                 trans('clients.state.available', { tag: available(rowData) ?? '' })
                             }}
+                        </div>
+                    </template>
+                </template>
+
+                <template #security="{ rowData }: { rowData: Client }">
+                    <template v-if="rowData.security">
+                        <span
+                            :class="`badge text-bg-${securityLight[rowData.security.state].theme}`"
+                        >
+                            <i
+                                :class="`bi ${securityLight[rowData.security.state].icon} me-1`"
+                                aria-hidden="true"
+                            ></i>
+                            {{ rowData.security.label }}
+                        </span>
+                        <div v-if="rowData.security.former" class="small text-body-secondary">
+                            {{ rowData.security.former }}
                         </div>
                     </template>
                 </template>

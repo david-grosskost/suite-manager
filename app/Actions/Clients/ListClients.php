@@ -2,6 +2,7 @@
 
 namespace App\Actions\Clients;
 
+use App\Actions\Clients\Scan\ReadClientsSecurity;
 use App\Models\Client;
 use App\Support\Clients\ClientRow;
 use App\Support\Clients\ClientServers;
@@ -20,6 +21,7 @@ final class ListClients
     public function __construct(
         private readonly ReadClients $readClients,
         private readonly ClientServers $servers,
+        private readonly ReadClientsSecurity $readSecurity,
     ) {}
 
     /**
@@ -42,10 +44,13 @@ final class ListClients
 
         $sorted = $rows->sort(fn (ClientRow $a, ClientRow $b): int => $this->compare($a, $b, $orderings))->values();
 
+        $shown = array_values($sorted->slice($offset, $limit)->all());
+        $securities = $this->readSecurity->handle(array_map(fn (ClientRow $row): string => $row->client->repository, $shown));
+
         return [
             'total' => $total,
             'filtered' => $sorted->count(),
-            'clients' => array_values($sorted->slice($offset, $limit)->all()),
+            'clients' => array_map(fn (ClientRow $row): ClientRow => $row->withSecurity($securities[$row->client->repository]), $shown),
         ];
     }
 

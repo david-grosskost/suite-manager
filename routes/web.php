@@ -9,6 +9,7 @@ use App\Http\Controllers\ClientCreationController;
 use App\Http\Controllers\ClientMailController;
 use App\Http\Controllers\ClientMoveController;
 use App\Http\Controllers\ClientRetirementController;
+use App\Http\Controllers\ClientScanController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DemoExtensionController;
 use App\Http\Controllers\DemoUpdateController;
@@ -125,6 +126,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/retirements/{retirement}', [ClientRetirementController::class, 'show'])->name('retirements.show');
             Route::post('/retirements/{retirement}/retry', [ClientRetirementController::class, 'retry'])->name('retirements.retry');
         });
+
+        Route::post('/{slug}/scan', [ClientScanController::class, 'store'])->name('scan.store')->where('slug', ClientState::SLUG_PATTERN)->middleware('permission:clients.scan');
 
         Route::middleware('permission:clients.extensions')->group(function () {
             Route::get('/{slug}/extensions', [ClientActionController::class, 'createExtensions'])->name('extensions.create')->where('slug', ClientState::SLUG_PATTERN);
