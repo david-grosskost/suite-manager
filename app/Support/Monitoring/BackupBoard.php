@@ -62,10 +62,9 @@ final readonly class BackupBoard
     public function client(ClientRow $row): ClientBackups
     {
         $slug = $row->client->slug();
-        $hosts = self::hosts([$row->server?->host, $row->client->deployHost, ...$row->client->deployAddresses]);
-        $server = $this->serverAmong($hosts);
+        $server = $this->serverOf($row);
 
-        return $this->lights($slug, $server, $server === null ? null : $this->arrival($row, $slug, $server, $hosts));
+        return $this->lights($slug, $server, $server === null ? null : $this->arrival($row, $slug, $server, self::hostsOf($row)));
     }
 
     /**
@@ -147,15 +146,11 @@ final readonly class BackupBoard
      */
     public function standby(string $slug, string $server, ?CarbonInterface $arrivedAt = null): BackupLight
     {
-        $plan = $this->plans->first(fn (StandbyPlan $plan): bool => $plan->client === $slug && self::same($plan->server, $server));
+        $plan = $this->planOf($slug, $server);
         $latest = fn (?string $keptOn): ?BackupSnapshot => $this->datesOf($slug, BackupKind::Standby)
             ->first(fn (BackupSnapshot $snapshot): bool => self::same($snapshot->server, $server) && ($keptOn === null || self::same($snapshot->kept_on, $keptOn)));
 
-        // The settings are published every minute: they hold while the server does.
-        $published = $this->configured && $this->current
-            && $this->repositories->contains(fn (BackupRepository $repository): bool => $repository->current && self::same($repository->server, $server));
-
-        if (! $published || $plan === null) {
+        if (! $this->publishes($server) || $plan === null) {
             $last = $latest($plan?->kept_on);
 
             return new BackupLight(BackupState::Unknown, $last?->taken_at, $last?->kept_on === null ? null : $this->serverName($last->kept_on));
@@ -178,6 +173,46 @@ final readonly class BackupBoard
             $this->serverName($plan->kept_on),
             __('monitoring.backups.first_standby'),
         );
+    }
+
+    /**
+     * What the server of a client says of its standby copy; null: unknown.
+     */
+    public function plan(ClientRow $row): ?StandbyPlan
+    {
+        $server = $this->serverOf($row);
+
+        return $server !== null && $this->publishes($server) ? $this->planOf($row->client->slug(), $server) : null;
+    }
+
+    private function planOf(string $slug, string $server): ?StandbyPlan
+    {
+        return $this->plans->first(fn (StandbyPlan $plan): bool => $plan->client === $slug && self::same($plan->server, $server));
+    }
+
+    /**
+     * Whether a server still publishes. Its settings are, every minute: they
+     * hold while it does.
+     */
+    private function publishes(string $server): bool
+    {
+        return $this->configured && $this->current
+            && $this->repositories->contains(fn (BackupRepository $repository): bool => $repository->current && self::same($repository->server, $server));
+    }
+
+    /**
+     * The addresses a client's production may be known by.
+     *
+     * @return list<string>
+     */
+    private static function hostsOf(ClientRow $row): array
+    {
+        return self::hosts([$row->server?->host, $row->client->deployHost, ...$row->client->deployAddresses]);
+    }
+
+    private function serverOf(ClientRow $row): ?string
+    {
+        return $this->serverAmong(self::hostsOf($row));
     }
 
     private function lights(string $slug, ?string $server, ?CarbonInterface $arrivedAt): ClientBackups
@@ -266,7 +301,7 @@ final readonly class BackupBoard
         return array_values(array_unique(array_map(mb_strtolower(...), array_filter($hosts, fn (?string $host): bool => $host !== null && $host !== ''))));
     }
 
-    private static function reason(?string $reason): string
+    public static function reason(?string $reason): string
     {
         return in_array($reason, ['off', 'no-host', 'invalid', 'not-prepared', 'stopped'], true)
             ? __("monitoring.backups.reasons.{$reason}")

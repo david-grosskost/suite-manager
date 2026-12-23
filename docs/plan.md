@@ -511,6 +511,20 @@ Aucun bouton ne lance, ne restaure ni n'efface une sauvegarde.
   plus de 26 heures, ou sauvegarde réussie depuis le relevé de la liste.
 - Après un déménagement, les voyants suivent le nouveau serveur ; la liste montre les deux.
 
+### La copie de secours réglable par client (23 décembre 2026)
+
+Dans le même onglet, la carte « Réglage de la copie de secours » (nouvelle permission
+`clients.standby`, mêmes rôles que `clients.mail`) :
+
+- **Choisi** : la variable `STANDBY_SETTING` de l'environnement GitHub `production`
+  (`StandbySetting`), appliquée par `deploy.yml` du devkit v0.48.0. Lue après l'affichage de la
+  page. « Réglage du serveur » écrit `default` : la date de la variable sert de repère.
+- **Appliqué** : ce que publie le serveur (`StandbyPlan`), « inconnu » selon les règles des voyants.
+- **Entre les deux** (`StandbyChange`) : en attente du prochain déploiement, déployé il y a peu,
+  écart, ou serveur qui ne peut pas copier.
+- Refusé pendant une action sur la prod, un déménagement ou un retrait. Ne déploie rien.
+- Le choix du serveur de secours reste manuel.
+
 ## Hébergeurs et serveurs (17 décembre 2026)
 
 Listes sans onglets. Un serveur n'est plus « retiré » : il est **supprimé**, seulement si rien

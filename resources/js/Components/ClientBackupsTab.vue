@@ -30,7 +30,8 @@ const unknown = computed(
     <div v-if="!backups.in_production" class="col-12">
         <p class="mb-0">{{ trans('monitoring.backups.not_deployed') }}</p>
     </div>
-    <template v-else>
+    <div v-if="!backups.in_production" class="col-lg-6"><slot name="setting" /></div>
+    <template v-if="backups.in_production">
         <div v-if="unknown" class="col-12">
             <div class="alert alert-secondary mb-0" role="status">
                 {{ trans('monitoring.backups.unknown_help') }}
@@ -86,6 +87,8 @@ const unknown = computed(
                 }}
             </p>
         </div>
+
+        <div class="col-12"><slot name="setting" /></div>
 
         <div v-for="list in lists" :key="list.key" class="col-lg-6">
             <LteCard

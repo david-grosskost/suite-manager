@@ -13,6 +13,7 @@ use App\Http\Integrations\GitHub\Requests\GetFileContent;
 use App\Http\Integrations\GitHub\Requests\GetLatestRelease;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListDeployments;
+use App\Http\Integrations\GitHub\Requests\ListEnvironmentVariables;
 use App\Http\Integrations\GitHub\Requests\ListInstallationRepositories;
 use App\Http\Integrations\GitHub\Requests\ListReleases;
 use App\Http\Integrations\GitHub\Requests\ListRepositoryRuns;
@@ -67,6 +68,7 @@ function fakeClientGitHub(array $responses = []): MockClient
         ]),
         ListDeployments::class => MockResponse::make([]),
         GetEnvironmentVariable::class => MockResponse::make(['message' => 'Not Found'], 404),
+        ListEnvironmentVariables::class => MockResponse::make(['total_count' => 0, 'variables' => []]),
         GetLatestRelease::class => MockResponse::make(['tag_name' => 'v0.2.0', 'published_at' => '2026-12-15T12:00:00Z']),
         GetFileContent::class => MockResponse::make(['message' => 'Not Found'], 404),
         ListReleases::class => MockResponse::make([
@@ -196,7 +198,7 @@ describe('refusals', function (): void {
 
         $this->actingAs($viewer)->get(route('clients.show', 'acme'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('can', ['deploy' => false, 'staging' => false, 'extensions' => false, 'mail' => false, 'move' => false, 'local_install' => false, 'retire' => false, 'scan' => false]));
+            ->assertInertia(fn (Assert $page) => $page->where('can', ['deploy' => false, 'staging' => false, 'extensions' => false, 'mail' => false, 'standby' => false, 'move' => false, 'local_install' => false, 'retire' => false, 'scan' => false]));
 
         $gitHub->assertNotSent(DispatchWorkflow::class);
     });
@@ -327,7 +329,7 @@ it('shows the client, its latest versions and runs', function (): void {
             ->component('Clients/Show')
             ->where('client.slug', 'acme')
             ->where('following', true)
-            ->where('can', ['deploy' => true, 'staging' => true, 'extensions' => true, 'mail' => true, 'move' => true, 'local_install' => true, 'retire' => true, 'scan' => true])
+            ->where('can', ['deploy' => true, 'staging' => true, 'extensions' => true, 'mail' => true, 'standby' => true, 'move' => true, 'local_install' => true, 'retire' => true, 'scan' => true])
             ->missing('runs')
             ->loadDeferredProps(fn (Assert $reload) => $reload
                 ->has('releases.items', 2)
@@ -350,4 +352,4 @@ it('names the client in the forms, not its slug', function (string $route): void
 
     $this->actingAs($this->admin)->get(route($route, 'acme'))
         ->assertInertia(fn (Assert $page) => $page->where('client.name', 'Acmé & Fils')->where('client.slug', 'acme'));
-})->with(['clients.deploy.create', 'clients.staging.create', 'clients.extensions.create', 'clients.mail.edit']);
+})->with(['clients.deploy.create', 'clients.staging.create', 'clients.extensions.create', 'clients.mail.edit', 'clients.standby.edit']);

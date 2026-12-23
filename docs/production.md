@@ -174,6 +174,25 @@ jamais le mot de passe (la fiche dit seulement quand il a été posé). Le chang
 qu'au **prochain déploiement** de la prod : « Déployer la version en prod » sur la fiche
 (approbation de David).
 
+### La copie de secours d'un client
+
+Sur la fiche d'un client, onglet « Sauvegardes », carte « Réglage de la copie de secours » :
+la fréquence choisie, ce que le serveur applique, et ce qui manque entre les deux.
+« Modifier » (permission `clients.standby`) écrit la variable `STANDBY_SETTING` dans
+l'environnement `production` du dépôt : `default` (« Réglage du serveur »), `off` (« Pas de
+copie ») ou des minutes, de `15` à `1440`. Enregistrer ne déploie rien : le changement agit au
+**prochain déploiement** de la prod, « Déployer la version en prod » sur la carte.
+
+| La carte dit | Que faire |
+|---|---|
+| Sera appliqué au prochain déploiement | déployer la prod, tout de suite ou plus tard |
+| Déployé il y a peu | attendre une dizaine de minutes, puis recharger la page |
+| Le serveur applique autre chose | passer le dépôt du client au devkit v0.48.0 ou plus récent, publier sa version, puis la déployer |
+| Le serveur ne copie pas cette prod | corriger la raison affichée sur le serveur (dépôt `server`, `docs/secours.md`) |
+
+Le serveur de secours lui-même ne se choisit pas ici : il se prépare à la main sur les deux
+serveurs (dépôt `server`, `docs/secours.md`).
+
 **L'ancien jeton personnel** ne sert plus. Si le `.env` du VPS a encore une ligne
 `GITHUB_TOKEN=`, la retirer, puis appliquer :
 

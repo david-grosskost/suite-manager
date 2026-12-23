@@ -52,11 +52,18 @@ export interface BackupDate {
     kept_on: string | null;
 }
 
+// What the server says of the standby copy of a production.
+export interface StandbyApplied {
+    label: string;
+    reason: string | null;
+}
+
 export interface ClientBackups {
     in_production: boolean;
     read_at: string | null;
     nightly: BackupLight;
     standby: BackupLight;
+    standby_applied: StandbyApplied;
     backups: BackupDate[];
     copies: BackupDate[];
 }

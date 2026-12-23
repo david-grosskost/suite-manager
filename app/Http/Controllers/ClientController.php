@@ -11,9 +11,11 @@ use App\Actions\Clients\Move\ListMoveOptions;
 use App\Actions\Clients\Move\StartClientMove;
 use App\Actions\Clients\RefreshClients;
 use App\Actions\Clients\Scan\ReadClientScans;
+use App\Actions\Clients\Standby\ReadClientStandby;
 use App\Actions\Monitoring\ReadClientBackups;
 use App\Actions\Monitoring\ReadMonitoring;
 use App\Enums\PermissionName;
+use App\Enums\StandbyChange;
 use App\Http\Requests\Clients\ClientListRequest;
 use App\Http\Resources\ClientBackupsResource;
 use App\Http\Resources\ClientCreationResource;
@@ -91,8 +93,8 @@ final class ClientController extends Controller
 
     /**
      * A client's page: its production and where it is hosted (its snapshot),
-     * then its latest versions, the latest runs of its workflows and its
-     * e-mail server, read from GitHub after the page is shown.
+     * then its latest versions, the latest runs of its workflows, its e-mail
+     * server and its standby setting, read from GitHub after the page is shown.
      */
     public function show(
         string $slug,
@@ -106,6 +108,7 @@ final class ClientController extends Controller
         ReadClientScans $readScans,
         ReadMonitoring $readMonitoring,
         ReadClientBackups $readBackups,
+        ReadClientStandby $readStandby,
     ): Response {
         $creation = Client::query()->inCreation()->where('slug', $slug)->first();
 
@@ -155,6 +158,7 @@ final class ClientController extends Controller
                 'staging' => $user?->hasPermission(PermissionName::RefreshClientStaging) === true,
                 'extensions' => $user?->hasPermission(PermissionName::InstallClientExtensions) === true,
                 'mail' => $canMail,
+                'standby' => $user?->hasPermission(PermissionName::ManageClientStandby) === true,
                 'move' => $canMove,
                 'local_install' => $canInstallLocally,
                 'retire' => $canRetire,
@@ -174,6 +178,18 @@ final class ClientController extends Controller
             ],
             'mail' => $canMail
                 ? Inertia::defer(fn (): array => $this->fromGitHub(fn (): array => $readMail->handle($client)->toArray()), 'mail')
+                : null,
+            // The standby copy chosen, beside what the server does (backups).
+            'standby' => $canMonitor
+                ? Inertia::defer(fn (): array => $this->fromGitHub(function () use ($client, $row, $readStandby, $readBackups): array {
+                    $settings = $readStandby->handle($client);
+                    $page = $readBackups->handle($row);
+
+                    return [
+                        ...$settings->toArray(),
+                        'change' => StandbyChange::of($settings, $page->plan, $client->deployedAt, $page->board->readAt)->value,
+                    ];
+                }), 'standby')
                 : null,
             'releases' => Inertia::defer(fn (): array => $this->fromGitHub(
                 fn (): mixed => ReleaseResource::collection($listReleases->handle($client, self::RELEASES_SHOWN)),
