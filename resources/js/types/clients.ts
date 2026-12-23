@@ -174,7 +174,6 @@ export interface ClientMove {
 // « Installer en local » (App\Support\LocalInstall): null when it could not be prepared.
 export interface LocalInstall {
     repository: string;
-    directory: string;
     // The production's version the local code is on; null: main.
     version: string | null;
     command: string;

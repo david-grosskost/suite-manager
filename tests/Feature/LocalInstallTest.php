@@ -8,7 +8,6 @@ use App\Models\ClientSnapshot;
 use App\Models\Demo;
 use App\Models\Server;
 use App\Models\User;
-use App\Support\LocalInstall;
 use Inertia\Testing\AssertableInertia as Assert;
 use Saloon\Http\Faking\MockClient;
 use Tests\Fakes\FakeGitHubCredentials;
@@ -43,13 +42,12 @@ describe('a client', function (): void {
                 ->where('can.local_install', true)
                 ->where('localInstall', [
                     'repository' => 'example/suitecrm-client-acme',
-                    'directory' => LocalInstall::PROJECTS_DIR.'/suitecrm-client-acme',
                     'version' => 'v1.4.2',
-                    'command' => 'cd '.LocalInstall::PROJECTS_DIR
-                        .' && { [ -d suitecrm-client-acme ] || gh repo clone example/suitecrm-client-acme; }'
+                    'command' => 'mkdir -p "${SUITECRM_PROJECTS:-$HOME/projects}" && cd "${SUITECRM_PROJECTS:-$HOME/projects}"'
+                        .' && { [ -d suitecrm-client-acme/.git ] || gh repo clone example/suitecrm-client-acme; }'
                         .' && cd suitecrm-client-acme && git fetch --tags && git checkout v1.4.2'
                         .' && make app@install DATA=prod',
-                    'uninstall' => 'cd '.LocalInstall::PROJECTS_DIR.'/suitecrm-client-acme && make app@uninstall',
+                    'uninstall' => 'cd "${SUITECRM_PROJECTS:-$HOME/projects}/suitecrm-client-acme" && make app@uninstall',
                 ]));
     });
 
@@ -91,11 +89,11 @@ describe('a demo', function (): void {
             ->where('demo.can.local_install', true)
             ->where('localInstall.repository', 'example/suitecrm-core')
             ->where('localInstall.version', null)
-            ->where('localInstall.command', 'cd '.LocalInstall::PROJECTS_DIR
-                .' && { [ -d suitecrm-core ] || gh repo clone example/suitecrm-core; }'
+            ->where('localInstall.command', 'mkdir -p "${SUITECRM_PROJECTS:-$HOME/projects}" && cd "${SUITECRM_PROJECTS:-$HOME/projects}"'
+                .' && { [ -d suitecrm-core/.git ] || gh repo clone example/suitecrm-core; }'
                 .' && cd suitecrm-core && git checkout main && git pull --ff-only'
                 .' && make app@install DATA=demo DEMO=atelier-martin DEMO_HOST=vps-demo.example.com DEMO_HOST_KEY="ssh-ed25519 AAAAC3demo+key/1="')
-            ->where('localInstall.uninstall', 'cd '.LocalInstall::PROJECTS_DIR.'/suitecrm-core && make app@uninstall'));
+            ->where('localInstall.uninstall', 'cd "${SUITECRM_PROJECTS:-$HOME/projects}/suitecrm-core" && make app@uninstall'));
     });
 
     it('is only for a ready demo', function (DemoStatus $status): void {

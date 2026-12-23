@@ -411,7 +411,7 @@ lancement, le staging part sans approbation, et seul « Relancer » mène à un 
 
 ## Installer en local (21 décembre 2026)
 
-« Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`, donnée à tous) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dossier `LocalInstall::PROJECTS_DIR`) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.
+« Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`, donnée à tous) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dans `~/projects`, ou dans le dossier de la variable `SUITECRM_PROJECTS` du PC) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.
 
 ## Le menu (17 décembre 2026)
 

@@ -15,9 +15,10 @@ use App\Support\Clients\ClientState;
 final class LocalInstall
 {
     /**
-     * Where the projects live on the computers of the team, as in Git Bash.
+     * Where the projects live, resolved by the shell the command is pasted in:
+     * each computer has its own folder (SUITECRM_PROJECTS), ~/projects by default.
      */
-    public const string PROJECTS_DIR = 'F:/projects';
+    public const string PROJECTS_DIR = '${SUITECRM_PROJECTS:-$HOME/projects}';
 
     private const string NAME = '/^[A-Za-z0-9][A-Za-z0-9._-]*$/';
 
@@ -32,7 +33,7 @@ final class LocalInstall
      * local code is the production's), then a copy of the production. Null
      * when a value could not go in a command.
      *
-     * @return array{repository: string, directory: string, version: string|null, command: string, uninstall: string}|null
+     * @return array{repository: string, version: string|null, command: string, uninstall: string}|null
      */
     public static function forClient(ClientState $client): ?array
     {
@@ -51,7 +52,7 @@ final class LocalInstall
     /**
      * A demo: the core, then a copy of the demo from its server.
      *
-     * @return array{repository: string, directory: string, version: string|null, command: string, uninstall: string}|null
+     * @return array{repository: string, version: string|null, command: string, uninstall: string}|null
      */
     public static function forDemo(Demo $demo): ?array
     {
@@ -72,9 +73,10 @@ final class LocalInstall
 
     /**
      * Clone the repository with gh when it is not there yet, go to the right
-     * version, then install.
+     * version, then install. A folder of that name that is not a Git repository
+     * is left as it is: gh refuses to clone over it, and the command stops.
      *
-     * @return array{repository: string, directory: string, version: string|null, command: string, uninstall: string}|null
+     * @return array{repository: string, version: string|null, command: string, uninstall: string}|null
      */
     private static function command(string $repository, string $checkout, string $install, ?string $version): ?array
     {
@@ -84,16 +86,15 @@ final class LocalInstall
             return null;
         }
 
-        $directory = self::PROJECTS_DIR."/{$repository}";
+        $projects = self::PROJECTS_DIR;
 
         return [
             'repository' => "{$owner}/{$repository}",
-            'directory' => $directory,
             'version' => $version,
-            'command' => 'cd '.self::PROJECTS_DIR
-                ." && { [ -d {$repository} ] || gh repo clone {$owner}/{$repository}; }"
+            'command' => "mkdir -p \"{$projects}\" && cd \"{$projects}\""
+                ." && { [ -d {$repository}/.git ] || gh repo clone {$owner}/{$repository}; }"
                 ." && cd {$repository} && {$checkout} && {$install}",
-            'uninstall' => "cd {$directory} && make app@uninstall",
+            'uninstall' => "cd \"{$projects}/{$repository}\" && make app@uninstall",
         ];
     }
 }
