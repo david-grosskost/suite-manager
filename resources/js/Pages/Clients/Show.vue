@@ -115,7 +115,7 @@ const mailSettings = computed<ClientMailSettings | null>(() =>
 );
 
 // « Déployer la version en prod » after a change of the e-mail server or of the
-// standby copy: the version deployed again (lot 2's action), else the latest release.
+// standby copy: the version deployed again, else the latest release.
 const redeployTag = computed(
     () => props.client.deployed?.version ?? props.client.release?.tag ?? null,
 );

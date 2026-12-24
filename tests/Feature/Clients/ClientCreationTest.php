@@ -359,6 +359,9 @@ describe('the steps', function (): void {
         expect($client->refresh()->step)->toBe(ClientStep::Key);
         $gitHub->assertSent(fn (SaveRuleset $request): bool => $request->getMethod() === Method::PUT && str_ends_with($request->resolveEndpoint(), '/rulesets/11'));
         $gitHub->assertNotSent(fn (SaveRuleset $request): bool => $request->getMethod() === Method::POST);
+        // The checks main requires, as in suitecrm-client-template.
+        $gitHub->assertSent(fn (SaveRuleset $request): bool => data_get($request->body()->all(), 'rules.3.parameters.required_status_checks.*.context')
+            === ['checks / commit-msg', 'checks / quality', 'regression / regression']);
         $gitHub->assertNotSent(CreateDeploymentBranchPolicy::class);
         // Only what is not wanted goes: production's release/*.
         $gitHub->assertSentCount(1, DeleteDeploymentBranchPolicy::class);

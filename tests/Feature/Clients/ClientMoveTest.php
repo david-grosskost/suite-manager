@@ -18,6 +18,7 @@ use App\Http\Integrations\GitHub\Requests\ListRunJobs;
 use App\Http\Integrations\GitHub\Requests\PutRepositorySecret;
 use App\Http\Integrations\GitHub\Requests\SaveEnvironmentVariable;
 use App\Http\Integrations\GitHub\Requests\UpdateRepositoryVariable;
+use App\Http\Resources\ClientMoveResource;
 use App\Jobs\MoveClient;
 use App\Models\Client;
 use App\Models\ClientMove;
@@ -534,8 +535,9 @@ it('reminds what is left to do on the old server after a production moved', func
         ->get(route('clients.show', 'acme'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('move.cleanup.host', 'old.example.com')
+            ->where('move.cleanup.devkit', ClientMoveResource::DEVKIT_VERSION)
             ->where('move.cleanup.commands', [
-                'cd /srv/suitecrm/acme && curl -fsSLo server.sh https://raw.githubusercontent.com/david-grosskost/suitecrm-devkit/v0.42.0/deploy/server.sh && bash server.sh retire acme',
+                'cd /srv/suitecrm/acme && curl -fsSLo server.sh https://raw.githubusercontent.com/david-grosskost/suitecrm-devkit/v'.ClientMoveResource::DEVKIT_VERSION.'/deploy/server.sh && bash server.sh retire acme',
                 'cd /srv/server && make standby@forget INSTANCE=acme',
             ]));
 

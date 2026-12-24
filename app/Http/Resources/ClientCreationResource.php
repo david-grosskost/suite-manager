@@ -60,7 +60,6 @@ final class ClientCreationResource extends JsonResource
                 'label' => $step->label(),
                 'status' => $client->stepStatus($step)->value,
                 'status_label' => $client->stepStatus($step)->label(),
-                'implemented' => $step->isImplemented(),
                 'started_at' => $client->steps[$step->value]['started_at'] ?? null,
                 'completed_at' => $client->steps[$step->value]['completed_at'] ?? null,
             ], ClientStep::path()),

@@ -163,11 +163,7 @@ function retry(): void {
                                 <div :class="{ 'text-body-secondary': step.status === 'pending' }">
                                     <strong>{{ step.label }}</strong>
                                     <div class="small text-body-secondary">
-                                        {{
-                                            step.implemented || step.status !== 'pending'
-                                                ? step.status_label
-                                                : trans('clients.creation.later')
-                                        }}
+                                        {{ step.status_label }}
                                     </div>
                                     <div
                                         v-if="step.status === 'failed' && client.failure"

@@ -22,8 +22,8 @@ use LogicException;
 use Throwable;
 
 /**
- * Runs the steps of a client's creation from its current one, as far as the
- * suite-manager knows how (ClientStep::isImplemented). A step that waits on
+ * Runs the steps of a client's creation from its current one, up to its
+ * production (ClientStep::isImplemented). A step that waits on
  * GitHub (a run, an approval, checks) sends the job back to the queue, to
  * read it again later. A step that fails is tried again by the queue, unless
  * a person must act first (ClientStepFailed); « Relancer » starts it again

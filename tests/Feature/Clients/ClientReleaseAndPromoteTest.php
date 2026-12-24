@@ -251,6 +251,31 @@ describe('the step release', function (): void {
             ->and($client->step)->toBe(ClientStep::Release);
     });
 
+    it('waits for the run that replaces a cancelled one, and reads the latest only', function (): void {
+        // Opened then labelled by release-please: GitHub starts the CI twice on
+        // the same commit, the second run cancelling the first.
+        $cancelled = ['id' => 10, 'name' => 'regression / regression', 'status' => 'completed', 'conclusion' => 'cancelled', 'completed_at' => now()->subSeconds(5)->toIso8601String()];
+        $this->gitHub->pullRequests = [releasePullRequest()];
+        $this->gitHub->checks = [$cancelled];
+
+        $client = prepareAgain($this->client);
+
+        expect(sentRequestsOf($this->mock, MergePullRequest::class))->toBe([])
+            ->and($client->hasFailed())->toBeFalse();
+
+        $this->gitHub->checks = [['id' => 11, 'name' => 'regression / regression', 'status' => 'in_progress', 'conclusion' => null], $cancelled];
+        $client = prepareAgain($client);
+
+        expect(sentRequestsOf($this->mock, MergePullRequest::class))->toBe([])
+            ->and($client->hasFailed())->toBeFalse();
+
+        $this->travel(10)->minutes();
+        $this->gitHub->checks = [['id' => 11, 'name' => 'regression / regression', 'status' => 'completed', 'conclusion' => 'success', 'completed_at' => now()->toIso8601String()], $cancelled];
+        prepareAgain($client);
+
+        expect(sentRequestsOf($this->mock, MergePullRequest::class))->toHaveCount(1);
+    });
+
     it('does not merge it while a check is red', function (): void {
         $this->gitHub->pullRequests = [releasePullRequest()];
         $this->gitHub->checks = [['name' => 'checks / quality', 'status' => 'completed', 'conclusion' => 'failure']];

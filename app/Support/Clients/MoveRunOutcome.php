@@ -8,7 +8,7 @@ use App\Http\Integrations\GitHub\Data\WorkflowStep;
 /**
  * Reads, in the jobs of a failed run of « Déménager » (move.yml of the
  * devkit), whether nothing changed for the client: then « Relancer » is
- * safe. The names are the devkit's steps (v0.42.0).
+ * safe. The names are the devkit's steps.
  *
  * A production: nothing changed while the address did not start switching
  * (step « Point the address to … ») and, if the cut began (« Cut … »), the

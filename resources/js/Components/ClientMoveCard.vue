@@ -182,7 +182,9 @@ function dateTime(date: string): string {
             <pre
                 class="bg-body-tertiary p-2 small mb-1"
             ><code>{{ move.cleanup.commands.join('\n') }}</code></pre>
-            <p class="form-text">{{ trans('clients.move.cleanup_script') }}</p>
+            <p class="form-text">
+                {{ trans('clients.move.cleanup_script', { version: move.cleanup.devkit }) }}
+            </p>
             <button
                 v-if="canMove"
                 type="button"

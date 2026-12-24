@@ -147,7 +147,6 @@ export interface ClientCreation {
         label: string;
         status: ClientStepStatus;
         status_label: string;
-        implemented: boolean;
         started_at: string | null;
         completed_at: string | null;
     }[];
@@ -226,7 +225,7 @@ export interface ClientMove {
     // Abandoned: what may be left to do by hand.
     leftovers: string[];
     // What is left to do by hand on the old server of the production.
-    cleanup: { host: string; commands: string[] } | null;
+    cleanup: { host: string; devkit: string; commands: string[] } | null;
 }
 
 // « Installer en local » (App\Support\LocalInstall): null when it could not be prepared.
