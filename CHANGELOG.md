@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/david-grosskost/suite-manager/compare/v0.3.0...v0.3.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* require the regression test and read the latest checks only ([#71](https://github.com/david-grosskost/suite-manager/issues/71)) ([97fd91f](https://github.com/david-grosskost/suite-manager/commit/97fd91fe2051eb880755961a876aae660c0152ad))
+
 ## [0.3.0](https://github.com/david-grosskost/suite-manager/compare/v0.2.0...v0.3.0) (2026-12-24)
 
 
