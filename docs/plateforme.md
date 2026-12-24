@@ -159,7 +159,7 @@ gestionnaire de mots de passe
 
 | Secret | Où | Comment en changer |
 |---|---|---|
-| Clé privée de la GitHub App | `/srv/suite-manager/storage/app/private/github-app.pem`, et le secret `SUITE_MANAGER_APP_PRIVATE_KEY` de chaque dépôt | [GitHub](github.md#changer-la-clé-de-lapp) |
+| Clé privée de la GitHub App | `/srv/suite-manager/storage/app/private/github-app.pem`, et le secret `SUITE_MANAGER_APP_PRIVATE_KEY` de chaque dépôt | [Mise en production](production.md#changer-la-clé-de-lapp) |
 | Réglages du Suite Manager : `APP_KEY`, base, e-mails, notifications, Grafana, OVH | `/srv/suite-manager/.env` | [Mise en production](production.md#le-fichier-env) |
 | Clé des liens phpMyAdmin | base du Suite Manager, chiffrée avec `APP_KEY` | [Démos](demos.md#remplacer-la-paire-de-clés) |
 | Clé OVH des adresses (DNS) | secrets `OVH_*` du core et de chaque client ; `.env` du Suite Manager, qui la pose dans les nouveaux dépôts | [devkit, L'adresse de l'instance](https://github.com/david-grosskost/suitecrm-devkit/blob/main/docs/workflows.md#ladresse-de-linstance-dns), puis les deux endroits |
