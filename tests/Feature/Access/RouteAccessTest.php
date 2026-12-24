@@ -125,6 +125,8 @@ const ROUTE_ACCESS = [
     'POST hosting-providers' => ADMINISTRATORS,
     'GET hosting-providers/{hosting_provider}/edit' => ADMINISTRATORS,
     'PUT hosting-providers/{hosting_provider}' => ADMINISTRATORS,
+    'GET hosting/configuration' => ADMINISTRATORS,
+    'PUT hosting/configuration/{server}/standby' => ADMINISTRATORS,
 
     'GET users' => ADMINISTRATORS,
     'GET users/data' => ADMINISTRATORS,

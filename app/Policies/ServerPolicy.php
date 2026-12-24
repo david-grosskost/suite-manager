@@ -36,8 +36,8 @@ final class ServerPolicy
     }
 
     /**
-     * Delete a server. Only when nothing is installed on it: DeleteServer
-     * checks it, as it reads GitHub.
+     * Delete a server. Only when nothing is installed on it and no other one
+     * counts on it: DeleteServer checks it.
      */
     public function delete(User $actor, Server $server): bool
     {

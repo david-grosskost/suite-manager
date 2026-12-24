@@ -10,6 +10,7 @@ import { configuration, home, logout } from '@/routes';
 import clientRoutes from '@/routes/clients';
 import demoRoutes from '@/routes/demos';
 import extensionRoutes from '@/routes/extensions';
+import hostingRoutes from '@/routes/hosting';
 import hostingProviderRoutes from '@/routes/hosting-providers';
 import monitoringRoutes from '@/routes/monitoring';
 import profileRoutes from '@/routes/profile';
@@ -72,6 +73,12 @@ const menu = computed<MenuNode[]>(() => {
                 text: trans('common.menu.hosting_providers'),
                 href: hostingProviderRoutes.index.url(),
                 icon: 'bi-building',
+            },
+            can.manage_servers && {
+                type: 'item',
+                text: trans('common.menu.hosting_configuration'),
+                href: hostingRoutes.configuration.url(),
+                icon: 'bi-sliders',
             },
             can.view_monitoring && {
                 type: 'item',

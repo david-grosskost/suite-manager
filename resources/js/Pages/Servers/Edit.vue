@@ -19,7 +19,8 @@ import type { ServerBackups, ServerLight } from '@/types/monitoring';
 const props = defineProps<{
     server: Server;
     providers: ProviderOption[];
-    standbyServers: ProviderOption[];
+    /** The name of the one chosen in Hébergement › Configuration. */
+    standbyServer: string | null;
     /** Null without monitoring.view. */
     monitoring: ServerLight | null;
     /** Null without monitoring.view. */
@@ -36,7 +37,6 @@ const form = useForm<ServerFormFields>({
     hosts_demos: props.server.hosts_demos,
     hosts_staging: props.server.hosts_staging,
     hosts_production: props.server.hosts_production,
-    standby_server_id: props.server.standby_server_id,
     comment: props.server.comment ?? '',
 });
 
@@ -66,7 +66,7 @@ function submit(): void {
                 v-model="form"
                 :errors="form.errors"
                 :providers="providers"
-                :standby-servers="standbyServers"
+                :standby-server="standbyServer"
                 :server="server"
                 :monitoring="monitoring"
             />

@@ -15,6 +15,7 @@ use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DemoExtensionController;
 use App\Http\Controllers\DemoUpdateController;
 use App\Http\Controllers\ExtensionController;
+use App\Http\Controllers\HostingConfigurationController;
 use App\Http\Controllers\HostingProviderController;
 use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\ProfileController;
@@ -182,6 +183,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [HostingProviderController::class, 'store'])->name('store');
         Route::get('/{hosting_provider}/edit', [HostingProviderController::class, 'edit'])->name('edit');
         Route::put('/{hosting_provider}', [HostingProviderController::class, 'update'])->name('update');
+    });
+
+    // Hébergement › Configuration: which server is the standby of which one.
+    Route::middleware('permission:servers.manage')->prefix('hosting/configuration')->name('hosting.')->group(function () {
+        Route::get('/', [HostingConfigurationController::class, 'index'])->name('configuration');
+        Route::put('/{server}/standby', [HostingConfigurationController::class, 'chooseStandby'])->name('standby');
     });
 
     Route::middleware('permission:monitoring.view')->prefix('monitoring')->name('monitoring.')->group(function () {

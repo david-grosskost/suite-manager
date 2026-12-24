@@ -68,7 +68,6 @@ final class ServerController extends Controller
 
         return Inertia::render('Servers/Create', [
             'providers' => $this->providerOptions(),
-            'standbyServers' => $this->standbyOptions(),
         ]);
     }
 
@@ -96,7 +95,8 @@ final class ServerController extends Controller
         return Inertia::render('Servers/Edit', [
             'server' => new ServerResource($server->load('hostingProvider')),
             'providers' => $this->providerOptions(),
-            'standbyServers' => $this->standbyOptions($server),
+            // Chosen in Hébergement › Configuration.
+            'standbyServer' => $server->standbyServer?->name,
             // The light of the monitoring page.
             'monitoring' => $canMonitor ? new ServerLightResource($readMonitoring->handle()->server($server)) : null,
             // What it backs up, and copies elsewhere.
@@ -120,26 +120,18 @@ final class ServerController extends Controller
 
     /**
      * Delete the server, when nothing is installed on it (read in GitHub, a
-     * few seconds). Asked by the list without a visit (useHttp): the answer is
+     * few seconds) and no other one counts on it. Asked by the list without a visit (useHttp): the answer is
      * the message to show.
      */
     public function destroy(Server $server, DeleteServer $deleteServer): JsonResponse
     {
         Gate::authorize('delete', $server);
 
-        $kept = $deleteServer->handle($server);
-
-        if ($kept === null) {
-            return response()->json(['deleted' => true, 'message' => __('servers.flash.deleted', ['name' => $server->name])]);
-        }
-
-        $reason = rtrim((string) $kept->blockReason(), '.');
+        $refusal = $deleteServer->handle($server);
 
         return response()->json([
-            'deleted' => false,
-            'message' => $kept->count() > 0
-                ? __('servers.flash.not_deleted', ['name' => $server->name, 'reason' => mb_lcfirst($reason)])
-                : __('servers.flash.not_deleted_unknown', ['name' => $server->name, 'reason' => mb_lcfirst($reason)]),
+            'deleted' => $refusal === null,
+            'message' => $refusal ?? __('servers.flash.deleted', ['name' => $server->name]),
         ]);
     }
 
@@ -164,21 +156,6 @@ final class ServerController extends Controller
                 ]),
             'reachability' => (new ServerResource($server->load('hostingProvider')))->resolve(request())['reachability'],
         ]);
-    }
-
-    /**
-     * The servers that may take this one's productions over: every other one.
-     *
-     * @return list<array{value: int, label: string}>
-     */
-    private function standbyOptions(?Server $server = null): array
-    {
-        return array_values(Server::query()
-            ->when($server !== null, fn ($query) => $query->whereKeyNot($server?->id))
-            ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn (Server $other): array => ['value' => $other->id, 'label' => $other->name])
-            ->all());
     }
 
     /**

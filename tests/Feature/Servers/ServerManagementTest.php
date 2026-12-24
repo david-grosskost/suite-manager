@@ -262,41 +262,16 @@ describe('edit', function (): void {
 });
 
 describe('standby server', function (): void {
-    it('offers every other server, and saves the one chosen', function (): void {
+    it('is shown, and neither changed nor erased by the form', function (): void {
         $standby = Server::factory()->create(['name' => 'vps-hostinger']);
-        $server = Server::factory()->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com']);
+        $server = Server::factory()->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com', 'standby_server_id' => $standby->id]);
 
         $this->actingAs($this->admin)->get(route('servers.edit', $server))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('server.standby_server_id', null)
-                ->where('standbyServers', [['value' => $standby->id, 'label' => 'vps-hostinger']]));
-
-        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['standby_server_id' => $standby->id]))
-            ->assertSessionHasNoErrors();
-
-        expect($server->refresh()->standbyServer?->is($standby))->toBeTrue();
+            ->assertInertia(fn (Assert $page) => $page->where('standbyServer', 'vps-hostinger'));
 
         $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['standby_server_id' => null]))
             ->assertSessionHasNoErrors();
 
-        expect($server->refresh()->standby_server_id)->toBeNull();
-    });
-
-    it('refuses the server itself and an unknown one', function (): void {
-        $server = Server::factory()->create(['name' => 'vps-ovh', 'host' => 'vps-ovh.example.com']);
-
-        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['standby_server_id' => $server->id]))
-            ->assertSessionHasErrors('standby_server_id');
-        $this->actingAs($this->admin)->put(route('servers.update', $server), serverForm(['standby_server_id' => 999]))
-            ->assertSessionHasErrors('standby_server_id');
-    });
-
-    it('is forgotten when that server is deleted', function (): void {
-        $standby = Server::factory()->create();
-        $server = Server::factory()->create(['standby_server_id' => $standby->id]);
-
-        $standby->delete();
-
-        expect($server->refresh()->standby_server_id)->toBeNull();
+        expect($server->refresh()->standbyServer?->is($standby))->toBeTrue();
     });
 });
