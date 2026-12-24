@@ -559,7 +559,7 @@ function retry(): void {
                         </LteCard>
                     </div>
 
-                    <div v-if="demo.status === 'ready'" class="col-lg-6">
+                    <div v-if="demo.status === 'ready' && demo.mailbox" class="col-lg-6">
                         <LteCard
                             :title="trans('demos.show.mailbox')"
                             icon="bi-envelope"

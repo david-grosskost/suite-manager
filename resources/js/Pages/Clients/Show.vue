@@ -255,13 +255,17 @@ function hostOf(url: string): string {
                         {{ hostOf(client.production_url) }}
                     </a>
                 </p>
+                <template v-if="promotion.server && promotion.path">
+                    <p class="mb-1">
+                        {{ trans('clients.creation.done.admin', { server: promotion.server }) }}
+                    </p>
+                    <pre
+                        class="bg-body-tertiary p-2 small"
+                    ><code>sudo grep ADMIN_PASSWORD {{ promotion.path }}</code></pre>
+                </template>
                 <p class="mb-1">
-                    {{ trans('clients.creation.done.admin', { server: promotion.server }) }}
+                    {{ trans(`clients.creation.done.${can.mail ? 'mail' : 'support'}`) }}
                 </p>
-                <pre
-                    class="bg-body-tertiary p-2 small"
-                ><code>sudo grep ADMIN_PASSWORD {{ promotion.path }}</code></pre>
-                <p class="mb-1">{{ trans('clients.creation.done.mail') }}</p>
                 <p v-if="promotion.demo" class="mb-0 text-body-secondary">
                     {{ trans('clients.creation.done.demo', { demo: promotion.demo }) }}
                 </p>

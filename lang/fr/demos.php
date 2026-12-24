@@ -38,7 +38,7 @@ return [
         'server_help' => 'Seuls les serveurs ouverts aux démos sont proposés.',
         'server_unreachable' => 'ne répond pas depuis :time',
         'no_server' => 'Aucun serveur n’accueille de démos pour l’instant. Un administrateur doit en ajouter un dans la page Serveurs.',
-        'extensions_help' => 'Toujours installées : les correctifs de SuiteCRM, la traduction et les réglages français. Celles réglées « par défaut » dans la page Extensions sont déjà cochées.',
+        'extensions_help' => 'Toujours installées : les correctifs de SuiteCRM, la traduction et les réglages français. Celles qu’un administrateur a réglées « par défaut » sont déjà cochées.',
         'demo_data_help' => 'Des comptes, contacts et affaires d’exemple, en français. Sans eux, la démo est vide.',
     ],
 

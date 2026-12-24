@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { LteCard, LteInput, LteSelect } from '@adminlte/vue';
 import { trans } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import FormTab from '@/Components/FormTab.vue';
-import type { Option } from '@/types/users';
+import type { RoleOption } from '@/types/users';
 
 // "Informations générales" tab shared by the invitation and edit forms of a user
 // (inside FormLayout).
-defineProps<{
-    roles: Option[];
+const props = defineProps<{
+    roles: RoleOption[];
     errors: Partial<Record<'first_name' | 'last_name' | 'email' | 'role', string>>;
     roleLocked?: boolean;
 }>();
@@ -17,6 +18,10 @@ const firstName = defineModel<string>('firstName', { required: true });
 const lastName = defineModel<string>('lastName', { required: true });
 const email = defineModel<string>('email', { required: true });
 const role = defineModel<string>('role', { required: true });
+
+const roleDescription = computed(
+    () => props.roles.find((option) => option.value === role.value)?.description,
+);
 </script>
 
 <template>
@@ -68,9 +73,14 @@ const role = defineModel<string>('role', { required: true });
                     :options="roles"
                     :error="errors.role"
                     :disabled="roleLocked"
-                    :aria-describedby="roleLocked ? 'role-help' : undefined"
+                    :aria-describedby="
+                        roleLocked ? 'role-description role-help' : 'role-description'
+                    "
                 />
-                <p v-if="roleLocked" id="role-help" class="form-text mt-n2 mb-0">
+                <p id="role-description" class="form-text mt-n2 mb-0" aria-live="polite">
+                    {{ roleDescription }}
+                </p>
+                <p v-if="roleLocked" id="role-help" class="form-text mb-0">
                     {{ trans('users.edit.own_role') }}
                 </p>
             </LteCard>

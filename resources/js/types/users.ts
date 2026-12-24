@@ -5,6 +5,11 @@ export interface Option {
     label: string;
 }
 
+// A role offered in the forms, with what it allows in one sentence.
+export interface RoleOption extends Option {
+    description: string;
+}
+
 export interface User {
     id: number;
     first_name: string;

@@ -38,7 +38,7 @@ La suite, dans l'ordre décidé avant la présentation de janvier 2027 :
 Reste aussi, sans date :
 
 - **Essai de bout en bout** avec un compte commercial (étape 8).
-- **Exploitation** : droits affinés par rôle, copie de secours et procédure de restauration du
+- **Exploitation** : copie de secours et procédure de restauration du
   Suite Manager (décisions à prendre avec David).
 
 ## D'abord en local
@@ -76,7 +76,7 @@ d'envoi de la prod (lignes `MAIL_*` du `.env`) et l'essai : `docs/production.md`
    Laratrust, Saloon, Wayfinder, Boost et les fichiers de `.ai/` ; Docker et commandes
    make ; base de données ; contrôles de qualité (lint, analyse statique, tests).
 3. **Connexion, rôles et utilisateurs (4 à 6 h)** : pas d'inscription libre ; rôles
-   administrateur, commercial, consultant, support (tous les droits pour l'instant) ; écran de gestion des
+   administrateur, commercial, consultant, support (voir « Les droits ») ; écran de gestion des
    utilisateurs (liste, création, rôle, désactivation).
 4. **Serveurs (3 à 5 h)** : nom, adresse, hébergeur, empreinte SSH, cases démos / staging
    / prods ; le formulaire du commercial ne propose que les serveurs « démos » ; ajouter
@@ -194,8 +194,8 @@ L'exécution est suivie comme une création (état « Nouveau mot de passe… »
 Configuration). Si elle échoue, la démo reste prête, avec un avertissement : on redemande.
 
 **Ajouter des extensions (23 décembre 2026)** : bouton dans l'en-tête de la card
-« Extensions installées » d'une démo prête (permission `demos.extensions`, donnée à tous les
-rôles). La popup propose les extensions actives, hors core, que la démo n'a pas encore ; celles
+« Extensions installées » d'une démo prête (permission `demos.extensions`,
+voir « Les droits »). La popup propose les extensions actives, hors core, que la démo n'a pas encore ; celles
 dont une extension cochée a besoin sont cochées d'office, comme à la création. Le workflow
 « Ajouter des extensions à une démo » du core (`add-demo-extensions.yml`, qui appelle
 `demo-extensions.yml` du devkit v0.42.1) ne reçoit que la démo, les extensions et son serveur :
@@ -274,7 +274,7 @@ l'environnement `production`, rapproché des serveurs enregistrés par leur nom 
 date (dernier déploiement GitHub `production` réussi), dernière version publiée, avec
 « Plus récente » si elle n'est pas encore en prod, et lien vers le dépôt. Lu dans GitHub
 (`ReadClients`) et gardé 5 minutes ; « Actualiser » relit. Les permissions `clients.*` des
-lots suivants existent déjà, données à tous les rôles.
+lots suivants existent déjà (voir « Les droits »).
 
 **Liste rapide et fiche en onglets (21 décembre 2026)** : la liste et la fiche ne lisent plus GitHub mais un instantané en base (`client_snapshots`, `clients:refresh` toutes les 10 minutes en prod, après chaque action, « Actualiser » en tâche de fond) ; colonne unique « Version » ; fiche en onglets « Informations générales » (prod, Hébergement avec le serveur de secours réglé sur la fiche d'un serveur, e-mails) et « Historique ».
 
@@ -363,7 +363,7 @@ Reste le lot 8 : un essai réel de bout en bout, puis le ménage.
 ## Déménager un client (22 décembre 2026)
 
 Sur la fiche d'un client, card « Hébergement » : **« Modifier l'emplacement sur les
-serveurs »** (permission `clients.move`, tous les rôles). La popup propose le serveur de la
+serveurs »** (permission `clients.move`). La popup propose le serveur de la
 prod (serveurs « Production » qui répondent), celui du staging (« Préproduction »), et
 montre en lecture seule le serveur de secours, réglé sur la fiche du serveur. Le slug du
 client est retapé si la prod change. Le job `MoveClient` (table `client_moves`) enchaîne,
@@ -434,13 +434,13 @@ qui rattrape un créneau manqué. 3 lancements par passage, le plus en retard d'
 - **Notification push** aux administrateurs actifs abonnés, pour une faille critique absente
   du résultat valable précédent (`NotifyNewVulnerabilities`).
 - **Affichage** : colonne « Sécurité » de la liste, onglet « Sécurité » de la fiche, bouton
-  « Scanner maintenant » (permission `clients.scan`, donnée à tous les rôles).
+  « Scanner maintenant » (permission `clients.scan`).
 
 Le scan du lundi de chaque dépôt client reste en place pour l'instant.
 
 ## Installer en local (21 décembre 2026)
 
-« Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`, donnée à tous) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dans `~/projects`, ou dans le dossier de la variable `SUITECRM_PROJECTS` du PC) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.
+« Installer en local », sur la fiche d'un client et d'une démo prête (permission `local-install`) : une fenêtre avec les prérequis, la commande Git Bash à copier (`App\Support\LocalInstall`, dans `~/projects`, ou dans le dossier de la variable `SUITECRM_PROJECTS` du PC) et un rappel. Pour un client : clone par `gh`, version déployée en prod, `make app@install DATA=prod` ; pour une démo : le core, `make app@install DATA=demo DEMO=… DEMO_HOST=… DEMO_HOST_KEY=…` (devkit v0.43.0). Rien n'est lancé ni suivi par le Suite Manager : la copie est un workflow GitHub, tracé dans Actions.
 
 ## Le menu (17 décembre 2026)
 
@@ -469,12 +469,42 @@ pas : on les ajoutera avec leur écran.
   - Surveillance (23 décembre 2026, voir plus bas)
 - **Administration**
   - Utilisateurs
-  - *Groupes d'utilisateurs*
-  - *Gestion des droits*
+
+## Les droits (24 décembre 2026)
+
+Quatre rôles aux droits fixes, écrits en toutes lettres dans `RoleName::permissions()`. Pas de
+groupes d'utilisateurs ni d'écran de réglage : changer un droit, c'est changer cette liste (et
+les tests), puis mettre à jour l'application.
+
+| Droit | Administrateur | Support | Commercial | Consultant |
+|---|---|---|---|---|
+| Voir toutes les démos | oui | oui | oui | oui |
+| Démos : créer, mettre à jour, extensions, nouveau mot de passe du prospect, supprimer | oui | oui | oui | non |
+| Voir le mot de passe de la boîte aux lettres d'une démo | oui | oui | oui | non |
+| Ouvrir la base d'une démo (phpMyAdmin) | oui | oui | non | non |
+| Passer une démo en prod, relancer une étape en échec | oui | oui | oui | non |
+| Clients : liste et fiches | oui | oui | oui | oui |
+| Clients : déployer, staging, extensions, e-mails, copie de secours, déménager, scanner | oui | oui | non | non |
+| Retirer un client, abandonner une opération | oui | non | non | non |
+| Installer en local | oui | oui | non | non |
+| Surveillance et sauvegardes, en lecture | oui | oui | non | oui |
+| Configuration : serveurs, hébergeurs, extensions, dépôts GitHub, fusions automatiques, compte commercial, utilisateurs | oui | non | non | non |
+| Notifications push des alertes et des failles | oui | non | non | non |
+
+- Une permission ajoutée plus tard va aux **administrateurs seulement**, tant qu'on n'a pas
+  choisi : `RolePermissionsTest` compare chaque rôle à sa liste.
+- `RouteAccessTest` essaie **chaque adresse avec chaque rôle** ; une adresse nouvelle sans ligne
+  dans sa liste fait échouer le test. `RoleDataTest` vérifie ce que les pages envoient : une
+  donnée qu'un rôle ne voit pas ne quitte pas le serveur.
+- « Actualiser » (clients, surveillance) est une lecture : il suit le droit de voir la page.
+- Une notification ne part qu'à une personne qui peut ouvrir la page vers laquelle elle mène.
+- Un commercial suit jusqu'au bout le client qu'il passe en prod, sans le droit de déployer.
+- `make app@update` remet les droits des comptes existants en accord avec le code
+  (`RolesAndPermissionsSeeder`), en local comme en production.
 
 ## Surveillance (23 décembre 2026)
 
-**Hébergement › Surveillance** (permission `monitoring.view`, donnée à tous les rôles) :
+**Hébergement › Surveillance** (permission `monitoring.view`) :
 l'état des serveurs et des prods, et les alertes en cours. Grafana tourne à part, installé
 par le dépôt `server` (`docs/surveillance.md` là-bas) ; le Suite Manager le lit par son
 adresse publique, avec un jeton en lecture seule.
@@ -535,8 +565,7 @@ GitHub ne répond pas, aucun ne l'est), et sa fiche a un onglet « Installations
 
 Elles ne sont plus une enum (`DemoExtension`, supprimée) mais la table `extensions`, lue
 dans GitHub par `php artisan extensions:sync` : chaque nuit en production (4 h 47), ou
-« Synchroniser maintenant » dans **Projets › Extensions** (permission `extensions.manage`,
-donnée à tous les rôles).
+« Synchroniser maintenant » dans **Projets › Extensions** (permission `extensions.manage`).
 
 - Dépôts `suitecrm-ext-*` de l'installation de la GitHub App (sans
   `suitecrm-extension-template`). Pour chacun : `composer.json` (paquet, description, et

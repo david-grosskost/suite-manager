@@ -186,8 +186,9 @@ export interface ClientStandby extends ClientStandbySettings {
 // A client the suite-manager took to production (Passer en prod).
 export interface ClientPromotion {
     at: string;
-    server: string;
-    path: string;
+    // Null without the right to deploy.
+    server: string | null;
+    path: string | null;
     demo: string | null;
 }
 

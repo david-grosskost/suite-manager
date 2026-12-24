@@ -426,8 +426,8 @@ le lit dans les réglages **Actions** du dépôt des démos (`suitecrm-core`) :
 | `SALES_PASSWORD_HASH` | secret | l'empreinte du mot de passe, au format de SuiteCRM |
 
 **Ils ne se règlent plus à la main dans GitHub**, ni avec `make user@password-hash` : c'est
-**Projets › Configuration › Compte commercial des démos** (permission
-`configuration.sales-account`, tous les rôles pour l'instant). La page montre les valeurs
+**Projets › Configuration › Compte commercial des démos** (administrateurs,
+permission `configuration.sales-account`). La page montre les valeurs
 lues dans GitHub, et seulement « Mot de passe défini » ou « Aucun mot de passe défini » : le
 Suite Manager calcule l'empreinte, l'envoie chiffrée pour le dépôt, et ne garde jamais le
 mot de passe. Laissé vide, le mot de passe défini reste. Un changement vaut pour les démos
@@ -566,7 +566,7 @@ Chaque heure, le conteneur `suite-manager-scheduler` lance `clients:scan` (en pr
 seulement) : il fait scanner par GitHub l'image de la prod des clients dont le créneau de la
 semaine est passé, 3 au plus par passage. Le résultat arrive quelques minutes plus tard :
 colonne « Sécurité » de la liste des clients, et onglet « Sécurité » de chaque fiche. « Scanner
-maintenant » (permission `clients.scan`, donnée à tous les rôles) en lance un tout de suite.
+maintenant » (permission `clients.scan` : administrateurs et support) en lance un tout de suite.
 
 - **Faille critique** : publier une nouvelle version du client, puis la déployer. Les
   administrateurs qui ont activé les notifications (« Mon profil ») sont prévenus une fois.
