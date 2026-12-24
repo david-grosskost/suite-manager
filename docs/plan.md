@@ -465,7 +465,7 @@ pas : on les ajoutera avec leur écran.
 - **Hébergement**
   - Serveurs
   - Hébergeurs
-  - *Configuration et Ansible*
+  - Configuration (24 décembre 2026, voir « Les serveurs de secours »)
   - Surveillance (23 décembre 2026, voir plus bas)
 - **Administration**
   - Utilisateurs
@@ -553,13 +553,35 @@ Dans le même onglet, la carte « Réglage de la copie de secours » (nouvelle p
 - **Entre les deux** (`StandbyChange`) : en attente du prochain déploiement, déployé il y a peu,
   écart, ou serveur qui ne peut pas copier.
 - Refusé pendant une action sur la prod, un déménagement ou un retrait. Ne déploie rien.
-- Le choix du serveur de secours reste manuel.
+- Le serveur de secours lui-même se choisit par serveur : voir la section suivante.
+
+## Les serveurs de secours (24 décembre 2026)
+
+**Hébergement › Configuration** (permission `servers.manage`) : quel serveur sert de secours à
+quel autre. Une ligne par serveur qui héberge des prods (usage « Production », prod connue, ou
+secours déjà choisi).
+
+- **Choisi** : `servers.standby_server_id`, réglé sur cette page seulement ; la fiche d'un serveur
+  l'affiche, avec un lien. **Utilisé** : ce que le serveur publie pour ses prods
+  (`StandbyPlan::kept_on`, lu par `BackupBoard::standbyUse()`).
+- **États** (`StandbyLinkState`) : en place (identiques, et une copie existe) ; à faire sur le
+  serveur (ils diffèrent, ou rien n'est encore copié) ; aucun secours ; inconnu (surveillance
+  absente ou muette, ou serveur qui ne publie rien).
+- Le serveur ne publie pas son `STANDBY_HOST`, mais celui de chaque prod. Celui du serveur est donc
+  le secours choisi si une prod y est copiée, sinon le plus utilisé. Les prods copiées ailleurs
+  sont les **exceptions**, avec un lien vers leur fiche.
+- **Le Suite Manager n'a pas accès aux serveurs** : changer le choix ne fait que l'enregistrer.
+  `StandbySetup` remplit les commandes de `docs/secours.md` (dépôt `server`), à lancer à la main.
+  Le mot de passe des copies n'y passe jamais.
+- Un serveur n'est pas son propre secours ; deux serveurs peuvent se secourir l'un l'autre. Un
+  serveur choisi, ou vraiment utilisé, comme secours d'un autre ne peut pas être supprimé.
+- La page ne lit que la base, et reste utilisable sans surveillance.
 
 ## Hébergeurs et serveurs (17 décembre 2026)
 
 Listes sans onglets. Un serveur n'est plus « retiré » : il est **supprimé**, seulement si rien
 n'y est installé (démo, préproduction ou production d'un client, lue dans GitHub ; tant que
-GitHub ne répond pas, aucun ne l'est), et sa fiche a un onglet « Installations ».
+GitHub ne répond pas, aucun ne l'est) et s'il n'est le secours d'aucun autre, et sa fiche a un onglet « Installations ».
 
 ## Les extensions (18 décembre 2026)
 
