@@ -38,7 +38,7 @@ beforeEach(function (): void {
     $this->travelTo('2026-12-23 09:00:00');
     $this->app->instance(GitHubCredentials::class, new FakeGitHubCredentials);
     config(['services.grafana.url' => 'https://grafana.example.test', 'services.grafana.token' => 'glsa_test']);
-    $this->user = User::factory()->withRole(RoleName::Salesperson)->create();
+    $this->user = User::factory()->withRole(RoleName::Support)->create();
     Server::factory()->create(['name' => 'VPS Hostinger', 'host' => STANDBY_HOME]);
     ClientSnapshot::factory()->create(['repository' => 'suitecrm-client-acme', 'name' => 'Acme', 'deploy_host' => STANDBY_HOME, 'deployed_at' => now()->subDay()]);
 });
@@ -261,7 +261,7 @@ describe('the card', function (): void {
 });
 
 it('is only read without the clients.standby permission', function (): void {
-    Role::query()->where('name', RoleName::Salesperson->value)->sole()->removePermission(PermissionName::ManageClientStandby);
+    Role::query()->where('name', RoleName::Support->value)->sole()->removePermission(PermissionName::ManageClientStandby);
     $this->user = $this->user->fresh();
     $gitHub = gitHubHolds('15');
 

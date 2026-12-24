@@ -9,7 +9,7 @@ use App\Notifications\DemoFinished;
 /**
  * Tells the person who created a demo that its creation is over, ready or
  * failed, by a push notification on their browsers (queued). Nothing when the
- * creator is deactivated.
+ * creator is deactivated, or may no longer open the demo.
  */
 final class NotifyDemoFinished
 {
@@ -17,7 +17,7 @@ final class NotifyDemoFinished
     {
         $creator = $demo->creator;
 
-        if ($creator->deactivated_at !== null) {
+        if ($creator->deactivated_at !== null || $creator->cannot('view', $demo)) {
             return;
         }
 

@@ -129,6 +129,7 @@ final class ClientController extends Controller
         $client = $this->client($slug, $findClient);
         $user = $request->user();
         $canMail = $user?->hasPermission(PermissionName::ManageClientMail) === true;
+        $canDeploy = $user?->hasPermission(PermissionName::DeployClients) === true;
         $canMove = $user?->hasPermission(PermissionName::MoveClients) === true;
         $canMonitor = $user?->hasPermission(PermissionName::ViewMonitoring) === true;
         $canInstallLocally = $user?->hasPermission(PermissionName::LocalInstall) === true;
@@ -154,7 +155,7 @@ final class ClientController extends Controller
             'backups' => fn (): ?ClientBackupsResource => $canMonitor ? new ClientBackupsResource($readBackups->handle($row)) : null,
             'moveOptions' => $canMove ? $moveOptions->handle($row) : null,
             'can' => [
-                'deploy' => $user?->hasPermission(PermissionName::DeployClients) === true,
+                'deploy' => $canDeploy,
                 'staging' => $user?->hasPermission(PermissionName::RefreshClientStaging) === true,
                 'extensions' => $user?->hasPermission(PermissionName::InstallClientExtensions) === true,
                 'mail' => $canMail,
@@ -169,11 +170,12 @@ final class ClientController extends Controller
             'retirementId' => fn (): ?int => self::retirementId($client->repository),
             // « Installer en local »: the command, on the production's version.
             'localInstall' => $canInstallLocally ? LocalInstall::forClient($client) : null,
-            // Taken to production by the suite-manager: where the admin password is.
+            // Taken to production by the suite-manager: where the admin password is,
+            // for the people who work on the servers.
             'promotion' => $promoted === null || $promoted->promoted_at === null ? null : [
                 'at' => $promoted->promoted_at->toIso8601String(),
-                'server' => $promoted->productionServer->name,
-                'path' => "/srv/suitecrm/{$promoted->slug}/.env.local",
+                'server' => $canDeploy ? $promoted->productionServer->name : null,
+                'path' => $canDeploy ? "/srv/suitecrm/{$promoted->slug}/.env.local" : null,
                 'demo' => $promoted->demo?->name(),
             ],
             'mail' => $canMail

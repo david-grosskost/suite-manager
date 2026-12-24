@@ -32,10 +32,10 @@ it('redirects the former addresses to their tab', function (string $from, string
 ]);
 
 it('opens on the salesperson account for the people who may not manage the repositories', function (): void {
-    $salesperson = User::factory()->salesperson()->create();
+    $user = User::factory()->withPermissions(PermissionName::ManageSalesAccount)->create();
 
-    $this->actingAs($salesperson)->get('/configuration')->assertRedirect('/configuration/sales-account');
-    $this->actingAs($salesperson)->get('/configuration/repositories')->assertForbidden();
+    $this->actingAs($user)->get('/configuration')->assertRedirect('/configuration/sales-account');
+    $this->actingAs($user)->get('/configuration/repositories')->assertForbidden();
 });
 
 it('keeps the configuration to the people allowed to see one of its tabs', function (): void {

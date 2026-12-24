@@ -18,19 +18,20 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);
+    $this->admin = User::factory()->administrator()->create();
     $this->salesperson = User::factory()->withRole(RoleName::Salesperson)->create();
 });
 
 describe('page', function (): void {
-    it('is open to every role and lists the extensions', function (): void {
-        $this->actingAs($this->salesperson)->get(route('extensions.index'))
+    it('lists the extensions to an administrator', function (): void {
+        $this->actingAs($this->admin)->get(route('extensions.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Extensions/Index')
                 ->where('auth.can.manage_extensions', true)
                 ->where('lastSync', null));
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->admin)
             ->getJson(route('extensions.data', ['draw' => 1, 'start' => 0, 'length' => 25, 'search' => 'siret']))
             ->assertOk()
             ->assertJsonPath('recordsTotal', 9)
@@ -40,8 +41,8 @@ describe('page', function (): void {
             ->assertJsonPath('data.0.repository_url', 'https://github.com/david-grosskost/suitecrm-ext-french-company-validation');
     });
 
-    it('is closed to people without a role', function (): void {
-        $user = User::factory()->create();
+    it('is closed to the other roles', function (): void {
+        $user = $this->salesperson;
 
         $this->actingAs($user)->get(route('extensions.index'))->assertForbidden();
         $this->actingAs($user)->patch(route('extensions.update', Extension::query()->first()), ['active' => false])->assertForbidden();
@@ -50,14 +51,14 @@ describe('page', function (): void {
     it('saves « par défaut » and « active », and answers with the saved row', function (): void {
         $extension = Extension::query()->where('slug', 'pwa')->sole();
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->admin)
             ->patchJson(route('extensions.update', $extension), ['is_default' => true])
             ->assertOk()
             ->assertJsonPath('message', 'Préférence pour l’extension « Application mobile » enregistrée.')
             ->assertJsonPath('extension.is_default', true)
             ->assertJsonPath('extension.active', true);
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->admin)
             ->patchJson(route('extensions.update', $extension), ['active' => false])
             ->assertJsonPath('extension.active', false);
 
@@ -68,7 +69,7 @@ describe('page', function (): void {
     it('no longer changes the name', function (): void {
         $extension = Extension::query()->where('slug', 'pwa')->sole();
 
-        $this->actingAs($this->salesperson)->patchJson(route('extensions.update', $extension), ['name' => 'Autre nom'])->assertOk();
+        $this->actingAs($this->admin)->patchJson(route('extensions.update', $extension), ['name' => 'Autre nom'])->assertOk();
 
         expect($extension->refresh()->name)->toBe('Application mobile');
     });
@@ -76,12 +77,12 @@ describe('page', function (): void {
     it('shows the core\'s extensions « par défaut », and does not let it be changed', function (): void {
         $locale = Extension::query()->where('slug', 'french-locale')->sole();
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->admin)
             ->getJson(route('extensions.data', ['draw' => 1, 'start' => 0, 'length' => 25, 'search' => 'french-locale']))
             ->assertJsonPath('data.0.provided_by_core', true)
             ->assertJsonPath('data.0.is_default', true);
 
-        $this->actingAs($this->salesperson)
+        $this->actingAs($this->admin)
             ->patchJson(route('extensions.update', $locale), ['is_default' => false])
             ->assertJsonValidationErrors('is_default');
     });
@@ -89,8 +90,8 @@ describe('page', function (): void {
     it('queues a synchronisation, once at a time', function (): void {
         Queue::fake();
 
-        $this->actingAs($this->salesperson)->post(route('extensions.sync'))->assertRedirect(route('extensions.index'));
-        $this->actingAs($this->salesperson)->post(route('extensions.sync'));
+        $this->actingAs($this->admin)->post(route('extensions.sync'))->assertRedirect(route('extensions.index'));
+        $this->actingAs($this->admin)->post(route('extensions.sync'));
 
         Queue::assertPushed(SyncExtensionsInBackground::class, 1);
         $this->get(route('extensions.index'))->assertInertia(fn (Assert $page) => $page->where('lastSync.running', true));

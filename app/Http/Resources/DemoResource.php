@@ -33,7 +33,7 @@ final class DemoResource extends JsonResource
      *     pending_extensions: list<string>,
      *     demo_data: bool,
      *     prospect: array{name: string, email: string, login: string},
-     *     mailbox: array{url: string, login: string, password_known: bool},
+     *     mailbox: array{url: string, login: string, password_known: bool}|null,
      *     created_at: string,
      *     launched_at: string|null,
      *     stages: list<array{name: string, status: string, started_at: string|null, completed_at: string|null}>,
@@ -73,7 +73,8 @@ final class DemoResource extends JsonResource
             ],
             // The password itself is never here: the page asks for it
             // (demos.mailbox-password), and each time is written in the log.
-            'mailbox' => [
+            // Null for a demo not ready, or without the right to open it.
+            'mailbox' => $actor?->can('viewMailbox', $this->resource) !== true ? null : [
                 'url' => $this->mailboxUrl(),
                 'login' => Demo::MAILBOX_LOGIN,
                 'password_known' => $this->mailpit_password !== null,

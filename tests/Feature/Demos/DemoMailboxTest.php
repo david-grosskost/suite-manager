@@ -199,7 +199,7 @@ describe('password', function (): void {
         foreach (RoleName::cases() as $role) {
             $this->actingAs(User::factory()->withRole($role)->create())
                 ->getJson(route('demos.mailbox-password', $demo))
-                ->assertOk();
+                ->assertStatus($role === RoleName::Consultant ? 403 : 200);
         }
     });
 

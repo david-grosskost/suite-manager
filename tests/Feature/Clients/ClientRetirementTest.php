@@ -6,6 +6,7 @@ use App\Enums\ClientRetirementStep;
 use App\Enums\ClientRunStatus;
 use App\Enums\ClientStep;
 use App\Enums\PermissionName;
+use App\Enums\RoleName;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\DeleteRepository;
 use App\Http\Integrations\GitHub\Requests\DeleteUserPackage;
@@ -159,13 +160,13 @@ describe('the button', function (): void {
             ->where('retireTargets.staging', 'vps-pre')
             ->where('retireTargets.key_servers', ['vps-ovh', 'vps-pre']));
 
-        $salesperson = User::factory()->salesperson()->create();
-        expect($salesperson->hasPermission(PermissionName::RetireClients))->toBeFalse();
+        $support = User::factory()->withRole(RoleName::Support)->create();
+        expect($support->hasPermission(PermissionName::RetireClients))->toBeFalse();
 
-        $this->actingAs($salesperson)->get(route('clients.show', 'acme'))->assertInertia(fn (Assert $page) => $page
+        $this->actingAs($support)->get(route('clients.show', 'acme'))->assertInertia(fn (Assert $page) => $page
             ->where('can.retire', false)
             ->where('retireTargets', null));
-        $this->actingAs($salesperson)->post(route('clients.retire.store', 'acme'), ['confirm' => 'acme', 'forget_backups' => true, 'delete_repository' => true])
+        $this->actingAs($support)->post(route('clients.retire.store', 'acme'), ['confirm' => 'acme', 'forget_backups' => true, 'delete_repository' => true])
             ->assertForbidden();
         expect(ClientRetirement::query()->count())->toBe(0);
     });
@@ -440,7 +441,7 @@ describe('« Abandonner »', function (): void {
         $retirement = retireAcme();
         $retirement->markFailed('stopped', retryable: true);
 
-        $this->actingAs(User::factory()->salesperson()->create())->post(route('clients.retirements.abandon', $retirement))->assertForbidden();
+        $this->actingAs(User::factory()->withRole(RoleName::Support)->create())->post(route('clients.retirements.abandon', $retirement))->assertForbidden();
         expect($retirement->refresh()->state)->toBe(ClientRetirementState::Failed);
     });
 });

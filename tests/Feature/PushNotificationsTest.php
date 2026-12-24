@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\DemoStatus;
+use App\Enums\PermissionName;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\GetWorkflowRun;
 use App\Http\Integrations\GitHub\Requests\ListRunJobs;
@@ -27,7 +28,7 @@ use Tests\Fakes\FakeWebPush;
 beforeEach(function (): void {
     $this->app->instance(GitHubCredentials::class, new FakeGitHubCredentials);
     config(['services.github.owner' => 'example', 'webpush.vapid.public_key' => 'BPublicKeyForTests']);
-    $this->user = User::factory()->create();
+    $this->user = User::factory()->salesperson()->create();
 });
 
 afterEach(fn () => MockClient::destroyGlobal());
@@ -171,6 +172,16 @@ describe('at the end of a demo', function (): void {
         Notification::fake();
         $this->user->forceFill(['deactivated_at' => now()])->save();
         $demo = Demo::factory()->for($this->user, 'creator')->create();
+
+        endCreation($demo, 'success');
+
+        Notification::assertNothingSent();
+    });
+
+    it('says nothing to a creator who may no longer open the demo', function (): void {
+        Notification::fake();
+        $creator = User::factory()->withPermissions(PermissionName::ViewClients)->create();
+        $demo = Demo::factory()->for($creator, 'creator')->create();
 
         endCreation($demo, 'success');
 

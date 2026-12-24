@@ -139,7 +139,7 @@ describe('access', function (): void {
             ->assertInertia(fn (Assert $page) => $page->where('auth.can.view_clients', false));
     });
 
-    it('is open to every role for now', function (): void {
+    it('is open to a salesperson', function (): void {
         // Never read yet: the page asks for a refresh, kept in the fake queue.
         Queue::fake();
         $salesperson = User::factory()->salesperson()->create();

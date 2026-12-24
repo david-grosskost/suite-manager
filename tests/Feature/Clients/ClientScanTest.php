@@ -404,6 +404,9 @@ describe('the notification', function (): void {
         $deactivated->updatePushSubscription('https://push.example.test/gone', 'key', 'auth');
         $salesperson = User::factory()->salesperson()->create();
         $salesperson->updatePushSubscription('https://push.example.test/sales', 'key', 'auth');
+        // Chosen for the alerts, but without the page they open.
+        $elsewhere = User::factory()->withPermissions(PermissionName::ReceiveAlerts, PermissionName::ViewMonitoring)->create();
+        $elsewhere->updatePushSubscription('https://push.example.test/elsewhere', 'key', 'auth');
         User::factory()->administrator()->create();
 
         endScan(criticalReport('CVE-2026-1'), 'failure');
@@ -542,8 +545,9 @@ describe('« Scanner maintenant »', function (): void {
         expect(ClientScan::query()->count())->toBe(0);
     });
 
-    it('is given to every role, as the other actions on a client', function (RoleName $role): void {
-        expect($role->permissions())->toContain(PermissionName::ScanClients);
+    it('is given to the roles that deploy the clients', function (RoleName $role): void {
+        expect(in_array(PermissionName::ScanClients, $role->permissions(), true))
+            ->toBe(in_array(PermissionName::DeployClients, $role->permissions(), true));
     })->with(RoleName::cases());
 
     it('says why it cannot, or that GitHub refused', function (): void {

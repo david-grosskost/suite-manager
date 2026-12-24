@@ -83,7 +83,7 @@ class UserFactory extends Factory
      */
     public function limitedToOwnDemos(): static
     {
-        return $this->withPermissions(PermissionName::ViewOwnDemos, PermissionName::CreateDemos, PermissionName::DeleteDemos);
+        return $this->withPermissions(PermissionName::ViewOwnDemos, PermissionName::CreateDemos, PermissionName::DeleteDemos, PermissionName::ViewDemoMailbox);
     }
 
     /**

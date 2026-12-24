@@ -22,27 +22,60 @@ enum RoleName: string
     }
 
     /**
-     * What the role may do: everything for now, except the GitHub settings of
-     * the repositories, « Retirer le client » and « Abandonner »
-     * (administrators only) and a demo's database
-     * (administrators and support: the developers). The rights of each one
-     * will be narrowed here later.
+     * What the role allows, in one sentence, shown under the choice of the role.
+     */
+    public function description(): string
+    {
+        return __('users.role_descriptions.'.$this->value);
+    }
+
+    /**
+     * What the role may do: everything for the administrators, and for the
+     * others each permission written here. A permission added later goes to
+     * the administrators only, until someone chooses for the other roles
+     * (RolePermissionsTest). The table is in docs/plan.md, « Les droits ».
      *
      * @return list<PermissionName>
      */
     public function permissions(): array
     {
-        if ($this === self::Administrator) {
-            return PermissionName::cases();
-        }
-
-        return array_values(array_filter(
-            PermissionName::cases(),
-            fn (PermissionName $permission): bool => match ($permission) {
-                PermissionName::ManageRepositories, PermissionName::RetireClients, PermissionName::AbandonClientOperations => false,
-                PermissionName::OpenDemoDatabase => $this === self::Support,
-                default => true,
-            },
-        ));
+        return match ($this) {
+            self::Administrator => PermissionName::cases(),
+            self::Support => [
+                PermissionName::ViewAllDemos,
+                PermissionName::CreateDemos,
+                PermissionName::UpdateDemos,
+                PermissionName::AddDemoExtensions,
+                PermissionName::DeleteDemos,
+                PermissionName::ViewDemoMailbox,
+                PermissionName::OpenDemoDatabase,
+                PermissionName::ViewClients,
+                PermissionName::CreateClients,
+                PermissionName::DeployClients,
+                PermissionName::RefreshClientStaging,
+                PermissionName::InstallClientExtensions,
+                PermissionName::ManageClientMail,
+                PermissionName::ManageClientStandby,
+                PermissionName::MoveClients,
+                PermissionName::ScanClients,
+                PermissionName::LocalInstall,
+                PermissionName::ViewMonitoring,
+            ],
+            self::Salesperson => [
+                PermissionName::ViewAllDemos,
+                PermissionName::CreateDemos,
+                PermissionName::UpdateDemos,
+                PermissionName::AddDemoExtensions,
+                PermissionName::DeleteDemos,
+                PermissionName::ViewDemoMailbox,
+                PermissionName::ViewClients,
+                PermissionName::CreateClients,
+            ],
+            self::Consultant => [
+                PermissionName::ViewAllDemos,
+                PermissionName::ViewClients,
+                PermissionName::ViewMonitoring,
+            ],
+        };
     }
 }

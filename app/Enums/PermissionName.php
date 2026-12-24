@@ -17,9 +17,13 @@ enum PermissionName: string
     case AddDemoExtensions = 'demos.extensions';
     /** « Mettre à jour » a ready demo to the latest version of the core. */
     case UpdateDemos = 'demos.update';
+    /** The mailbox of a ready demo (Mailpit), with its password. */
+    case ViewDemoMailbox = 'demos.mailbox';
     case ManageServers = 'servers.manage';
     /** Hébergement › Surveillance: the state of the servers and the sites, and the alerts. */
     case ViewMonitoring = 'monitoring.view';
+    /** Be told, by a push notification, of a critical alert or a new vulnerability (with the right to open its page). */
+    case ReceiveAlerts = 'alerts.receive';
     case ManageUsers = 'users.manage';
     case ManageRepositories = 'repositories.manage';
     /** Projets › Configuration › « Compte commercial des démos »: the account created in every new demo. */
