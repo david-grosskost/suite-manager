@@ -190,8 +190,27 @@ copie ») ou des minutes, de `15` à `1440`. Enregistrer ne déploie rien : le c
 | Le serveur applique autre chose | passer le dépôt du client au devkit v0.48.0 ou plus récent, publier sa version, puis la déployer |
 | Le serveur ne copie pas cette prod | corriger la raison affichée sur le serveur (dépôt `server`, `docs/secours.md`) |
 
-Le serveur de secours lui-même ne se choisit pas ici : il se prépare à la main sur les deux
-serveurs (dépôt `server`, `docs/secours.md`).
+Le serveur de secours lui-même se choisit pour tout un serveur, dans **Hébergement ›
+Configuration** (section suivante).
+
+### Le serveur de secours d'un serveur
+
+**Hébergement › Configuration** (administrateurs) montre, pour chaque serveur qui héberge des
+prods, le secours choisi, celui qu'il utilise vraiment et l'état. Le choix **ne change rien sur
+les serveurs** : il reste à lancer les commandes que la page affiche, sur le serveur indiqué à
+chaque étape (elles viennent de `docs/secours.md`, dépôt `server`).
+
+| État | Que faire |
+|---|---|
+| En place | rien |
+| À faire sur le serveur | suivre les étapes affichées. Sans secours choisi, choisir d'abord celui que le serveur utilise déjà |
+| Aucun secours | en choisir un : une panne de ce serveur ferait perdre ses prods |
+| Inconnu | la surveillance n'est pas installée sur ce serveur, ou ne répond plus (voir « Surveillance ») |
+
+L'état passe à « En place » après la première copie, au relevé suivant (deux fois par jour ;
+tout de suite avec `cd /srv/server && make monitoring@backups FORCE=1` sur le serveur, puis
+« Actualiser » dans Surveillance). Après un changement, les anciennes copies restent sur
+l'ancien secours. Un serveur qui sert de secours à un autre ne peut pas être supprimé.
 
 **L'ancien jeton personnel** ne sert plus. Si le `.env` du VPS a encore une ligne
 `GITHUB_TOKEN=`, la retirer, puis appliquer :

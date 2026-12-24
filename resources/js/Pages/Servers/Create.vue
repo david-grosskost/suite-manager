@@ -10,7 +10,6 @@ import type { ProviderOption, ServerFormFields } from '@/types/servers';
 
 const props = defineProps<{
     providers: ProviderOption[];
-    standbyServers: ProviderOption[];
 }>();
 
 const form = useForm<ServerFormFields>({
@@ -21,7 +20,6 @@ const form = useForm<ServerFormFields>({
     hosts_demos: true,
     hosts_staging: false,
     hosts_production: false,
-    standby_server_id: null,
     comment: '',
 });
 
@@ -47,12 +45,7 @@ function submit(): void {
             :processing="form.processing"
             @submit="submit"
         >
-            <ServerForm
-                v-model="form"
-                :errors="form.errors"
-                :providers="providers"
-                :standby-servers="standbyServers"
-            />
+            <ServerForm v-model="form" :errors="form.errors" :providers="providers" />
         </FormLayout>
     </div>
 </template>

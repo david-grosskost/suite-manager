@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { LteCard, LteInput, LteInputSwitch, LteModal, LteSelect, LteTextarea } from '@adminlte/vue';
-import { router, useHttp } from '@inertiajs/vue3';
+import { Link, router, useHttp } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import FormTab from '@/Components/FormTab.vue';
 import MonitoringServerCard from '@/Components/MonitoringServerCard.vue';
 import ServerReachability from '@/Components/ServerReachability.vue';
+import hostingRoutes from '@/routes/hosting';
 import serverRoutes from '@/routes/servers';
 import type { ServerLight } from '@/types/monitoring';
 import {
@@ -20,11 +21,11 @@ import {
 // server (inside FormLayout).
 const props = defineProps<{
     providers: ProviderOption[];
-    /** The other servers, one of which may take this one's productions over. */
-    standbyServers: ProviderOption[];
     errors: Partial<Record<keyof ServerFormFields, string>>;
     /** The recorded server, in the edit form: whether it answers. */
     server?: Server;
+    /** The name of its standby server, in the edit form. */
+    standbyServer?: string | null;
     /** Its light, in the edit form (null without monitoring.view). */
     monitoring?: ServerLight | null;
 }>();
@@ -150,27 +151,16 @@ async function checkReachability(): Promise<void> {
                     :label="trans(`servers.fields.${flag}`)"
                 />
 
-                <!-- Native select: « Aucun » is null, which LteSelect does not take. -->
-                <label for="standby_server_id" class="form-label mt-3">
-                    {{ trans('servers.fields.standby_server') }}
-                </label>
-                <select
-                    id="standby_server_id"
-                    v-model="fields.standby_server_id"
-                    class="form-select"
-                    :class="{ 'is-invalid': errors.standby_server_id }"
-                    aria-describedby="standby-server-help"
-                >
-                    <option :value="null">{{ trans('servers.form.standby_none') }}</option>
-                    <option v-for="other in standbyServers" :key="other.value" :value="other.value">
-                        {{ other.label }}
-                    </option>
-                </select>
-                <div v-if="errors.standby_server_id" class="invalid-feedback">
-                    {{ errors.standby_server_id }}
-                </div>
-                <p id="standby-server-help" class="form-text mb-0">
-                    {{ trans('servers.form.standby_help') }}
+                <!-- Chosen on one page only, with what is really in place. -->
+                <div class="fw-bold mt-3">{{ trans('servers.fields.standby_server') }}</div>
+                <p class="mb-0">
+                    <template v-if="server">
+                        {{ standbyServer ?? trans('servers.form.standby_none') }}
+                        <br />
+                    </template>
+                    <Link :href="hostingRoutes.configuration.url()">
+                        {{ trans(`servers.form.${server ? 'standby_link' : 'standby_later'}`) }}
+                    </Link>
                 </p>
             </LteCard>
 

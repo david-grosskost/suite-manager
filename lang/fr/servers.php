@@ -28,7 +28,8 @@ return [
         'status' => 'Statut',
         'hosts' => 'Usages',
         'standby_none' => 'Aucun',
-        'standby_help' => 'Le serveur qui reprend ses prods s’il tombe en panne (STANDBY_HOST de /srv/server/.env sur ce serveur). Affiché sur la fiche des clients ; à régler aussi sur le serveur.',
+        'standby_link' => 'Le régler dans Hébergement › Configuration',
+        'standby_later' => 'Une fois le serveur enregistré, le choisir dans Hébergement › Configuration',
         'host_placeholder' => 'vps-….david-grosskost.fr ou adresse IP',
         'ssh_host_key_help_before' => 'Pour l’obtenir, lancez la commande',
         'ssh_host_key_command' => 'ssh-keyscan -t ed25519 :host',
@@ -104,7 +105,7 @@ return [
 
     'confirm' => [
         'title' => 'Supprimer le serveur :name ?',
-        'text' => 'Il disparaît du Suite Manager, si aucun projet n’est installé dessus ; la machine elle-même n’est pas touchée.',
+        'text' => 'Il disparaît du Suite Manager, si aucun projet n’est installé dessus et s’il n’est le secours d’aucun autre serveur ; la machine elle-même n’est pas touchée.',
         'deleting' => 'Suppression en cours',
         'deleting_text' => 'Le Suite Manager vérifie qu’aucun projet n’est installé sur le serveur.',
     ],
@@ -115,6 +116,7 @@ return [
         'deleted' => 'Le serveur :name est supprimé.',
         'not_deleted' => 'Suppression impossible : des projets sont installés sur le serveur :name (:reason).',
         'not_deleted_unknown' => 'Suppression impossible de :name : :reason',
+        'not_deleted_standby' => 'Suppression impossible : :name est le serveur de secours de :servers. Choisissez d’abord un autre secours dans Hébergement › Configuration.',
         'delete_failed' => 'La suppression n’a pas pu se faire. Réessayez.',
         'reachable' => 'Le serveur :name répond.',
         'unreachable' => 'Le serveur :name ne répond pas : :answer.',

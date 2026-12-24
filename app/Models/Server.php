@@ -65,9 +65,9 @@ class Server extends Model
     }
 
     /**
-     * The server that takes its productions over when it fails. Recorded
-     * here to be shown; the server repository itself reads STANDBY_HOST in
-     * /srv/server/.env.
+     * The server that takes its productions over when it fails, as chosen in
+     * Hébergement › Configuration. The server itself reads STANDBY_HOST in its
+     * /srv/server/.env, which a person changes there (StandbySetup).
      *
      * @return BelongsTo<Server, $this>
      */

@@ -185,6 +185,43 @@ final readonly class BackupBoard
         return $server !== null && $this->publishes($server) ? $this->planOf($row->client->slug(), $server) : null;
     }
 
+    /**
+     * Where a server copies its productions; null: unknown, it publishes
+     * nothing. Each production names its standby server, the server itself
+     * does not: its own is the one chosen for it when a production goes there,
+     * else the most used. The productions copied elsewhere are the exceptions.
+     */
+    public function standbyUse(string $server, ?string $chosen): ?StandbyUse
+    {
+        if (! $this->publishes($server)) {
+            return null;
+        }
+
+        $plans = $this->plans->filter(fn (StandbyPlan $plan): bool => self::same($plan->server, $server));
+        $hosts = $plans->map(fn (StandbyPlan $plan): ?string => $plan->kept_on === null ? null : mb_strtolower($plan->kept_on))->filter();
+        $host = $chosen !== null && $hosts->contains(mb_strtolower($chosen))
+            ? mb_strtolower($chosen)
+            : $hosts->countBy()->sortDesc()->keys()->first();
+        $host = $host === null ? null : (string) $host;
+
+        return new StandbyUse(
+            host: $host,
+            name: $host === null ? null : $this->serverName($host),
+            copies: $host !== null && $this->hasCopies($server, $host),
+            reason: $host === null ? $plans->first()?->disabled_reason : null,
+            elsewhere: $host === null ? [] : array_values($plans
+                ->filter(fn (StandbyPlan $plan): bool => $plan->kept_on !== null && ! self::same($plan->kept_on, $host))
+                ->map(fn (StandbyPlan $plan): array => ['client' => $plan->client, 'kept_on' => $this->serverName((string) $plan->kept_on)])
+                ->all()),
+        );
+    }
+
+    private function hasCopies(string $server, string $keptOn): bool
+    {
+        return $this->snapshots->contains(fn (BackupSnapshot $snapshot): bool => $snapshot->kind === BackupKind::Standby
+            && self::same($snapshot->server, $server) && self::same($snapshot->kept_on, $keptOn));
+    }
+
     private function planOf(string $slug, string $server): ?StandbyPlan
     {
         return $this->plans->first(fn (StandbyPlan $plan): bool => $plan->client === $slug && self::same($plan->server, $server));
