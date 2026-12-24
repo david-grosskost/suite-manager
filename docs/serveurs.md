@@ -64,9 +64,9 @@ affiche, sur le serveur indiqué à chaque étape. Elles viennent de
 | Aucun secours | en choisir un : une panne de ce serveur ferait perdre ses prods |
 | Inconnu | la surveillance n'est pas installée sur ce serveur, ou ne répond plus ([Surveillance](surveillance.md#dépannage)) |
 
-L'état passe à « En place » après la première copie, au relevé suivant (deux fois par jour). Pour ne
-pas attendre : `cd /srv/server && make monitoring@backups FORCE=1` sur le serveur, puis « Actualiser »
-dans Surveillance.
+L'état passe à « En place » quelques minutes après la première copie. Sinon :
+`cd /srv/server && make monitoring@backups FORCE=1` sur le serveur, puis « Actualiser » dans
+Surveillance.
 
 Deux serveurs peuvent se secourir l'un l'autre. Un client peut avoir son propre secours
 (`STANDBY_HOST` dans le `.env` de son dépôt) : la page le liste comme une exception. Après un

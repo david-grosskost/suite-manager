@@ -113,8 +113,8 @@ Serveurs**, onglet « Installations » d'une fiche.
 | `db-<instance>.david-grosskost.fr` | son phpMyAdmin |
 | `mail-<instance>.david-grosskost.fr` | sa boîte d'essai (Mailpit) : démos et stagings seulement |
 
-Une adresse sans entrée à elle mène au VPS OVH (entrée générique `*`). Chaque déploiement
-écrit l'entrée de son instance :
+Une adresse sans entrée à elle mène au VPS OVH (entrée générique `*`) : c'est le cas des démos.
+Pour un client, chaque déploiement écrit l'entrée de l'instance :
 [L'adresse de l'instance](https://github.com/david-grosskost/suitecrm-devkit/blob/main/docs/workflows.md#ladresse-de-linstance-dns).
 
 ## La vie d'un projet
@@ -162,7 +162,7 @@ gestionnaire de mots de passe
 | Clé privée de la GitHub App | `/srv/suite-manager/storage/app/private/github-app.pem`, et le secret `SUITE_MANAGER_APP_PRIVATE_KEY` de chaque dépôt | [Mise en production](production.md#changer-la-clé-de-lapp) |
 | Réglages du Suite Manager : `APP_KEY`, base, e-mails, notifications, Grafana, OVH | `/srv/suite-manager/.env` | [Mise en production](production.md#le-fichier-env) |
 | Clé des liens phpMyAdmin | base du Suite Manager, chiffrée avec `APP_KEY` | [Démos](demos.md#remplacer-la-paire-de-clés) |
-| Clé OVH des adresses (DNS) | secrets `OVH_*` du core et de chaque client ; `.env` du Suite Manager, qui la pose dans les nouveaux dépôts | [devkit, L'adresse de l'instance](https://github.com/david-grosskost/suitecrm-devkit/blob/main/docs/workflows.md#ladresse-de-linstance-dns), puis les deux endroits |
+| Clé OVH des adresses (DNS) | secrets `OVH_*` de chaque dépôt client ; `.env` du Suite Manager, qui la pose dans les nouveaux | [devkit, L'adresse de l'instance](https://github.com/david-grosskost/suitecrm-devkit/blob/main/docs/workflows.md#ladresse-de-linstance-dns), puis les deux endroits |
 | Clé OVH de la bascule | `/srv/server/secrets/ovh-dns` | [server, La clé OVH de la bascule](https://github.com/david-grosskost/server/blob/main/docs/secours.md#la-clé-ovh-de-la-bascule) |
 | Clé OVH des certificats | `/srv/reverse-proxy/secrets/acme-dns/` | `make cert@dns` ([reverse-proxy](https://github.com/david-grosskost/reverse-proxy/blob/main/docs/commandes.md#cert--les-certificats)) |
 | Clé de déploiement d'un client | secret `DEPLOY_SSH_KEY` de son dépôt ; la partie publique sur les serveurs | [devkit, Clés de déploiement](https://github.com/david-grosskost/suitecrm-devkit/blob/main/docs/workflows.md#clés-de-déploiement-des-clients) |

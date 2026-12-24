@@ -14,7 +14,7 @@ leur exécution. Qui peut faire quoi : [Utilisateurs](utilisateurs.md#les-droits
 | Le client | son nom donne l'adresse : « Atelier Martin » → `demo-atelier-martin`, 35 caractères au plus après `demo-` |
 | Le logo | PNG, JPEG ou GIF, 2 Mo au plus ; en production seulement (GitHub doit pouvoir le télécharger) |
 | Le prospect | nom et e-mail : ce sera son compte dans SuiteCRM |
-| Le serveur | ceux qui accueillent des démos ; un serveur qui ne répond pas est grisé |
+| Le serveur | ceux qui accueillent des démos ; un serveur qui ne répond pas est grisé. Ailleurs que sur le VPS OVH, `suitecrm-core` doit d'abord recevoir les secrets `OVH_*` : sans eux, l'adresse de la démo mène au VPS OVH |
 | Les extensions | celles du [catalogue](extensions.md) ; celles « par défaut » sont déjà cochées |
 | Les données de démo | des fiches d'exemple, ou une instance vide |
 
