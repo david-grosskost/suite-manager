@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/david-grosskost/suite-manager/compare/v0.2.0...v0.3.0) (2026-12-24)
+
+
+### Features
+
+* choose each server's standby server on one page ([#69](https://github.com/david-grosskost/suite-manager/issues/69)) ([ad28419](https://github.com/david-grosskost/suite-manager/commit/ad28419518c5f2f527771be06ff947db20ff71b0))
+* give each role its own rights ([#68](https://github.com/david-grosskost/suite-manager/issues/68)) ([91c9867](https://github.com/david-grosskost/suite-manager/commit/91c98670436ba81b47cc86348e7e76a1780ac90a))
+
+
+### Bug Fixes
+
+* update pki-framework for a security advisory ([#66](https://github.com/david-grosskost/suite-manager/issues/66)) ([f594c78](https://github.com/david-grosskost/suite-manager/commit/f594c78f8a7ecdeff160e1fe3b76cda35c6ea799))
+
 ## [0.2.0](https://github.com/david-grosskost/suite-manager/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 
