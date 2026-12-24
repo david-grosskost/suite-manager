@@ -24,7 +24,5 @@ fi
 "$SCRIPTS/app/start.sh"
 "$SCRIPTS/db/migrate.sh"
 
-if [ "$APP_ENV" = production ]; then
-  # Brings the roles and their permissions in line with the code.
-  in_app php artisan db:seed --class=RolesAndPermissionsSeeder --force
-fi
+# Brings the roles and their permissions in line with the code.
+in_app php artisan db:seed --class=RolesAndPermissionsSeeder --force

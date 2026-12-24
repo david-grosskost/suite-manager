@@ -56,7 +56,8 @@ export interface Demo {
     demo_data: boolean;
     prospect: { name: string; email: string; login: string };
     // The password is asked for apart (demos.mailbox-password), never sent here.
-    mailbox: { url: string; login: string; password_known: boolean };
+    // Null for a demo not ready, or without the right to open its mailbox.
+    mailbox: { url: string; login: string; password_known: boolean } | null;
     created_at: string;
     launched_at: string | null;
     /** Passed to production (Passer en prod): kept, not deleted. */

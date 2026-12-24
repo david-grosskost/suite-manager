@@ -122,12 +122,14 @@ final class DemoPolicy
     }
 
     /**
-     * The mailbox of a ready demo they see, with its password: the
-     * salesperson hands it to the prospect.
+     * The mailbox of a ready demo they see, with its password
+     * (demos.mailbox): the salesperson hands it to the prospect.
      */
     public function viewMailbox(User $actor, Demo $demo): bool
     {
-        return $this->view($actor, $demo) && $demo->status === DemoStatus::Ready;
+        return $actor->hasPermission(PermissionName::ViewDemoMailbox)
+            && $this->view($actor, $demo)
+            && $demo->status === DemoStatus::Ready;
     }
 
     /**

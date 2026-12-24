@@ -46,8 +46,8 @@ Pas d'inscription : un administrateur invite chaque personne depuis **Administra
 Utilisateurs**. La personne reçoit un e-mail et choisit son mot de passe (lien valable
 7 jours, qu'on peut renvoyer). Un compte se désactive, il ne se supprime pas.
 
-Quatre rôles : Administrateur, Commercial, Consultant et Support. Pour le moment, chacun donne accès à
-tout ; les droits seront affinés plus tard.
+Quatre rôles : Administrateur, Commercial, Consultant et Support. Ce que chacun permet :
+`docs/plan.md`, « Les droits ».
 
 En local, `make db@seed` crée les comptes de l'équipe (`database/seeders/UserSeeder.php`),
 avec le mot de passe `password` : `david.grosskost@example.com`,

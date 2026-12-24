@@ -3,7 +3,7 @@
 namespace App\Actions\Monitoring;
 
 use App\Enums\AlertSeverity;
-use App\Enums\RoleName;
+use App\Enums\PermissionName;
 use App\Models\MonitoringAlert;
 use App\Models\User;
 use App\Notifications\MonitoringAlertChanged;
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Notification;
 
 /**
  * What a call of Grafana says of its alerts: recorded, and for a critical one
- * announced to the administrators on their subscribed browsers, once when it
+ * announced to the people who receive the alerts, on their subscribed browsers, once when it
  * starts and once when it is over. Grafana repeats its calls (a reminder each
  * day, a call it believes lost): the same one again announces nothing.
  */
@@ -71,7 +71,7 @@ final class ReceiveAlerts
     private function announce(MonitoringAlert $alert, bool $resolved): void
     {
         Notification::send(
-            User::query()->whereHasRole(RoleName::Administrator->value)->whereNull('deactivated_at')->whereHas('pushSubscriptions')->get(),
+            User::query()->toAlert(PermissionName::ViewMonitoring)->get(),
             new MonitoringAlertChanged($alert, $resolved),
         );
     }

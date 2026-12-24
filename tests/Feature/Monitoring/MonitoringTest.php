@@ -35,7 +35,7 @@ beforeEach(function (): void {
         'services.grafana.token' => 'glsa_test',
         'services.grafana.webhook_secret' => null,
     ]);
-    $this->user = User::factory()->withRole(RoleName::Salesperson)->create();
+    $this->user = User::factory()->administrator()->create();
 });
 
 afterEach(fn () => MockClient::destroyGlobal());
@@ -371,14 +371,14 @@ describe('the same light elsewhere', function (): void {
 });
 
 describe('the permission', function (): void {
-    it('is given to every role', function (RoleName $role): void {
-        expect($role->permissions())->toContain(PermissionName::ViewMonitoring);
+    it('is given to every role but the salespeople', function (RoleName $role): void {
+        expect(in_array(PermissionName::ViewMonitoring, $role->permissions(), true))->toBe($role !== RoleName::Salesperson);
     })->with(RoleName::cases());
 
     it('is required, for the page and its card elsewhere', function (): void {
         $server = Server::factory()->create();
         ClientSnapshot::factory()->create(['repository' => 'suitecrm-client-atelier-martin']);
-        Role::query()->where('name', RoleName::Salesperson->value)->sole()->removePermission(PermissionName::ViewMonitoring);
+        Role::query()->where('name', RoleName::Administrator->value)->sole()->removePermission(PermissionName::ViewMonitoring);
         $this->user = $this->user->fresh();
 
         $this->actingAs($this->user)->get(route('monitoring.index'))->assertForbidden();

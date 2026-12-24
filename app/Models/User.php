@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\PermissionName;
 use App\Enums\RoleName;
 use App\Notifications\ResetPasswordLink;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -89,6 +92,21 @@ class User extends Authenticatable implements LaratrustUser
         $roleName = $this->roles->first()?->getAttribute('name');
 
         return is_string($roleName) ? RoleName::tryFrom($roleName) : null;
+    }
+
+    /**
+     * The people to alert by a push notification: active, subscribed, chosen
+     * for it (alerts.receive), and allowed to open the page it leads to.
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function toAlert(Builder $query, PermissionName $page): void
+    {
+        $query->whereNull('deactivated_at')
+            ->whereHas('pushSubscriptions')
+            ->whereHasPermission(PermissionName::ReceiveAlerts)
+            ->whereHasPermission($page);
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Enums\ClientMoveState;
 use App\Enums\ClientMoveStep;
 use App\Enums\ClientRunStatus;
 use App\Enums\PermissionName;
+use App\Enums\RoleName;
 use App\Http\Integrations\GitHub\Auth\GitHubCredentials;
 use App\Http\Integrations\GitHub\Requests\CreateRepositoryVariable;
 use App\Http\Integrations\GitHub\Requests\DispatchWorkflow;
@@ -695,11 +696,11 @@ describe('« Abandonner »', function (): void {
     it('is for the administrators only', function (): void {
         $move = moveAcme($this->newProduction);
         $move->markFailed('stopped', retryable: true);
-        $salesperson = User::factory()->salesperson()->create();
+        $support = User::factory()->withRole(RoleName::Support)->create();
 
-        $this->actingAs($salesperson)->get(route('clients.show', 'acme'))
+        $this->actingAs($support)->get(route('clients.show', 'acme'))
             ->assertInertia(fn (Assert $page) => $page->where('can.move', true)->where('move.can_abandon', false));
-        $this->actingAs($salesperson)->post(route('clients.move.abandon', $move))->assertForbidden();
+        $this->actingAs($support)->post(route('clients.move.abandon', $move))->assertForbidden();
 
         expect($move->refresh()->state)->toBe(ClientMoveState::Failed);
     });

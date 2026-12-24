@@ -161,12 +161,12 @@ final class UserController extends Controller
     /**
      * The roles offered in the forms.
      *
-     * @return list<array{value: string, label: string}>
+     * @return list<array{value: string, label: string, description: string}>
      */
     private function roleOptions(): array
     {
         return array_map(
-            fn (RoleName $role): array => ['value' => $role->value, 'label' => $role->label()],
+            fn (RoleName $role): array => ['value' => $role->value, 'label' => $role->label(), 'description' => $role->description()],
             RoleName::cases(),
         );
     }

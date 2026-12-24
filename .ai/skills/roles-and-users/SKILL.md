@@ -9,8 +9,10 @@ description: Use when touching sign-in, roles, permissions or the user managemen
   `consultant`, `support`. Permissions per capability (`demos.view-own`,
   `demos.view-all`, `demos.create`, `demos.delete`, `servers.manage`, `users.manage`…),
   assigned to roles in a seeder: the code checks permissions, never role names.
-- For now every role has every permission (decided on 2026-12-14); the rights of each one
-  will be narrowed later in `RoleName::permissions()`.
+- The rights of each role are written out in full in `RoleName::permissions()` (table:
+  `docs/plan.md`, « Les droits »). A new permission goes to the administrators only until its
+  roles are chosen. `tests/Feature/Access` checks every role, every address and the data sent:
+  a new route needs its line in `RouteAccessTest`.
 - `demos.view-own` limits someone to their own demos; `demos.view-all` opens all of them.
 - No public sign-up: an administrator creates the account (name, e-mail, role) and the
   person sets their password from an e-mail link. Accounts are deactivated, not deleted,

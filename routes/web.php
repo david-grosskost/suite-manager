@@ -69,6 +69,10 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:demos.open-database')
             ->name('database');
 
+        Route::get('/{demo}/mailbox-password', [DemoController::class, 'mailboxPassword'])
+            ->middleware('permission:demos.mailbox')
+            ->name('mailbox-password');
+
         Route::middleware('permission:demos.delete')->group(function () {
             Route::delete('/{demo}', [DemoController::class, 'destroy'])->name('destroy');
             Route::delete('/{demo}/listing', [DemoController::class, 'forget'])->name('forget');
@@ -78,7 +82,6 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [DemoController::class, 'index'])->name('index');
             Route::get('/data', [DemoController::class, 'data'])->name('data');
             Route::get('/{demo}', [DemoController::class, 'show'])->name('show');
-            Route::get('/{demo}/mailbox-password', [DemoController::class, 'mailboxPassword'])->name('mailbox-password');
         });
     });
 

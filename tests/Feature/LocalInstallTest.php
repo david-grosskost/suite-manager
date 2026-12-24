@@ -70,9 +70,10 @@ describe('a client', function (): void {
                 ->where('localInstall', null));
     });
 
-    it('is given to every role', function (): void {
-        foreach (['administrator', 'salesperson', 'consultant', 'support'] as $role) {
-            expect(RoleName::from($role)->permissions())->toContain(PermissionName::LocalInstall);
+    it('is given to the administrators and the support', function (): void {
+        foreach (RoleName::cases() as $role) {
+            expect(in_array(PermissionName::LocalInstall, $role->permissions(), true))
+                ->toBe(in_array($role, [RoleName::Administrator, RoleName::Support], true));
         }
     });
 });

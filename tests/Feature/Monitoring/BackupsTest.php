@@ -38,7 +38,7 @@ const ELSEWHERE = 'vps-ovh.example.test';
 beforeEach(function (): void {
     config(['services.grafana.url' => 'https://grafana.example.test', 'services.grafana.token' => 'glsa_test']);
     $this->travelTo('2026-12-23 09:00:00');
-    $this->user = User::factory()->withRole(RoleName::Salesperson)->create();
+    $this->user = User::factory()->administrator()->create();
     $this->server = Server::factory()->create(['name' => 'VPS Hostinger', 'host' => HERE]);
     Server::factory()->create(['name' => 'VPS OVH', 'host' => ELSEWHERE]);
     ClientSnapshot::factory()->create(['repository' => 'suitecrm-client-acme', 'name' => 'Acme', 'deploy_host' => HERE, 'deployed_at' => now()->subDays(40)]);
@@ -371,7 +371,7 @@ describe('the other pages', function (): void {
     });
 
     it('need the monitoring.view permission', function (): void {
-        Role::query()->where('name', RoleName::Salesperson->value)->sole()->removePermission(PermissionName::ViewMonitoring);
+        Role::query()->where('name', RoleName::Administrator->value)->sole()->removePermission(PermissionName::ViewMonitoring);
         $user = $this->user->fresh();
 
         $this->actingAs($user)->get(route('clients.show', 'acme'))->assertInertia(fn (Assert $page) => $page->where('backups', null));

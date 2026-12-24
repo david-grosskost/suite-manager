@@ -9,7 +9,8 @@ use App\Notifications\DemoExtensionsAdded;
 /**
  * Tells the person who asked for extensions on a demo (its creator, if that
  * person is gone) that the run is over, by a push notification on their
- * browsers (queued). Nothing when that person is deactivated.
+ * browsers (queued). Nothing when that person is deactivated,
+ * or may no longer open the demo.
  */
 final class NotifyDemoExtensionsAdded
 {
@@ -20,7 +21,7 @@ final class NotifyDemoExtensionsAdded
             : User::query()->find($demo->extensions_requested_by);
         $requester ??= $demo->creator;
 
-        if ($requester->deactivated_at !== null) {
+        if ($requester->deactivated_at !== null || $requester->cannot('view', $demo)) {
             return;
         }
 

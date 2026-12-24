@@ -520,6 +520,8 @@ return [
             'text' => ':name est en prod depuis le :date, avec ce que le prospect avait saisi dans sa démo.',
             'admin' => 'Administrateur « admin » : son mot de passe, à usage unique, est celui de la prod, dans son .env.local sur le serveur :server (le résumé de « Passer en prod » ne le donne pas) :',
             'mail' => 'À faire : le serveur d’envoi des e-mails du client (plus bas), celui de la démo n’existant pas en prod.',
+            // Without the right to set the e-mails.
+            'support' => 'La suite revient au support : le mot de passe de l’administrateur « admin » et le serveur d’envoi des e-mails du client.',
             'demo' => 'La démo :demo est gardée, marquée « passée en prod » : la supprimer quand le client est content.',
         ],
         'public_key' => 'Clé de déploiement',

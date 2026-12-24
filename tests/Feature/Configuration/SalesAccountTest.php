@@ -300,12 +300,12 @@ describe('a refusal of GitHub', function (): void {
 });
 
 describe('access', function (): void {
-    it('is given to every role', function (): void {
-        foreach (['administrator', 'salesperson', 'consultant', 'support'] as $role) {
-            $user = User::factory()->withRole(RoleName::from($role))->create();
+    it('is kept to the administrators', function (): void {
+        $this->actingAs(User::factory()->administrator()->create())->get(route('sales-account.edit'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_sales_account', true));
 
-            $this->actingAs($user)->get(route('sales-account.edit'))->assertOk()
-                ->assertInertia(fn (Assert $page) => $page->where('auth.can.manage_sales_account', true));
+        foreach ([RoleName::Support, RoleName::Salesperson, RoleName::Consultant] as $role) {
+            $this->actingAs(User::factory()->withRole($role)->create())->get(route('sales-account.edit'))->assertForbidden();
         }
     });
 

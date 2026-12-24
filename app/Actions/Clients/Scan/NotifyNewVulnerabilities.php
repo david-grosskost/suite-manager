@@ -3,14 +3,14 @@
 namespace App\Actions\Clients\Scan;
 
 use App\Enums\ClientScanStatus;
-use App\Enums\RoleName;
+use App\Enums\PermissionName;
 use App\Models\ClientScan;
 use App\Models\User;
 use App\Notifications\ClientVulnerable;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Tells the administrators, on their subscribed browsers, that a client's
+ * Tells the people who receive the alerts, on their subscribed browsers, that a client's
  * image has a critical vulnerability: when it had none at its last valid
  * scan, or when one was not there. The same ones, week after week, are
  * announced once.
@@ -30,7 +30,7 @@ final class NotifyNewVulnerabilities
         }
 
         Notification::send(
-            User::query()->whereHasRole(RoleName::Administrator->value)->whereNull('deactivated_at')->whereHas('pushSubscriptions')->get(),
+            User::query()->toAlert(PermissionName::ViewClients)->get(),
             new ClientVulnerable($scan),
         );
     }

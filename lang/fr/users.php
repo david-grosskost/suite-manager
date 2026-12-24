@@ -9,6 +9,14 @@ return [
         'support' => 'Support',
     ],
 
+    // Under the choice of the role (RoleName::permissions()).
+    'role_descriptions' => [
+        'administrator' => 'Peut tout faire, y compris gérer les utilisateurs et la configuration, et retirer un client.',
+        'salesperson' => 'Crée et gère les démos, et les passe en prod. Consulte les clients sans agir dessus, et ne voit ni la surveillance ni les sauvegardes.',
+        'consultant' => 'Consulte les démos, les clients, la surveillance et les sauvegardes, sans rien modifier.',
+        'support' => 'Gère les démos et les clients, et consulte la surveillance et les sauvegardes. Ne touche pas à la configuration et ne peut pas retirer un client.',
+    ],
+
     'fields' => [
         'name' => 'Nom',
         'first_name' => 'Prénom',

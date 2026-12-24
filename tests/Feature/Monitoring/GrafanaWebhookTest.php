@@ -220,6 +220,9 @@ describe('push notifications', function (): void {
         $deactivated->updatePushSubscription('https://push.example.test/send/left', 'key', 'auth');
         $salesperson = User::factory()->withRole(RoleName::Salesperson)->create();
         $salesperson->updatePushSubscription('https://push.example.test/send/sales', 'key', 'auth');
+        // Sees the monitoring, but was not chosen for the alerts.
+        $support = User::factory()->withRole(RoleName::Support)->create();
+        $support->updatePushSubscription('https://push.example.test/send/support', 'key', 'auth');
         User::factory()->withRole(RoleName::Administrator)->create();
 
         grafanaCalls(calledAlert());

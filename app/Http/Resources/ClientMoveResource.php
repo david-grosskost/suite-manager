@@ -53,6 +53,7 @@ final class ClientMoveResource extends JsonResource
     public function toArray(Request $request): array
     {
         $move = $this->resource;
+        $canMove = $request->user()?->hasPermission(PermissionName::MoveClients) === true;
 
         return [
             'id' => $move->id,
@@ -78,7 +79,8 @@ final class ClientMoveResource extends JsonResource
             'launched_by' => $move->launcher->name,
             'created_at' => $move->created_at->toIso8601String(),
             'doc_url' => self::DOC_URL,
-            'cleanup' => $this->cleanup($move),
+            // Commands for the people who move clients.
+            'cleanup' => $canMove ? $this->cleanup($move) : null,
         ];
     }
 

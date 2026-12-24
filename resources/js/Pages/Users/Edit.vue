@@ -6,11 +6,11 @@ import FormLayout from '@/Components/FormLayout.vue';
 import UserForm from '@/Components/UserForm.vue';
 import { home } from '@/routes';
 import userRoutes from '@/routes/users';
-import type { Option, User } from '@/types/users';
+import type { RoleOption, User } from '@/types/users';
 
 const props = defineProps<{
     user: User;
-    roles: Option[];
+    roles: RoleOption[];
 }>();
 
 const form = useForm({
