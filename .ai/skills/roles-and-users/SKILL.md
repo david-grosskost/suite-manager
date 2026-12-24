@@ -10,7 +10,7 @@ description: Use when touching sign-in, roles, permissions or the user managemen
   `demos.view-all`, `demos.create`, `demos.delete`, `servers.manage`, `users.manage`…),
   assigned to roles in a seeder: the code checks permissions, never role names.
 - The rights of each role are written out in full in `RoleName::permissions()` (table:
-  `docs/plan.md`, « Les droits »). A new permission goes to the administrators only until its
+  `docs/utilisateurs.md`, « Les droits »). A new permission goes to the administrators only until its
   roles are chosen. `tests/Feature/Access` checks every role, every address and the data sent:
   a new route needs its line in `RouteAccessTest`.
 - `demos.view-own` limits someone to their own demos; `demos.view-all` opens all of them.

@@ -33,7 +33,7 @@ enum RoleName: string
      * What the role may do: everything for the administrators, and for the
      * others each permission written here. A permission added later goes to
      * the administrators only, until someone chooses for the other roles
-     * (RolePermissionsTest). The table is in docs/plan.md, « Les droits ».
+     * (RolePermissionsTest). The table is in docs/utilisateurs.md, « Les droits ».
      *
      * @return list<PermissionName>
      */

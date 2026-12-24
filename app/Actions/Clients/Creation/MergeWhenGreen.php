@@ -13,7 +13,7 @@ use App\Models\Client;
 
 /**
  * Merges, during a client's creation, a pull request the suite-manager
- * started itself (chore/init, then the first release: docs/production.md)
+ * started itself (chore/init, then the first release: docs/clients.md)
  * once every check of its last commit is green; squash, naming the commit
  * checked. A red check or a conflict leaves it open, the step in failure.
  */

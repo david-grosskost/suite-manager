@@ -29,7 +29,8 @@ relit chaque pull request ». Écarté : fusionner aussi les versions mineures e
 
 ### Aucune dérogation à la règle de `main`
 
-Une pull request rouge ne peut pas être fusionnée, même par l'App ou un administrateur.
+Dans les dépôts SuiteCRM, une pull request rouge ne peut pas être fusionnée, même par l'App ou un
+administrateur.
 
 ### Les dépôts des clients sont publics
 

@@ -4,9 +4,9 @@ Ce dépôt est **le Suite Manager** des projets de David Grosskost : l'applicati
 d'où l'équipe pilote la plateforme SuiteCRM (démos, serveurs, puis clients) sans passer
 par GitHub. Adresse : `suite-manager.david-grosskost.fr`.
 
-Chantier 7 : le **demo builder** (un commercial crée une démo pour un prospect). Il est la
-première brique de la console du chantier 9. Plan : `docs/plan.md`. Plateforme autour :
-`docs/contexte.md`. Maquettes : https://claude.ai/artifact/1qTiS6RUnN1yVqzAQRaHaC
+La plateforme, ses dépôts et ses serveurs : `docs/plateforme.md`, la page à lire en premier. Les pages
+par sujet y sont liées ; les raisons des choix sont dans `docs/decisions.md`. Maquettes :
+https://claude.ai/artifact/1qTiS6RUnN1yVqzAQRaHaC
 
 ## Avec qui tu travailles
 
