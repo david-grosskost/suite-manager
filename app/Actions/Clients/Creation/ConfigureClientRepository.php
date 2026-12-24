@@ -21,7 +21,7 @@ use Illuminate\Container\Attributes\Config;
 use RuntimeException;
 
 /**
- * Step settings: the client's repository set as suitecrm-client-cyclo-simon
+ * Step settings: the client's repository set as every client's
  * (ClientRepositorySettings), plus the App's variable and secret
  * (SyncRepositorySettings, on this repository only) and the OVH key of the
  * DNS (secrets OVH_*). Every setting is written to the same end each time: a

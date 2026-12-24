@@ -7,8 +7,8 @@ use App\Models\Client;
 use App\Models\Server;
 
 /**
- * What a client repository is set to, as suitecrm-client-cyclo-simon (read on
- * 17 December 2026): squash merges only, the rules of main and of the tags,
+ * What a client repository is set to, as docs/reglages-github.md of the devkit
+ * and suitecrm-client-template: squash merges only, the rules of main and of the tags,
  * the environments production (a reviewer; tags v* and main), staging and support
  * (main only, no reviewer), and their variables.
  */
@@ -76,6 +76,7 @@ final readonly class ClientRepositorySettings
                         'required_status_checks' => [
                             ['context' => 'checks / commit-msg', 'integration_id' => self::ACTIONS_APP_ID],
                             ['context' => 'checks / quality', 'integration_id' => self::ACTIONS_APP_ID],
+                            ['context' => 'regression / regression', 'integration_id' => self::ACTIONS_APP_ID],
                         ],
                     ]],
                 ],

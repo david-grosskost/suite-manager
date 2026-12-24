@@ -192,6 +192,14 @@ it('leaves a pull request for the reason it gives', function (array $pullRequest
         [], ['composer.lock'], [['name' => 'checks', 'status' => 'completed', 'conclusion' => 'failure']],
         AutoMergeOutcome::ChecksFailed, 'checks (failure)',
     ],
+    'a check cancelled and never run again' => [
+        [], ['composer.lock'], [['id' => 1, 'name' => 'checks', 'status' => 'completed', 'conclusion' => 'cancelled', 'completed_at' => '2026-01-01T00:00:00Z']],
+        AutoMergeOutcome::ChecksFailed, 'checks (cancelled)',
+    ],
+    'a check red on its latest run' => [
+        [], ['composer.lock'], [['id' => 2, 'name' => 'checks', 'status' => 'completed', 'conclusion' => 'failure'], ['id' => 1, 'name' => 'checks', 'status' => 'completed', 'conclusion' => 'success']],
+        AutoMergeOutcome::ChecksFailed, 'checks (failure)',
+    ],
     'a skipped check' => [
         [], ['composer.lock'], [['name' => 'checks', 'status' => 'completed', 'conclusion' => 'success'], ['name' => 'zap', 'status' => 'completed', 'conclusion' => 'skipped']],
         AutoMergeOutcome::ChecksFailed, 'zap (skipped)',

@@ -2,7 +2,7 @@
 # release.yml): on every push to main, release-please keeps a "release" pull
 # request up to date (next version, computed from the Conventional Commits,
 # and CHANGELOG.md). Merging it creates the tag and the GitHub release; the
-# version is shown at the bottom of the suite-manager's menu.
+# version is shown in the footer of the suite-manager's pages.
 #
 # No image is published: the production image is built on the VPS
 # (make app@update), from the tag or main.

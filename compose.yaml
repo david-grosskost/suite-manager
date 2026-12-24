@@ -42,8 +42,9 @@ services:
     networks:
       - default
 
-  # Runs the scheduled tasks (routes/console.php): the daily synchronisation of
-  # the repositories' GitHub settings, in production only. Not exposed.
+  # Runs the scheduled tasks (routes/console.php): the readings of GitHub, the
+  # servers and Grafana, Dependabot's fixes, the scans… In production only.
+  # Not exposed.
   scheduler:
     <<: *laravel
     container_name: suite-manager-scheduler

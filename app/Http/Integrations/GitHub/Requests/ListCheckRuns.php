@@ -5,6 +5,7 @@ namespace App\Http\Integrations\GitHub\Requests;
 use App\Http\Integrations\GitHub\Data\CheckRun;
 use App\Http\Integrations\GitHub\Data\CheckRunList;
 use App\Http\Integrations\GitHub\Data\Repository;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Fluent;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -51,6 +52,8 @@ final class ListCheckRuns extends Request
                         name: $run->string('name')->toString(),
                         status: $run->string('status')->toString(),
                         conclusion: $run->filled('conclusion') ? $run->string('conclusion')->toString() : null,
+                        id: $run->integer('id'),
+                        completedAt: $run->filled('completed_at') ? CarbonImmutable::parse($run->string('completed_at')->toString()) : null,
                     );
                 },
                 $list->array('check_runs'),

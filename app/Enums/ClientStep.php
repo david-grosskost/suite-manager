@@ -12,13 +12,13 @@ enum ClientStep: string
     case Repository = 'repository';
     /** Its rules, environments, variables and secrets. */
     case Settings = 'settings';
-    /** Its deploy key, authorized on the servers (lot 6). */
+    /** Its deploy key, authorized on the servers. */
     case Key = 'key';
-    /** « Initialiser le client » and its pull request (lot 6). */
+    /** « Initialiser le client » and its pull request. */
     case Init = 'init';
-    /** Its first release, 1.0.0: its delivery (lot 7). */
+    /** Its first release, 1.0.0: its delivery. */
     case Release = 'release';
-    /** « Passer en prod » (lot 7). */
+    /** « Passer en prod ». */
     case Promote = 'promote';
     /** The client's production runs. */
     case Done = 'done';
@@ -34,7 +34,7 @@ enum ClientStep: string
     }
 
     /**
-     * Whether the suite-manager knows how to run it yet.
+     * Whether there is something to run: every step but Done.
      */
     public function isImplemented(): bool
     {

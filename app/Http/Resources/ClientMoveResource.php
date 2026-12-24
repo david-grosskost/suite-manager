@@ -25,10 +25,13 @@ final class ClientMoveResource extends JsonResource
     public const string DOC_URL = 'https://github.com/david-grosskost/suitecrm-devkit/blob/main/docs/workflows.md#d%C3%A9m%C3%A9nager-une-instance';
 
     /**
-     * The devkit's server.sh that knows « retire »: the old instance's own
-     * one dates from its last deployment.
+     * The devkit whose server.sh removes the old instance: that instance's own
+     * one may date from before « retire ». The only place to change; the page
+     * names it.
      */
-    public const string SERVER_SCRIPT_URL = 'https://raw.githubusercontent.com/david-grosskost/suitecrm-devkit/v0.42.0/deploy/server.sh';
+    public const string DEVKIT_VERSION = '0.48.1';
+
+    private const string SERVER_SCRIPT_URL = 'https://raw.githubusercontent.com/david-grosskost/suitecrm-devkit/v'.self::DEVKIT_VERSION.'/deploy/server.sh';
 
     /**
      * Transform the resource into an array.
@@ -47,7 +50,7 @@ final class ClientMoveResource extends JsonResource
      *     launched_by: string,
      *     created_at: string,
      *     doc_url: string,
-     *     cleanup: array{host: string, commands: list<string>}|null,
+     *     cleanup: array{host: string, devkit: string, commands: list<string>}|null,
      * }
      */
     public function toArray(Request $request): array
@@ -108,7 +111,7 @@ final class ClientMoveResource extends JsonResource
      * The commands that remove the old production from its old server, once
      * it moved, until someone says it is done.
      *
-     * @return array{host: string, commands: list<string>}|null
+     * @return array{host: string, devkit: string, commands: list<string>}|null
      */
     private function cleanup(ClientMove $move): ?array
     {
@@ -120,6 +123,7 @@ final class ClientMoveResource extends JsonResource
 
         return [
             'host' => $move->old_production_host,
+            'devkit' => self::DEVKIT_VERSION,
             'commands' => [
                 "cd /srv/suitecrm/{$slug} && curl -fsSLo server.sh ".self::SERVER_SCRIPT_URL." && bash server.sh retire {$slug}",
                 "cd /srv/server && make standby@forget INSTANCE={$slug}",
