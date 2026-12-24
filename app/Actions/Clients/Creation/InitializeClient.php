@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Storage;
  * The step « init »: « Initialiser le client » (init.yml) in the client's
  * repository opens the pull request chore/init with its name, extensions and
  * logo; once every check of it is green, the suite-manager merges it (squash).
- * One of the two pull requests it merges without a person (docs/production.md): it
+ * One of the two pull requests it merges without a person (docs/clients.md): it
  * comes from the template, made by the suite-manager itself. A red check
  * leaves it open; « Relancer » reads its checks again.
  *

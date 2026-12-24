@@ -18,7 +18,7 @@ use Saloon\Exceptions\Request\Statuses\NotFoundException;
  * (initial-version of the template's release-please). Once chore/init is merged, the
  * client's « Release » workflow (release-please, as the App) opens the pull
  * request of the version 1.0.0; the suite-manager merges it once every check
- * is green, as chore/init (the first release only: docs/production.md). The
+ * is green, as chore/init (the first release only: docs/clients.md). The
  * merge starts « Release » on main again, which creates the tag v1.0.0 and
  * its release, then builds, scans and publishes the image: the step waits for
  * that run to succeed and the release to exist.

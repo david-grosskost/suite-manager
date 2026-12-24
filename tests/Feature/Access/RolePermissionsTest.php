@@ -6,7 +6,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
 /*
- * What each role may do, as chosen by David (docs/plan.md, « Les droits »).
+ * What each role may do, as chosen by David (docs/utilisateurs.md, « Les droits »).
  * The administrators have every permission: they are not written here.
  */
 

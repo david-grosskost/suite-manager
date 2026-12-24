@@ -21,8 +21,7 @@ const page = usePage();
 
 // Left sidebar, always: collapsible groups (AdminLTE treeview). Each entry only
 // for the people allowed to open it, and a group without any entry is hidden. The
-// group of the current page opens by itself, its entry highlighted. The entries
-// still to come are listed in docs/plan.md.
+// group of the current page opens by itself, its entry highlighted.
 function group(text: string, icon: string, children: (MenuNode | false)[]): MenuNode[] {
     const visible = children.filter((child): child is MenuNode => child !== false);
 

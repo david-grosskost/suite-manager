@@ -1,7 +1,10 @@
 # Suite Manager
 
-L'application d'où l'équipe pilote la plateforme SuiteCRM (démos, serveurs, puis clients)
-sans passer par GitHub : un commercial crée une démo pour un prospect en remplissant un
+**Commencer par [la plateforme](docs/plateforme.md)** : tous les dépôts, les serveurs, la vie d'un projet et
+« Je veux… ». Cette page-ci sert à installer le projet sur son PC et à le développer.
+
+Le Suite Manager est l'application d'où l'équipe pilote la plateforme SuiteCRM (démos, clients,
+serveurs) sans passer par GitHub : un commercial crée une démo pour un prospect en remplissant un
 formulaire, le Suite Manager lance les workflows GitHub de la plateforme et suit leur
 exécution.
 
@@ -40,14 +43,7 @@ relancer sans risque.
 | https://mail-suite-manager.dev.localhost | Mailpit : tous les e-mails envoyés en local |
 | https://vite-suite-manager.dev.localhost | Vite : les fichiers JS et CSS, avec rechargement à chaud (rien à ouvrir) |
 
-## Comptes
-
-Pas d'inscription : un administrateur invite chaque personne depuis **Administration >
-Utilisateurs**. La personne reçoit un e-mail et choisit son mot de passe (lien valable
-7 jours, qu'on peut renvoyer). Un compte se désactive, il ne se supprime pas.
-
-Quatre rôles : Administrateur, Commercial, Consultant et Support. Ce que chacun permet :
-`docs/plan.md`, « Les droits ».
+## Comptes en local
 
 En local, `make db@seed` crée les comptes de l'équipe (`database/seeders/UserSeeder.php`),
 avec le mot de passe `password` : `david.grosskost@example.com`,
@@ -55,12 +51,18 @@ avec le mot de passe `password` : `david.grosskost@example.com`,
 `ludovic.godbillot@example.com` (commercial), `olivier.poirson@example.com` et
 `lyubka.kapias@example.com` (consultants), `samira.kasem@example.com` (support).
 
-Sur une nouvelle installation, le premier administrateur s'invite en ligne de commande.
-Le lien d'invitation s'affiche aussi, au cas où les e-mails ne partent pas encore :
+Les rôles, les invitations et le premier administrateur d'une vraie installation :
+[Utilisateurs](docs/utilisateurs.md).
 
-```bash
-make app@artisan ARGS='users:create-administrator prenom.nom@exemple.fr Prénom Nom'
-```
+## Ce qui change en local
+
+> **Le Suite Manager d'un PC est relié aux vrais dépôts GitHub.** Avec la clé de la GitHub App dans
+> `storage/app/private`, une démo créée en local est une vraie démo, et une action sur un client touche
+> ce client.
+
+- Aucune tâche planifiée ne tourne : utiliser « Actualiser », « Synchroniser » ou « Vérifier ».
+- Le logo d'une démo ne s'ajoute pas : GitHub ne peut pas le télécharger depuis un PC.
+- Tous les e-mails arrivent dans Mailpit.
 
 ## Commandes
 
@@ -84,11 +86,11 @@ make app@artisan ARGS='users:create-administrator prenom.nom@exemple.fr Prénom 
 | Fichier ou dossier | Contenu |
 |---|---|
 | `.docker/Dockerfile` | image FrankenPHP (PHP 8.4), étape `dev` avec Composer et Node.js, étape `production` avec le code et les fichiers JS et CSS |
-| `compose.yaml`, `compose.local.yaml`, `compose.production.yaml` | conteneurs `app`, `queue`, `db` ; en local `vite` et `mailpit` |
+| `compose.yaml`, `compose.local.yaml`, `compose.production.yaml` | conteneurs `app`, `queue`, `scheduler`, `db` ; en local `vite` et `mailpit` |
 | `.make/` | commandes make : `<domaine>.mk` déclare, `scripts/<domaine>/<action>.sh` fait |
 | `.githooks/` | messages de commit, scripts, fichiers sensibles, secrets (gitleaks) |
 | `.ai/` | règles et skills du projet pour Laravel Boost (et Claude Code) |
-| `docs/` | mise en production, plan du chantier 7 et plateforme SuiteCRM autour |
+| `docs/` | la documentation : [plateforme](docs/plateforme.md), puis une page par sujet |
 
 En local, `vendor/` et `node_modules/` sont dans des volumes Docker, pas dans le dossier
 du projet : lus depuis le disque Windows, ils rendaient chaque page lente (6 à 13 s).
